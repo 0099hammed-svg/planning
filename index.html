@@ -183,19 +183,14 @@
           <div id="violationsList" class="space-y-2.5"></div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">الإداريون (مرجع الكادر)</label>
-            <input type="number" id="repAdminStaff" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">المراقبون الأساسيون (مرجع الكادر)</label>
-            <input type="number" id="repBasicStaff" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">الإغلاقات / توجيهات الإدارة</label>
-            <input type="text" id="repClosures" placeholder="مثال: تم إغلاق ملحمة الرحمة في الدانا رقم الضبط /1299/" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-700">الكادر الثابت المعتمد من الإعدادات:</span>
+          <span id="repFixedStaffSummary" class="font-extrabold text-brand-800">إداريون: 0 | مراقبون أساسيون: 0 | المجموع: 0</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">الإغلاقات / توجيهات الإدارة</label>
+          <input type="text" id="repClosures" placeholder="مثال: تم إغلاق ملحمة الرحمة في الدانا رقم الضبط /1299/" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
         <div class="flex items-center justify-end gap-3">
@@ -339,8 +334,11 @@
         تعديل البيانات الثابتة متاح لمدير النظام فقط. اضغط «تبديل الصلاحية» في الشريط العلوي للوصول.
       </div>
       <div id="settingsPanel" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base sm:text-lg font-extrabold text-brand-700">البيانات الثابتة للمديرية</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-brand-700">البيانات الثابتة للمديرية (للمدير فقط)</h2>
+            <p class="text-xs text-slate-500">الأعداد تُحتسب تلقائياً من قائمة الأسماء والصفات ولا تُعدّل يدوياً</p>
+          </div>
           <div class="flex gap-2">
             <button onclick="exportSettingsJSON()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">تصدير JSON</button>
             <label class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
@@ -349,20 +347,52 @@
             </label>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">العدد الافتراضي للإداريين المكلفين</label>
-            <input type="number" id="cfgAdminStaff" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+
+        <!-- المربعات الثلاثة المطلوبة في البيانات الثابتة -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- المربع 1: عدد الإداريين (تلقائي غير قابل للتعديل) -->
+          <div class="rounded-xl border border-slate-300 bg-slate-100 p-4 space-y-1.5">
+            <label class="block text-xs font-extrabold text-slate-700">1 - عدد الإداريين (تلقائي — غير قابل للتعديل)</label>
+            <input type="number" id="cfgAdminStaff" readonly value="0" class="w-full rounded-xl border border-slate-300 bg-slate-200 px-3 py-2 text-lg font-extrabold text-brand-800 cursor-not-allowed" />
+            <p class="text-[11px] text-slate-500">يُحسب تلقائياً من عدد أصحاب الصفة «إداري» في المربع 3.</p>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">العدد الافتراضي للمراقبين الأساسيين</label>
-            <input type="number" id="cfgBasicStaff" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+
+          <!-- المربع 2: عدد المراقبين الأساسيين (تلقائي غير قابل للتعديل) -->
+          <div class="rounded-xl border border-slate-300 bg-slate-100 p-4 space-y-1.5">
+            <label class="block text-xs font-extrabold text-slate-700">2 - عدد المراقبين الأساسيين (تلقائي — غير قابل للتعديل)</label>
+            <input type="number" id="cfgBasicStaff" readonly value="0" class="w-full rounded-xl border border-slate-300 bg-slate-200 px-3 py-2 text-lg font-extrabold text-brand-800 cursor-not-allowed" />
+            <p class="text-[11px] text-slate-500">يُحسب تلقائياً من عدد أصحاب الصفة «مراقب أساسي» في المربع 3.</p>
+          </div>
+
+          <!-- ملخص إجمالي الكادر المثبت -->
+          <div class="rounded-xl border border-brand-200 bg-brand-50 p-4 space-y-1.5 flex flex-col justify-center">
+            <div class="text-xs font-extrabold text-brand-700">إجمالي الكادر المثبت في التقرير</div>
+            <div id="cfgTotalStaffBadge" class="text-2xl font-extrabold text-brand-800">0</div>
+            <div id="cfgRosterBreakdown" class="text-[11px] text-slate-600">0 إداري + 0 مراقب أساسي</div>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">أسماء المراقبين (سطر لكل اسم)</label>
-          <textarea id="cfgInspectors" rows="5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+
+        <!-- المربع 3: أسماء المراقبين وصفتهم (إداري / مراقب أساسي) -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-brand-700">3 - أسماء المراقبين وصفتهم (إداري / مراقب أساسي)</h3>
+              <p class="text-xs text-slate-500">أضف الاسم واختر الصفة؛ تتحدث الأعداد في المربعين 1 و2 فوراً.</p>
+            </div>
+            <button type="button" onclick="addRosterRow()" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-bold">+ إضافة اسم</button>
+          </div>
+
+          <div id="rosterList" class="space-y-2"></div>
+
+          <details class="rounded-xl border border-slate-200 bg-white p-3">
+            <summary class="text-xs font-bold text-slate-700 cursor-pointer">لصق جماعي سريع (الاسم | إداري أو مراقب أساسي | الشعبة اختياري)</summary>
+            <div class="mt-2 space-y-2">
+              <textarea id="cfgRosterBulk" rows="4" placeholder="أحمد المحمد | إداري | إدلب&#10;سامر العلي | مراقب أساسي | سرمدا" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"></textarea>
+              <button type="button" onclick="applyBulkRoster()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">تطبيق القائمة الملصقة</button>
+            </div>
+          </details>
         </div>
+
         <div>
           <label class="block text-xs font-bold mb-1">قائمة أنواع الضبوط المنسدلة (سطر لكل نوع — 42 بنداً افتراضياً)</label>
           <textarea id="cfgViolations" rows="10" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
@@ -370,6 +400,7 @@
         <button onclick="saveSettings()" class="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold">حفظ البيانات الثابتة</button>
       </div>
     </section>
+
   </main>
 
   <script>
@@ -393,10 +424,13 @@
       'منح فواتير غير نظامية','عدم ذكر نوع السمن المستخدم','مخالفة قرارات وزارية (قرار الأوزان)',
       'حيازة دقيق تمويني','تشويه أو إزالة لصاقة QR','الإعلان بسعر زائد'
     ];
+    const DEFAULT_ROSTER = [
+      ...Array.from({ length: 20 }, (_, i) => ({ name: `إداري ${i + 1}`, role: 'admin', branch: 'إدلب' })),
+      ...Array.from({ length: 42 }, (_, i) => ({ name: `مراقب أساسي ${i + 1}`, role: 'basic', branch: 'إدلب' })),
+    ];
+
     const DEFAULT_SETTINGS = {
-      defaultAdminStaff: 20,
-      defaultBasicStaff: 42,
-      inspectors: ['مراقب 1', 'مراقب 2', 'مراقب 3'],
+      roster: DEFAULT_ROSTER,
       violationTypes: [...DEFAULT_VIOLATIONS],
     };
 
@@ -439,6 +473,7 @@
     }
 
     function init() {
+      settings.roster = normalizeRoster(settings.roster);
       populateBranches();
       document.getElementById('repDate').value = '2026-12-31';
       applyStaffDefaults();
@@ -454,9 +489,27 @@
       document.getElementById('filterBranch').innerHTML = `<option value="ALL">كل الشعب</option>` + opts;
     }
 
+    function getRosterCounts() {
+      const roster = Array.isArray(settings.roster) ? settings.roster : [];
+      const adminCount = roster.filter(r => r.role === 'admin').length;
+      const basicCount = roster.filter(r => r.role !== 'admin').length;
+      return { adminCount, basicCount, total: adminCount + basicCount };
+    }
+
     function applyStaffDefaults() {
-      document.getElementById('repAdminStaff').value = settings.defaultAdminStaff ?? 20;
-      document.getElementById('repBasicStaff').value = settings.defaultBasicStaff ?? 42;
+      const { adminCount, basicCount, total } = getRosterCounts();
+      const summary = document.getElementById('repFixedStaffSummary');
+      if (summary) {
+        summary.textContent = `إداريون: ${adminCount} | مراقبون أساسيون: ${basicCount} | المجموع: ${total}`;
+      }
+      const cfgAdmin = document.getElementById('cfgAdminStaff');
+      const cfgBasic = document.getElementById('cfgBasicStaff');
+      const cfgTotal = document.getElementById('cfgTotalStaffBadge');
+      const cfgBreakdown = document.getElementById('cfgRosterBreakdown');
+      if (cfgAdmin) cfgAdmin.value = adminCount;
+      if (cfgBasic) cfgBasic.value = basicCount;
+      if (cfgTotal) cfgTotal.textContent = total;
+      if (cfgBreakdown) cfgBreakdown.textContent = `${adminCount} إداري + ${basicCount} مراقب أساسي`;
     }
 
     function toggleRole() { return safeCall(() => _toggleRole(), 'تعذر تبديل الصلاحية'); }
@@ -618,8 +671,7 @@
       const visited = visitedBoxes.reduce((a, b) => a + b, 0);
       const totalSamples = food.total + nonFood.total;
       const totalReports = violations.total + totalSamples;
-      const adminStaff = parseInt(document.getElementById('repAdminStaff').value || '0', 10) || 0;
-      const basicStaff = parseInt(document.getElementById('repBasicStaff').value || '0', 10) || 0;
+      const { adminCount: adminStaff, basicCount: basicStaff } = getRosterCounts();
       const closures = document.getElementById('repClosures').value.split('\n').map(s => s.trim()).filter(Boolean);
 
       const record = {
@@ -666,8 +718,6 @@
       document.getElementById('repVis1').value = 30;
       document.getElementById('repVis2').value = 24;
       document.getElementById('repVis3').value = 20;
-      document.getElementById('repAdminStaff').value = 20;
-      document.getElementById('repBasicStaff').value = 42;
       document.getElementById('repClosures').value = 'تم إغلاق ملحمة الرحمة في الدانا بناءً على توجيهات الإدارة رقم الضبط /1299/';
       document.getElementById('repFoodCount').value = 1;
       syncSampleBoxes('food', ['عينة سحلب بالقرفة']);
@@ -826,39 +876,117 @@
       alert('تم نسخ التقرير النصي.');
     }
 
+    function normalizeRoster(rawRoster) {
+      if (!Array.isArray(rawRoster)) return deepClone(DEFAULT_ROSTER);
+      return rawRoster.map((item, idx) => {
+        if (typeof item === 'string') {
+          return { name: item.trim() || `مراقب ${idx + 1}`, role: 'basic', branch: 'إدلب' };
+        }
+        return {
+          name: String(item?.name || '').trim() || `مراقب ${idx + 1}`,
+          role: item?.role === 'admin' ? 'admin' : 'basic',
+          branch: BRANCHES.includes(item?.branch) ? item.branch : 'إدلب',
+        };
+      });
+    }
+
     function renderSettingsForm() {
-      document.getElementById('cfgAdminStaff').value = settings.defaultAdminStaff ?? 20;
-      document.getElementById('cfgBasicStaff').value = settings.defaultBasicStaff ?? 42;
-      document.getElementById('cfgInspectors').value = (settings.inspectors || []).join('\n');
+      settings.roster = normalizeRoster(settings.roster);
+      const list = document.getElementById('rosterList');
+      list.innerHTML = '';
+      settings.roster.forEach((person, idx) => addRosterRow(person.name, person.role, person.branch, idx));
+      updateRosterCountsFromDOM();
       document.getElementById('cfgViolations').value = (settings.violationTypes || DEFAULT_VIOLATIONS).join('\n');
     }
+
+    function addRosterRow(name = '', role = 'basic', branch = 'إدلب') {
+      const list = document.getElementById('rosterList');
+      const branchOpts = BRANCHES.map(b => `<option value="${b}" ${b === branch ? 'selected' : ''}>${b}</option>`).join('');
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center rounded-xl border border-slate-200 bg-white p-2.5 roster-row';
+      row.innerHTML = `
+        <input type="text" value="${escapeAttr(name)}" oninput="updateRosterCountsFromDOM()" placeholder="اسم المراقب / الموظف" class="sm:col-span-5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm roster-name" />
+        <select onchange="updateRosterCountsFromDOM()" class="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm roster-role">
+          <option value="basic" ${role !== 'admin' ? 'selected' : ''}>مراقب أساسي</option>
+          <option value="admin" ${role === 'admin' ? 'selected' : ''}>إداري</option>
+        </select>
+        <select class="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm roster-branch">${branchOpts}</select>
+        <button type="button" onclick="this.closest('.roster-row').remove(); updateRosterCountsFromDOM();" class="sm:col-span-1 px-2 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">✕</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function collectRosterFromDOM() {
+      const rows = Array.from(document.querySelectorAll('#rosterList .roster-row'));
+      return rows.map((row, i) => ({
+        name: row.querySelector('.roster-name').value.trim() || `عضو ${i + 1}`,
+        role: row.querySelector('.roster-role').value === 'admin' ? 'admin' : 'basic',
+        branch: row.querySelector('.roster-branch').value || 'إدلب',
+      }));
+    }
+
+    function updateRosterCountsFromDOM() {
+      const roster = collectRosterFromDOM();
+      const adminCount = roster.filter(r => r.role === 'admin').length;
+      const basicCount = roster.filter(r => r.role !== 'admin').length;
+      const total = adminCount + basicCount;
+      document.getElementById('cfgAdminStaff').value = adminCount;
+      document.getElementById('cfgBasicStaff').value = basicCount;
+      document.getElementById('cfgTotalStaffBadge').textContent = total;
+      document.getElementById('cfgRosterBreakdown').textContent = `${adminCount} إداري + ${basicCount} مراقب أساسي`;
+    }
+
+    function applyBulkRoster() {
+      const lines = document.getElementById('cfgRosterBulk').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!lines.length) { alert('يرجى لصق سطر واحد على الأقل.'); return; }
+      const parsed = lines.map((line, i) => {
+        const parts = line.split('|').map(p => p.trim());
+        const name = parts[0] || `عضو ${i + 1}`;
+        const roleText = (parts[1] || '').toLowerCase();
+        const role = (roleText.includes('إدار') || roleText.includes('ادار') || roleText === 'admin') ? 'admin' : 'basic';
+        const branch = BRANCHES.includes(parts[2]) ? parts[2] : 'إدلب';
+        return { name, role, branch };
+      });
+      settings.roster = parsed;
+      renderSettingsForm();
+      alert(`تم تحميل ${parsed.length} اسماً وتحديث الأعداد تلقائياً.`);
+    }
+
     function saveSettings() {
       if (currentRole !== 'admin') return;
+      const roster = collectRosterFromDOM();
       settings = {
-        defaultAdminStaff: parseInt(document.getElementById('cfgAdminStaff').value || '20', 10),
-        defaultBasicStaff: parseInt(document.getElementById('cfgBasicStaff').value || '42', 10),
-        inspectors: document.getElementById('cfgInspectors').value.split('\n').map(s => s.trim()).filter(Boolean),
+        roster,
         violationTypes: document.getElementById('cfgViolations').value.split('\n').map(s => s.trim()).filter(Boolean),
       };
       saveJSON(STORAGE_KEYS.settings, settings);
       applyStaffDefaults();
-      alert('تم حفظ البيانات الثابتة.');
+      alert('تم حفظ البيانات الثابتة وتحديث أعداد الكادر تلقائياً.');
     }
+
     function exportSettingsJSON() {
       const blob = new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = 'idlib_planning_settings.json'; a.click(); URL.revokeObjectURL(url);
     }
+
     function importSettingsJSON(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          settings = JSON.parse(reader.result);
+          const imported = JSON.parse(reader.result);
+          settings = {
+            roster: normalizeRoster(imported.roster ?? imported.inspectors ?? DEFAULT_ROSTER),
+            violationTypes: Array.isArray(imported.violationTypes) && imported.violationTypes.length
+              ? imported.violationTypes
+              : [...DEFAULT_VIOLATIONS],
+          };
           saveJSON(STORAGE_KEYS.settings, settings);
           renderSettingsForm();
+          applyStaffDefaults();
           alert('تم استيراد الإعدادات بنجاح.');
         } catch { alert('ملف JSON غير صالح.'); }
       };
