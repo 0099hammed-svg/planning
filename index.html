@@ -49,6 +49,45 @@
 
   <main class="max-w-7xl mx-auto px-3 sm:px-4 py-5 space-y-5">
     <div id="runtimeErrorBanner" class="hidden rounded-xl border border-rose-300 bg-rose-50 text-rose-900 px-4 py-3 text-xs sm:text-sm font-bold"></div>
+    <div id="syncStatusBar" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="syncDot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <span id="syncStatusText" class="font-bold text-slate-700">الوضع: محلي فقط (لم يُربط Google Sheet بعد)</span>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="openSheetModal()" class="px-3 py-1 rounded-lg bg-slate-800 text-white font-bold">إعداد رابط الشيت</button>
+        <button type="button" onclick="syncFromSheet(true)" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">مزامنة الآن</button>
+      </div>
+    </div>
+
+    <!-- نافذة إعداد ربط Google Sheets -->
+    <div id="sheetConfigModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 no-print">
+      <div class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-xl border border-slate-200">
+        <div class="flex items-center justify-between border-b pb-2">
+          <h3 class="text-base font-extrabold text-brand-700">ربط التطبيق بـ Google Sheets (عبر Apps Script)</h3>
+          <button type="button" onclick="closeSheetModal()" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold mb-1">رابط Web App (ينتهي بـ /exec)</label>
+            <input type="url" id="cfgSheetUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">رمز التحقق المشترك (اختياري — يطابق API_TOKEN في السكربت)</label>
+            <input type="text" id="cfgSheetToken" placeholder="مثال: IDLIB-2026-SECRET" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <label class="flex items-center gap-2 font-bold text-slate-700">
+            <input type="checkbox" id="cfgAutoSync" checked />
+            <span>مزامنة تلقائية عند الفتح وبعد كل حفظ/أرشفة</span>
+          </label>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="clearSheetConfig()" class="px-3 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">إزالة الربط</button>
+          <button type="button" onclick="saveSheetConfigAndSync()" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">حفظ واختبار المزامنة</button>
+        </div>
+      </div>
+    </div>
+
 
     <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
       <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
@@ -85,7 +124,7 @@
       <form id="reportForm" onsubmit="saveReport(event)" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-brand-700">إدخال التقرير اليومي (الترتيب المعتمد 1 ← 10)</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-brand-700">إدخال التقرير اليومي</h2>
             <p class="text-xs text-slate-500">المجاميع التلقائية غير قابلة للتعديل وتُحفظ مباشرة في التقرير</p>
           </div>
           <button type="button" onclick="loadSampleReport()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">تعبئة مثال 31/12/2026</button>
@@ -97,31 +136,31 @@
             <input type="date" id="repDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">1 - الدورية (قائمة منسدلة)</label>
+            <label class="block text-xs font-bold mb-1">الدورية (قائمة منسدلة)</label>
             <select id="repShift" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
               <option value="صباحية">صباحية</option>
               <option value="مسائية">مسائية</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">2 - عدد الدوريات (عدد فقط)</label>
+            <label class="block text-xs font-bold mb-1">عدد الدوريات (عدد فقط)</label>
             <input type="number" id="repPatrols" min="0" step="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">10 - الشعبة التي قامت بالدورية</label>
+            <label class="block text-xs font-bold mb-1">الشعبة التي قامت بالدورية</label>
             <select id="repBranch" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">3 - موقع الدورية (نص)</label>
+          <label class="block text-xs font-bold mb-1">موقع الدورية (نص)</label>
           <input type="text" id="repLocation" placeholder="مثال: مدينة إدلب والمنطقة / سرمدا والدانا" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
         <!-- 4 - عدد المراقبين -->
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-brand-700">4 - عدد المراقبين (3 فراغات اختيارية — المجموع غير قابل للتعديل)</h3>
+            <h3 class="text-sm font-extrabold text-brand-700">عدد المراقبين (3 فراغات اختيارية — المجموع غير قابل للتعديل)</h3>
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-slate-600">المجموع:</span>
               <input type="number" id="repInspectorsTotal" readonly value="0" class="w-24 rounded-lg border border-slate-300 bg-slate-200 px-2.5 py-1 text-sm font-extrabold text-brand-800 text-center cursor-not-allowed" />
@@ -137,7 +176,7 @@
         <!-- 5 - عدد الفعاليات المزارة -->
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-brand-700">5 - عدد الفعاليات المزارة (3 فراغات اختيارية — المجموع غير قابل للتعديل)</h3>
+            <h3 class="text-sm font-extrabold text-brand-700">عدد الفعاليات المزارة (3 فراغات اختيارية — المجموع غير قابل للتعديل)</h3>
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-slate-600">المجموع:</span>
               <input type="number" id="repVisitedTotal" readonly value="0" class="w-24 rounded-lg border border-slate-300 bg-slate-200 px-2.5 py-1 text-sm font-extrabold text-brand-800 text-center cursor-not-allowed" />
@@ -153,20 +192,20 @@
         <!-- 6, 7, 8 - العينات -->
         <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-2">
-            <h3 class="text-sm font-extrabold text-emerald-900">6 - عدد العينات المسحوبة (مجموع 7 + 8 غير قابل للتعديل)</h3>
+            <h3 class="text-sm font-extrabold text-emerald-900">عدد العينات المسحوبة (مجموع العينات الغذائية وغير الغذائية غير قابل للتعديل)</h3>
             <input type="number" id="repSamplesTotal" readonly value="0" class="w-24 rounded-lg border border-emerald-300 bg-emerald-100 px-2.5 py-1 text-sm font-extrabold text-emerald-900 text-center cursor-not-allowed" />
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="rounded-xl border border-emerald-200 bg-white p-3.5 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <label for="repFoodCount" class="text-xs sm:text-sm font-extrabold text-emerald-800">7 - عدد العينات الغذائية</label>
+                <label for="repFoodCount" class="text-xs sm:text-sm font-extrabold text-emerald-800">عدد العينات الغذائية</label>
                 <input type="number" id="repFoodCount" min="0" max="50" step="1" value="0" oninput="syncSampleBoxes('food')" class="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-center" />
               </div>
               <div id="foodSampleBoxes" class="space-y-2"></div>
             </div>
             <div class="rounded-xl border border-sky-200 bg-white p-3.5 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <label for="repNonFoodCount" class="text-xs sm:text-sm font-extrabold text-sky-800">8 - عدد العينات غير الغذائية</label>
+                <label for="repNonFoodCount" class="text-xs sm:text-sm font-extrabold text-sky-800">عدد العينات غير الغذائية</label>
                 <input type="number" id="repNonFoodCount" min="0" max="50" step="1" value="0" oninput="syncSampleBoxes('non_food')" class="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-center" />
               </div>
               <div id="nonFoodSampleBoxes" class="space-y-2"></div>
@@ -177,7 +216,7 @@
         <!-- 9 - نوع الضبط وعدد تحته -->
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-brand-700">9 - نوع الضبط وعدد تحته (من القائمة المنسدلة المعتمدة)</h3>
+            <h3 class="text-sm font-extrabold text-brand-700">نوع الضبط وعدد تحته (من القائمة المنسدلة المعتمدة)</h3>
             <button type="button" onclick="addViolationRow()" class="text-xs px-3 py-1.5 rounded-lg bg-brand-700 text-white font-bold">+ إضافة ضبط</button>
           </div>
           <div id="violationsList" class="space-y-2.5"></div>
@@ -206,13 +245,13 @@
             <thead>
               <tr class="bg-slate-100 text-slate-700 border-b">
                 <th class="p-2.5">التاريخ</th>
-                <th class="p-2.5">10- الشعبة</th>
-                <th class="p-2.5">1- الدورية</th>
-                <th class="p-2.5">3- الموقع</th>
-                <th class="p-2.5">4- مراقبون</th>
-                <th class="p-2.5">5- فعاليات</th>
-                <th class="p-2.5">6- عينات (7/8)</th>
-                <th class="p-2.5">9- ضبط</th>
+                <th class="p-2.5">الشعبة</th>
+                <th class="p-2.5">الدورية</th>
+                <th class="p-2.5">الموقع</th>
+                <th class="p-2.5">مراقبون</th>
+                <th class="p-2.5">فعاليات</th>
+                <th class="p-2.5">عينات (غذائية/غير)</th>
+                <th class="p-2.5">ضبط</th>
                 <th class="p-2.5">إجراء</th>
               </tr>
             </thead>
@@ -409,6 +448,7 @@
       complaints: 'idlib_planning_complaints_v1',
       settings: 'idlib_planning_settings_v1',
       role: 'idlib_planning_role_v1',
+      sheetCfg: 'idlib_planning_sheet_cfg_v1',
     };
     const BRANCHES = ['إدلب', 'حارم', 'سرمدا', 'الجسر', 'المعرة', 'خان شيخون', 'أريحا'];
     const DEFAULT_VIOLATIONS = [
@@ -480,6 +520,13 @@
       resetFormLists();
       updateRoleUI();
       renderAll();
+      const cfg = getSheetConfig();
+      if (cfg.url) {
+        updateSyncUI('idle', 'متصل بـ Google Sheet — جاري التحقق...');
+        if (cfg.autoSync) syncFromSheet(false);
+      } else {
+        updateSyncUI('local', 'الوضع: محلي فقط (لم يُربط Google Sheet بعد)');
+      }
     }
 
     function populateBranches() {
@@ -690,6 +737,7 @@
       selectedReportIds.add(record.id);
       saveJSON(STORAGE_KEYS.reports, reports);
       renderAll();
+      pushToSheet('upsert_report', record);
       e.target.reset();
       document.getElementById('repDate').value = '2026-12-31';
       applyStaffDefaults();
@@ -704,6 +752,7 @@
       selectedReportIds.delete(id);
       saveJSON(STORAGE_KEYS.reports, reports);
       renderAll();
+      pushToSheet('delete_report', { id });
     }
 
     function loadSampleReport() {
@@ -743,6 +792,7 @@
       saveJSON(STORAGE_KEYS.complaints, complaints);
       e.target.reset();
       renderComplaints(); renderKPIs();
+      pushToSheet('upsert_complaint', complaints[0]);
     }
     function archiveComplaint(id) {
       if (currentRole !== 'admin') { alert('أرشفة/حذف الشكاوى متاحة لمدير النظام فقط.'); return; }
@@ -751,12 +801,16 @@
       complaints = complaints.map(c => c.id === id ? { ...c, status: 'archived_deleted', deleteReason: reason.trim(), deletedAt: new Date().toISOString().slice(0, 19).replace('T', ' ') } : c);
       saveJSON(STORAGE_KEYS.complaints, complaints);
       renderComplaints(); renderKPIs();
+      const updated = complaints.find(c => c.id === id);
+      if (updated) pushToSheet('upsert_complaint', updated);
     }
     function restoreComplaint(id) {
       if (currentRole !== 'admin') return;
       complaints = complaints.map(c => c.id === id ? { ...c, status: 'active' } : c);
       saveJSON(STORAGE_KEYS.complaints, complaints);
       renderComplaints(); renderKPIs();
+      const updated = complaints.find(c => c.id === id);
+      if (updated) pushToSheet('upsert_complaint', updated);
     }
     function renderComplaints() {
       const active = complaints.filter(c => c.status !== 'archived_deleted');
@@ -817,10 +871,10 @@
       const selected = reports.filter(r => selectedReportIds.has(r.id));
       if (!selected.length) { alert('يرجى اختيار سجل واحد على الأقل.'); return; }
       const headers = [
-        'المعرف','التاريخ','1- الدورية','2- عدد الدوريات','3- موقع الدورية','4- عدد المراقبين (المجموع)',
-        '5- الفعاليات المزارة (المجموع)','6- إجمالي العينات','7- عدد العينات الغذائية','تفاصيل العينات الغذائية',
-        '8- عدد العينات غير الغذائية','تفاصيل العينات غير الغذائية','9- الضبوط العدلية','تفاصيل الضبوط',
-        '10- الشعبة','الإغلاقات'
+        'المعرف','التاريخ','الدورية','عدد الدوريات','موقع الدورية','عدد المراقبين (المجموع)',
+        'الفعاليات المزارة (المجموع)','إجمالي العينات','عدد العينات الغذائية','تفاصيل العينات الغذائية',
+        'عدد العينات غير الغذائية','تفاصيل العينات غير الغذائية','الضبوط العدلية','تفاصيل الضبوط',
+        'الشعبة','الإغلاقات'
       ];
       const rows = selected.map(r => [
         r.id, r.date, r.shift || '', r.patrols ?? 0, r.location || r.title || '', r.fieldStaff ?? 0,
@@ -961,6 +1015,7 @@
       };
       saveJSON(STORAGE_KEYS.settings, settings);
       applyStaffDefaults();
+      pushToSheet('save_settings', settings);
       alert('تم حفظ البيانات الثابتة وتحديث أعداد الكادر تلقائياً.');
     }
 
@@ -1021,6 +1076,134 @@
       document.getElementById('kpiSamples').textContent = `${totalFood} / ${totalNonFood}`;
       document.getElementById('kpiComplaints').textContent = activeComplaints;
       document.getElementById('kpiArchived').textContent = archivedComplaints;
+    }
+
+
+    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbz_QaGqZ3nnPzCXYf0kNFqJn5BONMTWwK9zPLDRkHsEWDrnSo289FU_Ph_DDnEfPr-x/exec';
+    function getSheetConfig() {
+      const raw = localStorage.getItem(STORAGE_KEYS.sheetCfg);
+      const cfg = raw ? loadJSON(STORAGE_KEYS.sheetCfg, { url: DEFAULT_SHEET_URL, token: '', autoSync: true }) : { url: DEFAULT_SHEET_URL, token: '', autoSync: true };
+      const url = String(cfg?.url ?? DEFAULT_SHEET_URL).trim();
+      return {
+        url,
+        token: String(cfg?.token || '').trim(),
+        autoSync: cfg?.autoSync !== false,
+      };
+    }
+
+    function updateSyncUI(state, label) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncStatusText');
+      if (!dot || !txt) return;
+      txt.textContent = label;
+      const map = {
+        ok: 'bg-emerald-500',
+        sync: 'bg-blue-500 animate-pulse',
+        warn: 'bg-rose-500',
+        local: 'bg-slate-400',
+        idle: 'bg-amber-400',
+      };
+      dot.className = `inline-block w-2.5 h-2.5 rounded-full ${map[state] || 'bg-amber-400'}`;
+    }
+
+    function openSheetModal() {
+      const cfg = getSheetConfig();
+      document.getElementById('cfgSheetUrl').value = cfg.url;
+      document.getElementById('cfgSheetToken').value = cfg.token;
+      document.getElementById('cfgAutoSync').checked = cfg.autoSync;
+      document.getElementById('sheetConfigModal').classList.remove('hidden');
+    }
+
+    function closeSheetModal() {
+      document.getElementById('sheetConfigModal').classList.add('hidden');
+    }
+
+    function saveSheetConfigAndSync() {
+      const url = document.getElementById('cfgSheetUrl').value.trim();
+      const token = document.getElementById('cfgSheetToken').value.trim();
+      const autoSync = document.getElementById('cfgAutoSync').checked;
+      saveJSON(STORAGE_KEYS.sheetCfg, { url, token, autoSync });
+      closeSheetModal();
+      if (!url) {
+        updateSyncUI('local', 'الوضع: محلي فقط (لم يُربط Google Sheet بعد)');
+        return;
+      }
+      syncFromSheet(true);
+    }
+
+    function clearSheetConfig() {
+      saveJSON(STORAGE_KEYS.sheetCfg, { url: '', token: '', autoSync: true });
+      document.getElementById('cfgSheetUrl').value = '';
+      document.getElementById('cfgSheetToken').value = '';
+      closeSheetModal();
+      updateSyncUI('local', 'الوضع: محلي فقط (تم إزالة ربط Google Sheet)');
+    }
+
+    async function syncFromSheet(showAlert = false) {
+      const cfg = getSheetConfig();
+      if (!cfg.url) {
+        if (showAlert) openSheetModal();
+        return;
+      }
+      updateSyncUI('sync', 'جاري سحب البيانات من Google Sheet...');
+      try {
+        const sep = cfg.url.includes('?') ? '&' : '?';
+        const endpoint = `${cfg.url}${sep}action=pull${cfg.token ? '&token=' + encodeURIComponent(cfg.token) : ''}`;
+        const res = await fetch(endpoint, { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data || data.ok === false) throw new Error(data?.error || 'استجابة غير صالحة');
+
+        if (data.settings && (Array.isArray(data.settings.roster) || Array.isArray(data.settings.violationTypes))) {
+          settings = {
+            roster: normalizeRoster(data.settings.roster ?? DEFAULT_ROSTER),
+            violationTypes: Array.isArray(data.settings.violationTypes) && data.settings.violationTypes.length
+              ? data.settings.violationTypes
+              : [...DEFAULT_VIOLATIONS],
+          };
+          saveJSON(STORAGE_KEYS.settings, settings);
+          applyStaffDefaults();
+        }
+        if (Array.isArray(data.reports)) {
+          reports = data.reports;
+          selectedReportIds = new Set(reports.map(r => r.id));
+          saveJSON(STORAGE_KEYS.reports, reports);
+        }
+        if (Array.isArray(data.complaints)) {
+          complaints = data.complaints;
+          saveJSON(STORAGE_KEYS.complaints, complaints);
+        }
+        renderAll();
+        const nowTime = new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
+        updateSyncUI('ok', `متزامن مع Google Sheet (آخر تحديث: ${nowTime})`);
+        if (showAlert) alert('تمت مزامنة البيانات من Google Sheet بنجاح.');
+      } catch (err) {
+        console.error(err);
+        updateSyncUI('warn', 'تعذر المزامنة مع الشيت — يتم العرض من النسخة المحلية');
+        if (showAlert) alert('تعذر الاتصال بـ Google Sheet: ' + err.message);
+      }
+    }
+
+    async function pushToSheet(action, payload) {
+      const cfg = getSheetConfig();
+      if (!cfg.url) return;
+      updateSyncUI('sync', 'جاري حفظ التعديل في Google Sheet...');
+      try {
+        // text/plain avoids CORS preflight issues with Apps Script Web Apps
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, token: cfg.token, payload }),
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.ok === false) throw new Error(data.error || 'رفض الحفظ');
+        const nowTime = new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
+        updateSyncUI('ok', `محفوظ ومتزامن مع Google Sheet (${nowTime})`);
+      } catch (err) {
+        console.error(err);
+        updateSyncUI('warn', 'محفوظ محلياً — فشل الإرسال إلى Google Sheet');
+      }
     }
 
     function renderAll() {
