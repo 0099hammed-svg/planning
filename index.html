@@ -117,6 +117,7 @@
       <button onclick="switchTab('export')" data-tab="export" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 transition">2. التقارير والاستعلامات</button>
       <button onclick="switchTab('complaints')" data-tab="complaints" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 transition">3. الشكاوى والأرشيف</button>
       <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 transition">4. البيانات الثابتة (المدير)</button>
+      <button onclick="switchTab('departments')" data-tab="departments" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 transition">5. تقارير الدوائر</button>
     </nav>
 
     <!-- التبويب 1: إدخال التقرير اليومي (الترتيب 1 ← 10) -->
@@ -270,29 +271,23 @@
       </div>
     </section>
 
-    <!-- التبويب 2: التصدير المخصص -->
+    <!-- التبويب 2: التقارير -->
     <section id="tab-export" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-brand-700">التقارير والاستعلامات</h2>
-            <p class="text-xs text-slate-500">تحديد فترة زمنية مشتركة لكل الخيارات + تتبع المهام غير المرسلة (بمبدأ التمييز اللوني لليوم التالي)</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-brand-700">التقارير</h2>
+            <p class="text-xs text-slate-500">توليد التقارير بناءً على التاريخ المحدد (يومي دامج أو تقرير عام باختيار الدوائر)</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="reportPresetType" onchange="applyReportPreset()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50">
-              <option value="daily">تقرير يومي (تحديد مهام حسب التاريخ)</option>
-              <option value="pending_carryover">المهام غير المرسلة / المرحلة (أولوية)</option>
-              <option value="weekly">تقرير أسبوعي (آخر 7 أيام من التاريخ المحدد)</option>
-              <option value="monthly">تقرير شهري (الشهر المحدد)</option>
-              <option value="custom_summary">تقرير خاص / استعلام (إغلاقات، ضبوط، عينات)</option>
-            </select>
-            <button type="button" onclick="selectPendingOnly()" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">تحديد غير المرسلة</button>
-            <button type="button" onclick="setSelectedSentStatus(true)" class="px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">تعليم المحدد كـ «مُرسل»</button>
-            <button type="button" onclick="setSelectedSentStatus(false)" class="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">تعليم المحدد كـ «غير مرسل»</button>
+            <button type="button" onclick="selectPendingOnly()" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">تحديد غير المرسلة</button>
+            <button type="button" onclick="setSelectedSentStatus(true)" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">تعليم المحدد كـ «مُرسل»</button>
+            <button type="button" onclick="setSelectedSentStatus(false)" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">تعليم المحدد كـ «غير مرسل»</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <!-- تحديد التاريخ + نوع التقرير (خياران فقط) -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-bold mb-1">من تاريخ</label>
             <input type="date" id="filterFrom" onchange="renderExportSelection()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
@@ -302,63 +297,86 @@
             <input type="date" id="filterTo" onchange="renderExportSelection()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">الشعبة</label>
-            <select id="filterBranch" onchange="renderExportSelection()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
+            <label class="block text-xs font-bold mb-1">نوع التقرير</label>
+            <select id="reportMode" onchange="toggleGeneralOptions()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-slate-50">
+              <option value="daily_merged">يومي (دامج الكل في تقرير واحد)</option>
+              <option value="general">تقرير عام (اختيار الدوائر)</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">حالة الإرسال</label>
+            <label class="block text-xs font-bold mb-1">حالة الإرسال (اليومي)</label>
             <select id="filterSentStatus" onchange="renderExportSelection()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-              <option value="ALL">الكل (مرسل وغير مرسل)</option>
+              <option value="ALL">الكل</option>
               <option value="unsent">غير المرسلة فقط</option>
               <option value="sent">المرسلة فقط</option>
             </select>
           </div>
-          <div class="flex items-end gap-2">
-            <button type="button" onclick="setSelectedAll(true)" class="flex-1 px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold">تحديد الكل</button>
-            <button type="button" onclick="setSelectedAll(false)" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">إلغاء</button>
+        </div>
+
+        <!-- خيارات التقرير العام (تظهر عند اختيار تقرير عام) -->
+        <div id="generalReportOptions" class="hidden rounded-xl border border-brand-200 bg-brand-50/60 p-4 space-y-2">
+          <div class="text-xs font-extrabold text-brand-800">اختر الدوائر المطلوب تضمينها في التقرير العام:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm font-bold">
+            <label class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 cursor-pointer">
+              <input type="checkbox" id="genChkConsumer" checked />
+              <span>حماية مستهلك</span>
+            </label>
+            <label class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 cursor-pointer">
+              <input type="checkbox" id="genChkSlaughter" checked />
+              <span>مسالخ</span>
+            </label>
+            <label class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 cursor-pointer">
+              <input type="checkbox" id="genChkRegistry" checked />
+              <span>سجل تجاري</span>
+            </label>
+            <label class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 cursor-pointer">
+              <input type="checkbox" id="genChkLegal" checked />
+              <span>قانونية</span>
+            </label>
           </div>
         </div>
 
-        <!-- ملخص استعلام خاص للفترة المحددة -->
-        <div id="customRangeStats" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs">
-          <div><span class="text-slate-500">المهام بالفترة:</span> <strong id="rangeCount" class="text-brand-800">0</strong></div>
-          <div><span class="text-slate-500">غير المرسلة:</span> <strong id="rangePending" class="text-amber-700">0</strong></div>
-          <div><span class="text-slate-500">الإغلاقات:</span> <strong id="rangeClosures" class="text-rose-700">0</strong></div>
-          <div><span class="text-slate-500">الضبوط:</span> <strong id="rangeViolations" class="text-slate-900">0</strong></div>
-          <div><span class="text-slate-500">العينات:</span> <strong id="rangeSamples" class="text-emerald-700">0</strong></div>
-        </div>
-
-        <div class="overflow-x-auto border rounded-xl">
-          <table class="w-full text-sm text-right">
-            <thead class="bg-slate-100 text-slate-700">
-              <tr>
-                <th class="p-2.5 w-10">اختيار</th>
-                <th class="p-2.5">الحالة</th>
-                <th class="p-2.5">التاريخ</th>
-                <th class="p-2.5">الشعبة</th>
-                <th class="p-2.5">الدورية / الموقع</th>
-                <th class="p-2.5">إغلاقات</th>
-                <th class="p-2.5">عدلية</th>
-                <th class="p-2.5">غذائية</th>
-                <th class="p-2.5">غير غذائية</th>
-              </tr>
-            </thead>
-            <tbody id="exportSelectBody" class="divide-y"></tbody>
-          </table>
+        <!-- جدول المهام اليومية للتحديد (للتقرير اليومي الدامج) -->
+        <div id="dailySelectionBlock" class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-600">المهام ضمن التاريخ المحدد (يُدمج المحدد في تقرير واحد):</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="setSelectedAll(true)" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold">تحديد الكل</button>
+              <button type="button" onclick="setSelectedAll(false)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">إلغاء</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-2.5 w-10">اختيار</th>
+                  <th class="p-2.5">الحالة</th>
+                  <th class="p-2.5">التاريخ</th>
+                  <th class="p-2.5">الشعبة</th>
+                  <th class="p-2.5">الدورية / الموقع</th>
+                  <th class="p-2.5">إغلاقات</th>
+                  <th class="p-2.5">عدلية</th>
+                  <th class="p-2.5">غذائية</th>
+                  <th class="p-2.5">غير غذائية</th>
+                </tr>
+              </thead>
+              <tbody id="exportSelectBody" class="divide-y"></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
           <div id="exportSummaryBadge" class="text-xs font-bold text-slate-600">المحدد: 0 سجل</div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="downloadSelectedCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">تصدير إكسل (CSV مصدر)</button>
-            <button onclick="generateTextReport()" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">توليد التقرير النصي</button>
-            <button onclick="copyTextReport()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold">نسخ النص</button>
+            <button type="button" onclick="downloadSelectedCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">تصدير إكسل (CSV)</button>
+            <button type="button" onclick="generateTextReport()" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">توليد التقرير</button>
+            <button type="button" onclick="copyTextReport()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold">نسخ النص</button>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">معاينة التقرير النصي (للمهام المحددة فقط)</label>
-          <textarea id="textReportOutput" rows="16" readonly class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-sm leading-relaxed font-cairo"></textarea>
+          <label class="block text-xs font-bold mb-1">معاينة التقرير</label>
+          <textarea id="textReportOutput" rows="18" readonly class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-sm leading-relaxed font-cairo"></textarea>
         </div>
       </div>
     </section>
@@ -486,6 +504,158 @@
       </div>
     </section>
 
+    <!-- التبويب 5: تقارير الدوائر -->
+    <section id="tab-departments" class="tab-panel hidden space-y-5">
+      <form id="deptForm" onsubmit="saveDeptReport(event)" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+        <div class="border-b pb-3">
+          <h2 class="text-base sm:text-lg font-extrabold text-brand-700">إضافة تقارير الدوائر (مسالخ — سجل تجاري — قانونية)</h2>
+          <p class="text-xs text-slate-500">لكل دائرة فترة تاريخ (من ... حتى ...) مستقلة وتُحفظ وتُزامن مع Google Sheets</p>
+        </div>
+
+        <!-- 1. دائرة المسالخ -->
+        <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2">
+            <h3 class="text-sm font-extrabold text-amber-950">دائرة المسالخ</h3>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="font-bold">من</label>
+              <input type="date" id="slFrom" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+              <label class="font-bold">حتى</label>
+              <input type="date" id="slTo" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">ذكر العواس</label>
+              <input type="number" id="slAwassMale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">أنثى العواس</label>
+              <input type="number" id="slAwassFemale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">ماعز</label>
+              <input type="number" id="slGoats" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">أبقار وعجول</label>
+              <input type="number" id="slCattle" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">جمال</label>
+              <input type="number" id="slCamels" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">خيول</label>
+              <input type="number" id="slHorses" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">الإيرادات (ل.س)</label>
+              <input type="number" id="slRevenue" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">الصرفيات (ل.س)</label>
+              <input type="number" id="slExpenses" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">عدد الهزيل</label>
+              <input type="number" id="slEmaciated" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">مجموع الذبائح (تلقائي)</label>
+              <input type="number" id="slTotalSlaughter" readonly value="0" class="w-full rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-2 text-sm font-extrabold text-amber-950 cursor-not-allowed" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. السجل التجاري -->
+        <div class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 pb-2">
+            <h3 class="text-sm font-extrabold text-sky-950">السجل التجاري</h3>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="font-bold">من</label>
+              <input type="date" id="regFrom" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+              <label class="font-bold">حتى</label>
+              <input type="date" id="regTo" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="rounded-xl bg-white border border-sky-200 p-3 space-y-2">
+              <div class="font-extrabold text-sky-900">مؤسسة فردية</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div><label class="block font-bold mb-1">منح</label><input type="number" id="regIndGrant" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" /></div>
+                <div><label class="block font-bold mb-1">تجديد</label><input type="number" id="regIndRenew" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" /></div>
+                <div><label class="block font-bold mb-1">تعديل</label><input type="number" id="regIndAmend" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" /></div>
+                <div><label class="block font-bold mb-1">نسخ</label><input type="number" id="regIndCopy" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" /></div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-white border border-sky-200 p-3 space-y-2">
+              <div class="font-extrabold text-sky-900">شركات</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div><label class="block font-bold mb-1">منح</label><input type="number" id="regCoGrant" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" /></div>
+                <div><label class="block font-bold mb-1">تجديد</label><input type="number" id="regCoRenew" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" /></div>
+                <div><label class="block font-bold mb-1">تعديل</label><input type="number" id="regCoAmend" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" /></div>
+                <div><label class="block font-bold mb-1">نسخ</label><input type="number" id="regCoCopy" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. قانونية -->
+        <div class="rounded-xl border border-purple-200 bg-purple-50/40 p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 pb-2">
+            <h3 class="text-sm font-extrabold text-purple-950">قانونية</h3>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="font-bold">من</label>
+              <input type="date" id="legFrom" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+              <label class="font-bold">حتى</label>
+              <input type="date" id="legTo" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">عدد الضبوط العدلية المصالح عليها</label>
+              <input type="number" id="legJudicialCount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">المبلغ (ل.س)</label>
+              <input type="number" id="legJudicialAmount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">عدد ضبوط العينات المصالح عليها</label>
+              <input type="number" id="legSampleCount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">المبلغ (ل.س)</label>
+              <input type="number" id="legSampleAmount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold shadow">حفظ تقارير الدوائر</button>
+        </div>
+      </form>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-3">
+        <h3 class="text-base font-extrabold text-brand-700">سجلات تقارير الدوائر المحفوظة</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-2.5">المسالخ (الفترة / المجموع)</th>
+                <th class="p-2.5">السجل التجاري (الفترة)</th>
+                <th class="p-2.5">القانونية (الفترة / المبالغ)</th>
+                <th class="p-2.5">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="deptReportsBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -495,6 +665,7 @@
       settings: 'idlib_planning_settings_v1',
       role: 'idlib_planning_role_v1',
       sheetCfg: 'idlib_planning_sheet_cfg_v1',
+      deptReports: 'idlib_planning_dept_reports_v1',
     };
     const BRANCHES = ['إدلب', 'حارم', 'سرمدا', 'الجسر', 'المعرة', 'خان شيخون', 'أريحا'];
     const DEFAULT_VIOLATIONS = [
@@ -524,6 +695,7 @@
     let settings = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
     let reports = loadJSON(STORAGE_KEYS.reports, []);
     let complaints = loadJSON(STORAGE_KEYS.complaints, []);
+    let deptReports = loadJSON(STORAGE_KEYS.deptReports, []);
     let selectedReportIds = new Set();
 
     function deepClone(obj) {
@@ -890,16 +1062,22 @@
     function getFilteredReports() {
       const from = document.getElementById('filterFrom').value;
       const to = document.getElementById('filterTo').value;
-      const branch = document.getElementById('filterBranch').value;
       const sentStatus = document.getElementById('filterSentStatus')?.value || 'ALL';
       return reports.filter(r => {
         if (from && r.date < from) return false;
         if (to && r.date > to) return false;
-        if (branch && branch !== 'ALL' && r.branch !== branch) return false;
         if (sentStatus === 'sent' && !r.sent) return false;
         if (sentStatus === 'unsent' && r.sent) return false;
         return true;
       });
+    }
+
+    function toggleGeneralOptions() {
+      const mode = document.getElementById('reportMode')?.value || 'daily_merged';
+      const opts = document.getElementById('generalReportOptions');
+      const dailyBlock = document.getElementById('dailySelectionBlock');
+      if (opts) opts.classList.toggle('hidden', mode !== 'general');
+      if (dailyBlock) dailyBlock.classList.toggle('hidden', mode === 'general');
     }
 
     function normalizeClosures(raw) {
@@ -960,79 +1138,33 @@
       return items;
     }
 
-    function applyReportPreset() {
-      const preset = document.getElementById('reportPresetType')?.value || 'daily';
-      const toEl = document.getElementById('filterTo');
-      const fromEl = document.getElementById('filterFrom');
-      const baseDate = toEl.value || new Date().toISOString().slice(0, 10);
-      const dt = new Date(baseDate + 'T00:00:00');
-      if (preset === 'weekly') {
-        const start = new Date(dt);
-        start.setDate(dt.getDate() - 6);
-        fromEl.value = start.toISOString().slice(0, 10);
-      } else if (preset === 'monthly') {
-        fromEl.value = baseDate.slice(0, 7) + '-01';
-      } else if (preset === 'pending_carryover') {
-        selectPendingOnly();
-        return;
-      }
-      renderExportSelection();
-    }
-
     function selectPendingOnly() {
       const list = getFilteredReports();
       selectedReportIds = new Set(list.filter(r => !r.sent).map(r => r.id));
       renderExportSelection();
-      generateTextReport();
+      renderDeptReportsTable();
     }
 
     function setSelectedSentStatus(isSent) {
       const selectedIds = new Set(reports.filter(r => selectedReportIds.has(r.id)).map(r => r.id));
       if (!selectedIds.size) { alert('يرجى تحديد سجل واحد على الأقل.'); return; }
       const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
-      reports = reports.map(r => selectedIds.has(r.id)
-        ? { ...r, sent: !!isSent, sentAt: isSent ? now : '' }
-        : r
-      );
+      reports = reports.map(r => selectedIds.has(r.id) ? { ...r, sent: !!isSent, sentAt: isSent ? now : '' } : r);
       saveJSON(STORAGE_KEYS.reports, reports);
       renderExportSelection();
       reports.filter(r => selectedIds.has(r.id)).forEach(r => pushToSheet('upsert_report', r));
-      if (isSent) {
-        alert(`تم تعليم ${selectedIds.size} سجلاً كـ «مُرسل».`);
-      } else {
-        alert(`تم تعليم ${selectedIds.size} سجلاً كـ «غير مرسل» وإعادتها لقائمة الترحيل.`);
-      }
     }
 
     function renderExportSelection() {
-      const preset = document.getElementById('reportPresetType')?.value || 'daily';
-      let list = getFilteredReports();
-      if (preset === 'pending_carryover') {
-        list = list.filter(r => !r.sent);
-      }
-      const totalClosures = list.reduce((s, r) => s + normalizeClosures(r.closures).length, 0);
-      const totalViol = list.reduce((s, r) => s + (r.violations?.total || 0), 0);
-      const totalSamp = list.reduce((s, r) => s + (r.totalSamples || 0), 0);
-      const pendingCount = list.filter(r => !r.sent).length;
-
-      const elCount = document.getElementById('rangeCount');
-      if (elCount) elCount.textContent = list.length;
-      const elPending = document.getElementById('rangePending');
-      if (elPending) elPending.textContent = pendingCount;
-      const elClos = document.getElementById('rangeClosures');
-      if (elClos) elClos.textContent = totalClosures;
-      const elViol = document.getElementById('rangeViolations');
-      if (elViol) elViol.textContent = totalViol;
-      const elSamp = document.getElementById('rangeSamples');
-      if (elSamp) elSamp.textContent = totalSamp;
-
+      const list = getFilteredReports();
       const body = document.getElementById('exportSelectBody');
+      if (!body) return;
       body.innerHTML = list.length ? list.map(r => {
         const isSent = !!r.sent;
         const rowClass = isSent ? 'bg-white' : 'bg-amber-50/80';
         const badge = isSent
           ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">مُرسل</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-950">غير مرسل (مرحّل)</span>';
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-950">غير مرسل</span>';
         const cCount = normalizeClosures(r.closures).length;
         return `
           <tr class="${rowClass}">
@@ -1047,103 +1179,230 @@
             <td class="p-2.5 text-sky-700 font-bold">${r.nonFoodSamples?.total ?? 0}</td>
           </tr>
         `;
-      }).join('') : `<tr><td colspan="9" class="p-4 text-center text-slate-400">لا توجد سجلات مطابقة للفلتر.</td></tr>`;
+      }).join('') : `<tr><td colspan="9" class="p-4 text-center text-slate-400">لا توجد سجلات ضمن التاريخ المحدد.</td></tr>`;
       updateSelectedBadge();
     }
+
     function toggleReportSelect(id, checked) { checked ? selectedReportIds.add(id) : selectedReportIds.delete(id); updateSelectedBadge(); }
     function setSelectedAll(state) { getFilteredReports().forEach(r => state ? selectedReportIds.add(r.id) : selectedReportIds.delete(r.id)); renderExportSelection(); }
-    function updateSelectedBadge() { document.getElementById('exportSummaryBadge').textContent = `المحدد للتصدير: ${reports.filter(r => selectedReportIds.has(r.id)).length} سجل`; }
+    function updateSelectedBadge() {
+      const el = document.getElementById('exportSummaryBadge');
+      if (el) el.textContent = `المحدد: ${reports.filter(r => selectedReportIds.has(r.id)).length} سجل`;
+    }
 
-    function downloadSelectedCSV() {
-      const selected = reports.filter(r => selectedReportIds.has(r.id));
-      if (!selected.length) { alert('يرجى اختيار سجل واحد على الأقل.'); return; }
-      const headers = [
-        'المعرف','التاريخ','الدورية','عدد الدوريات','موقع الدورية','عدد المراقبين (المجموع)',
-        'الفعاليات المزارة (المجموع)','إجمالي العينات','عدد العينات الغذائية','تفاصيل العينات الغذائية',
-        'عدد العينات غير الغذائية','تفاصيل العينات غير الغذائية','الضبوط العدلية','تفاصيل الضبوط',
-        'الشعبة','الإغلاقات'
-      ];
-      const rows = selected.map(r => [
-        r.id, r.date, r.shift || '', r.patrols ?? 0, r.location || r.title || '', r.fieldStaff ?? 0,
-        r.visited ?? 0, r.totalSamples ?? 0, r.foodSamples?.total ?? 0,
-        (r.foodSamples?.items || []).map(s => s.name).join(' | '),
-        r.nonFoodSamples?.total ?? 0,
-        (r.nonFoodSamples?.items || []).map(s => s.name).join(' | '),
-        r.violations?.total ?? 0,
-        (r.violations?.items || []).map(v => `${v.type} (${v.count})`).join(' | '),
-        r.branch, normalizeClosures(r.closures).map(cl => `${cl.entity} [${cl.legalDoc || '-'}]`).join(' | ')
-      ]);
-      const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `تقرير_التخطيط_والإحصاء_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+    function buildConsumerMergedText(list, from, to) {
+      const patrols = list.reduce((s, r) => s + (r.patrols || 0), 0);
+      const inspectors = list.reduce((s, r) => s + (r.fieldStaff || 0), 0);
+      const visited = list.reduce((s, r) => s + (r.visited || 0), 0);
+      const foodTotal = list.reduce((s, r) => s + (r.foodSamples?.total || 0), 0);
+      const nonFoodTotal = list.reduce((s, r) => s + (r.nonFoodSamples?.total || 0), 0);
+      const totalSamples = foodTotal + nonFoodTotal;
+      const foodItems = list.flatMap(r => (r.foodSamples?.items || []).map(x => `* ${x.name} (${r.branch})`));
+      const nonFoodItems = list.flatMap(r => (r.nonFoodSamples?.items || []).map(x => `* ${x.name} (${r.branch})`));
+      const violMap = new Map();
+      list.forEach(r => (r.violations?.items || []).forEach(v => violMap.set(v.type, (violMap.get(v.type) || 0) + (v.count || 0))));
+      const violTotal = Array.from(violMap.values()).reduce((a, b) => a + b, 0);
+      const violLines = Array.from(violMap.entries()).map(([t, c]) => `* ${t} عدد / ${c} /`);
+      const closures = list.flatMap(r => normalizeClosures(r.closures).map(cl => `# ${cl.entity} (${r.branch})${cl.legalDoc ? ' — المستند القانوني: ' + cl.legalDoc : ''}`));
+      const branches = Array.from(new Set(list.map(r => r.branch))).join('، ');
+      const locations = Array.from(new Set(list.map(r => r.location || r.title).filter(Boolean))).join(' / ');
+
+      return [
+        `مديرية التجارة الداخلية وحماية المستهلك في محافظة إدلب`,
+        `الفترة: ${from || '-'} إلى ${to || '-'} | الشعب: ${branches || '-'}`,
+        `المواقع: ${locations || '-'}`,
+        `ـ عدد الدوريات / ${patrols} /`,
+        `ـ عدد المراقبين / ${inspectors} /`,
+        `ـ عدد الفعاليات المزارة / ${visited} /`,
+        `ـ عدد العينات المسحوبة / ${totalSamples} /`,
+        `  - عينات غذائية عدد / ${foodTotal} /`,
+        foodItems.length ? foodItems.join('\n') : '* لا يوجد',
+        `  - عينات غير غذائية عدد / ${nonFoodTotal} /`,
+        nonFoodItems.length ? nonFoodItems.join('\n') : '* لا يوجد',
+        closures.length ? `ـ الإغلاقات / ${closures.length} /\n` + closures.join('\n') : '',
+        `ـ الضبوط العدلية / ${violTotal} /`,
+        violLines.length ? violLines.join('\n') : '* لا يوجد',
+      ].filter(Boolean).join('\n');
     }
 
     function generateTextReport() {
-      const preset = document.getElementById('reportPresetType')?.value || 'daily';
-      const selected = reports.filter(r => selectedReportIds.has(r.id));
-      if (!selected.length) {
-        document.getElementById('textReportOutput').value = '';
-        alert('يرجى تحديد سجل واحد على الأقل لتوليد التقرير النصي.');
+      const mode = document.getElementById('reportMode')?.value || 'daily_merged';
+      const from = document.getElementById('filterFrom').value;
+      const to = document.getElementById('filterTo').value;
+
+      if (mode === 'daily_merged') {
+        const selected = reports.filter(r => selectedReportIds.has(r.id));
+        if (!selected.length) {
+          document.getElementById('textReportOutput').value = '';
+          alert('يرجى تحديد مهمة واحدة على الأقل لتوليد التقرير اليومي الدامج.');
+          return;
+        }
+        document.getElementById('textReportOutput').value = buildConsumerMergedText(selected, from, to);
         return;
       }
-      if (preset === 'custom_summary') {
-        const totalPatrols = selected.reduce((s, r) => s + (r.patrols || 0), 0);
-        const totalInspectors = selected.reduce((s, r) => s + (r.fieldStaff || 0), 0);
-        const totalVisited = selected.reduce((s, r) => s + (r.visited || 0), 0);
-        const totalFood = selected.reduce((s, r) => s + (r.foodSamples?.total || 0), 0);
-        const totalNonFood = selected.reduce((s, r) => s + (r.nonFoodSamples?.total || 0), 0);
-        const totalViol = selected.reduce((s, r) => s + (r.violations?.total || 0), 0);
-        const closuresAll = selected.flatMap(r => normalizeClosures(r.closures).map(cl => ({ ...cl, branch: r.branch, date: r.date })));
-        const summaryLines = [
-          `تقرير استعلام خاص (بناءً على ${selected.length} مهمة محددة)`,
-          `ـ مجموع الدوريات: ${totalPatrols}`,
-          `ـ مجموع المراقبين: ${totalInspectors}`,
-          `ـ مجموع الفعاليات المزارة: ${totalVisited}`,
-          `ـ مجموع العينات: ${totalFood + totalNonFood} (غذائية: ${totalFood} | غير غذائية: ${totalNonFood})`,
-          `ـ مجموع الضبوط العدلية: ${totalViol}`,
-          `ـ مجموع الإغلاقات: ${closuresAll.length}`,
-          ...closuresAll.map((cl, i) => `# ${i + 1}. ${cl.entity} (${cl.branch} - ${cl.date})${cl.legalDoc ? ' — المستند القانوني: ' + cl.legalDoc : ''}`),
-        ];
-        document.getElementById('textReportOutput').value = summaryLines.join('\n');
-        return;
+
+      // تقرير عام باختيار الدوائر
+      const incConsumer = document.getElementById('genChkConsumer')?.checked;
+      const incSlaughter = document.getElementById('genChkSlaughter')?.checked;
+      const incRegistry = document.getElementById('genChkRegistry')?.checked;
+      const incLegal = document.getElementById('genChkLegal')?.checked;
+      const sections = [`تقرير عام — الفترة: ${from || 'البداية'} إلى ${to || 'النهاية'}`];
+
+      if (incConsumer) {
+        const cList = getFilteredReports();
+        sections.push('=== حماية المستهلك ===\n' + (cList.length ? buildConsumerMergedText(cList, from, to) : 'لا توجد بيانات ضمن الفترة.'));
       }
-      const blocks = selected.map(r => {
-        const foodDetails = (r.foodSamples?.items || []).map(s => `* ${s.name}`).join('\n') || '* لا يوجد';
-        const nonFoodDetails = (r.nonFoodSamples?.items || []).map(s => `* ${s.name}`).join('\n') || '* لا يوجد';
-        const violDetails = (r.violations?.items || []).map(v => `* ${v.type} عدد / ${v.count} /`).join('\n') || '* لا يوجد';
-        const closuresList = normalizeClosures(r.closures);
-        const closuresText = closuresList.length
-          ? `ـ الإغلاقات / ${closuresList.length} /\n` + closuresList.map((cl, i) => `# إغلاق ${i + 1}: ${cl.entity}${cl.legalDoc ? ' — المستند القانوني: ' + cl.legalDoc : ''}`).join('\n')
-          : '';
-        return [
-          `مديرية التجارة الداخلية وحماية المستهلك في محافظة إدلب`,
-          `الشعبة: ${r.branch} | التاريخ: ${r.date} | الدورية: ${r.shift || '-'}`,
-          `ـ عدد الدوريات / ${r.patrols ?? 0} / — الموقع: ${r.location || r.title || '-'}`,
-          `ـ عدد المراقبين / ${r.fieldStaff ?? 0} /`,
-          `ـ عدد الفعاليات المزارة / ${r.visited ?? 0} /`,
-          `ـ عدد العينات المسحوبة / ${r.totalSamples ?? 0} /`,
-          `  - عينات غذائية عدد / ${r.foodSamples?.total ?? 0} /`,
-          foodDetails,
-          `  - عينات غير غذائية عدد / ${r.nonFoodSamples?.total ?? 0} /`,
-          nonFoodDetails,
-          closuresText,
-          `ـ الضبوط العدلية / ${r.violations?.total ?? 0} /`,
-          violDetails,
-        ].filter(Boolean).join('\n');
-      });
-      document.getElementById('textReportOutput').value = blocks.join('\n\n==============================\n\n');
+
+      const inRange = (dFrom, dTo) => {
+        if (!from && !to) return true;
+        const a = dFrom || dTo || '';
+        const b = dTo || dFrom || '';
+        if (from && b && b < from) return false;
+        if (to && a && a > to) return false;
+        return true;
+      };
+
+      if (incSlaughter) {
+        const rows = deptReports.filter(d => d.slaughter && inRange(d.slaughter.from, d.slaughter.to));
+        const s = rows.reduce((acc, d) => {
+          const sl = d.slaughter;
+          acc.awassM += sl.awassMale || 0;
+          acc.awassF += sl.awassFemale || 0;
+          acc.goats += sl.goats || 0;
+          acc.cattle += sl.cattle || 0;
+          acc.camels += sl.camels || 0;
+          acc.horses += sl.horses || 0;
+          acc.rev += sl.revenue || 0;
+          acc.exp += sl.expenses || 0;
+          acc.em += sl.emaciated || 0;
+          return acc;
+        }, { awassM:0, awassF:0, goats:0, cattle:0, camels:0, horses:0, rev:0, exp:0, em:0 });
+        const totalAll = s.awassM + s.awassF + s.goats + s.cattle + s.camels + s.horses;
+        sections.push([
+          '=== المسالخ ===',
+          `ذكر العواس: ${s.awassM} | أنثى العواس: ${s.awassF} | ماعز: ${s.goats} | أبقار وعجول: ${s.cattle} | جمال: ${s.camels} | خيول: ${s.horses}`,
+          `مجموع الذبائح (بدون الهزيل والإيرادات والصرفيات): ${totalAll}`,
+          `عدد الهزيل: ${s.em} | الإيرادات (ل.س): ${s.rev} | الصرفيات (ل.س): ${s.exp}`,
+        ].join('\n'));
+      }
+
+      if (incRegistry) {
+        const rows = deptReports.filter(d => d.registry && inRange(d.registry.from, d.registry.to));
+        const r = rows.reduce((acc, d) => {
+          const rg = d.registry;
+          acc.ig += rg.ind?.grant || 0; acc.ir += rg.ind?.renew || 0; acc.ia += rg.ind?.amend || 0; acc.ic += rg.ind?.copy || 0;
+          acc.cg += rg.co?.grant || 0; acc.cr += rg.co?.renew || 0; acc.ca += rg.co?.amend || 0; acc.cc += rg.co?.copy || 0;
+          return acc;
+        }, { ig:0, ir:0, ia:0, ic:0, cg:0, cr:0, ca:0, cc:0 });
+        sections.push([
+          '=== السجل التجاري ===',
+          `مؤسسة فردية: منح ${r.ig} | تجديد ${r.ir} | تعديل ${r.ia} | نسخ ${r.ic}`,
+          `شركات: منح ${r.cg} | تجديد ${r.cr} | تعديل ${r.ca} | نسخ ${r.cc}`,
+        ].join('\n'));
+      }
+
+      if (incLegal) {
+        const rows = deptReports.filter(d => d.legal && inRange(d.legal.from, d.legal.to));
+        const l = rows.reduce((acc, d) => {
+          const lg = d.legal;
+          acc.jc += lg.judicialCount || 0; acc.ja += lg.judicialAmount || 0;
+          acc.sc += lg.sampleCount || 0; acc.sa += lg.sampleAmount || 0;
+          return acc;
+        }, { jc:0, ja:0, sc:0, sa:0 });
+        sections.push([
+          '=== قانونية ===',
+          `الضبوط العدلية المصالح عليها: ${l.jc} | المبلغ (ل.س): ${l.ja}`,
+          `ضبوط العينات المصالح عليها: ${l.sc} | المبلغ (ل.س): ${l.sa}`,
+        ].join('\n'));
+      }
+
+      document.getElementById('textReportOutput').value = sections.join('\n\n==============================\n\n');
     }
 
     function copyTextReport() {
       const ta = document.getElementById('textReportOutput');
       if (!ta.value.trim()) generateTextReport();
       navigator.clipboard?.writeText(ta.value);
-      alert('تم نسخ التقرير النصي.');
+      alert('تم نسخ التقرير.');
+    }
+
+    function downloadSelectedCSV() {
+      const selected = reports.filter(r => selectedReportIds.has(r.id));
+      if (!selected.length) { alert('يرجى اختيار سجل واحد على الأقل.'); return; }
+      const headers = ['المعرف','التاريخ','الدورية','عدد الدوريات','موقع الدورية','المراقبون','الفعاليات','العينات','غذائية','غير غذائية','الضبوط','الشعبة','الإغلاقات'];
+      const rows = selected.map(r => [
+        r.id, r.date, r.shift || '', r.patrols ?? 0, r.location || r.title || '', r.fieldStaff ?? 0,
+        r.visited ?? 0, r.totalSamples ?? 0, r.foodSamples?.total ?? 0, r.nonFoodSamples?.total ?? 0,
+        r.violations?.total ?? 0, r.branch,
+        normalizeClosures(r.closures).map(cl => `${cl.entity} [${cl.legalDoc || '-'}]`).join(' | ')
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `تقرير_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function updateSlaughterTotals() {
+      const vals = ['slAwassMale','slAwassFemale','slGoats','slCattle','slCamels','slHorses']
+        .map(id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0));
+      const total = vals.reduce((a, b) => a + b, 0);
+      const el = document.getElementById('slTotalSlaughter');
+      if (el) el.value = total;
+    }
+
+    function saveDeptReport(e) {
+      e.preventDefault();
+      updateSlaughterTotals();
+      const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
+      const record = {
+        id: 'DEPT-' + Date.now(),
+        slaughter: {
+          from: document.getElementById('slFrom').value,
+          to: document.getElementById('slTo').value,
+          awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'),
+          goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'),
+          revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'),
+          total: num('slTotalSlaughter'),
+        },
+        registry: {
+          from: document.getElementById('regFrom').value,
+          to: document.getElementById('regTo').value,
+          ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') },
+          co:  { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') },
+        },
+        legal: {
+          from: document.getElementById('legFrom').value,
+          to: document.getElementById('legTo').value,
+          judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'),
+          sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount'),
+        },
+      };
+      deptReports.unshift(record);
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+      pushToSheet('upsert_dept_report', record);
+      alert('تم حفظ تقارير الدوائر بنجاح.');
+    }
+
+    function deleteDeptReport(id) {
+      if (currentRole !== 'admin') { alert('الحذف متاح لمدير النظام فقط.'); return; }
+      deptReports = deptReports.filter(d => d.id !== id);
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+    }
+
+    function renderDeptReportsTable() {
+      const body = document.getElementById('deptReportsBody');
+      if (!body) return;
+      body.innerHTML = deptReports.length ? deptReports.map(d => `
+        <tr>
+          <td class="p-2.5 text-xs"><strong>${escapeHTML(d.slaughter?.from || '-')} ← ${escapeHTML(d.slaughter?.to || '-')}</strong><br/>مجموع الذبائح: ${d.slaughter?.total ?? 0} | هزيل: ${d.slaughter?.emaciated ?? 0}</td>
+          <td class="p-2.5 text-xs"><strong>${escapeHTML(d.registry?.from || '-')} ← ${escapeHTML(d.registry?.to || '-')}</strong><br/>فردية: ${(d.registry?.ind?.grant||0)+(d.registry?.ind?.renew||0)+(d.registry?.ind?.amend||0)+(d.registry?.ind?.copy||0)} | شركات: ${(d.registry?.co?.grant||0)+(d.registry?.co?.renew||0)+(d.registry?.co?.amend||0)+(d.registry?.co?.copy||0)}</td>
+          <td class="p-2.5 text-xs"><strong>${escapeHTML(d.legal?.from || '-')} ← ${escapeHTML(d.legal?.to || '-')}</strong><br/>عدلية: ${d.legal?.judicialCount ?? 0} (${d.legal?.judicialAmount ?? 0} ل.س) | عينات: ${d.legal?.sampleCount ?? 0} (${d.legal?.sampleAmount ?? 0} ل.س)</td>
+          <td class="p-2.5">${currentRole === 'admin' ? `<button onclick="deleteDeptReport('${d.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>` : '-'}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد سجلات دوائر محفوظة بعد.</td></tr>`;
     }
 
     function normalizeRoster(rawRoster) {
@@ -1427,6 +1686,7 @@
       renderReportsTable();
       renderComplaints();
       renderExportSelection();
+      renderDeptReportsTable();
     }
     function escapeHTML(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeAttr(str) { return escapeHTML(str); }
