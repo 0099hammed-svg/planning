@@ -287,11 +287,12 @@
               <option value="custom_summary">تقرير خاص / استعلام (إغلاقات، ضبوط، عينات)</option>
             </select>
             <button type="button" onclick="selectPendingOnly()" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">تحديد غير المرسلة</button>
-            <button type="button" onclick="markSelectedAsSent()" class="px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">تعليم المحدد كـ «مُرسل»</button>
+            <button type="button" onclick="setSelectedSentStatus(true)" class="px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">تعليم المحدد كـ «مُرسل»</button>
+            <button type="button" onclick="setSelectedSentStatus(false)" class="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">تعليم المحدد كـ «غير مرسل»</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
           <div>
             <label class="block text-xs font-bold mb-1">من تاريخ</label>
             <input type="date" id="filterFrom" onchange="renderExportSelection()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
@@ -303,6 +304,14 @@
           <div>
             <label class="block text-xs font-bold mb-1">الشعبة</label>
             <select id="filterBranch" onchange="renderExportSelection()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">حالة الإرسال</label>
+            <select id="filterSentStatus" onchange="renderExportSelection()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="ALL">الكل (مرسل وغير مرسل)</option>
+              <option value="unsent">غير المرسلة فقط</option>
+              <option value="sent">المرسلة فقط</option>
+            </select>
           </div>
           <div class="flex items-end gap-2">
             <button type="button" onclick="setSelectedAll(true)" class="flex-1 px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold">تحديد الكل</button>
@@ -882,10 +891,13 @@
       const from = document.getElementById('filterFrom').value;
       const to = document.getElementById('filterTo').value;
       const branch = document.getElementById('filterBranch').value;
+      const sentStatus = document.getElementById('filterSentStatus')?.value || 'ALL';
       return reports.filter(r => {
         if (from && r.date < from) return false;
         if (to && r.date > to) return false;
         if (branch && branch !== 'ALL' && r.branch !== branch) return false;
+        if (sentStatus === 'sent' && !r.sent) return false;
+        if (sentStatus === 'unsent' && r.sent) return false;
         return true;
       });
     }
@@ -974,15 +986,22 @@
       generateTextReport();
     }
 
-    function markSelectedAsSent() {
+    function setSelectedSentStatus(isSent) {
       const selectedIds = new Set(reports.filter(r => selectedReportIds.has(r.id)).map(r => r.id));
       if (!selectedIds.size) { alert('يرجى تحديد سجل واحد على الأقل.'); return; }
       const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
-      reports = reports.map(r => selectedIds.has(r.id) ? { ...r, sent: true, sentAt: now } : r);
+      reports = reports.map(r => selectedIds.has(r.id)
+        ? { ...r, sent: !!isSent, sentAt: isSent ? now : '' }
+        : r
+      );
       saveJSON(STORAGE_KEYS.reports, reports);
       renderExportSelection();
       reports.filter(r => selectedIds.has(r.id)).forEach(r => pushToSheet('upsert_report', r));
-      alert(`تم تعليم ${selectedIds.size} سجلاً كـ «مُرسل» ولن تظهر في قائمة الترحيل لليوم التالي.`);
+      if (isSent) {
+        alert(`تم تعليم ${selectedIds.size} سجلاً كـ «مُرسل».`);
+      } else {
+        alert(`تم تعليم ${selectedIds.size} سجلاً كـ «غير مرسل» وإعادتها لقائمة الترحيل.`);
+      }
     }
 
     function renderExportSelection() {
@@ -1065,8 +1084,34 @@
     }
 
     function generateTextReport() {
+      const preset = document.getElementById('reportPresetType')?.value || 'daily';
       const selected = reports.filter(r => selectedReportIds.has(r.id));
-      if (!selected.length) { alert('يرجى اختيار سجل واحد على الأقل.'); return; }
+      if (!selected.length) {
+        document.getElementById('textReportOutput').value = '';
+        alert('يرجى تحديد سجل واحد على الأقل لتوليد التقرير النصي.');
+        return;
+      }
+      if (preset === 'custom_summary') {
+        const totalPatrols = selected.reduce((s, r) => s + (r.patrols || 0), 0);
+        const totalInspectors = selected.reduce((s, r) => s + (r.fieldStaff || 0), 0);
+        const totalVisited = selected.reduce((s, r) => s + (r.visited || 0), 0);
+        const totalFood = selected.reduce((s, r) => s + (r.foodSamples?.total || 0), 0);
+        const totalNonFood = selected.reduce((s, r) => s + (r.nonFoodSamples?.total || 0), 0);
+        const totalViol = selected.reduce((s, r) => s + (r.violations?.total || 0), 0);
+        const closuresAll = selected.flatMap(r => normalizeClosures(r.closures).map(cl => ({ ...cl, branch: r.branch, date: r.date })));
+        const summaryLines = [
+          `تقرير استعلام خاص (بناءً على ${selected.length} مهمة محددة)`,
+          `ـ مجموع الدوريات: ${totalPatrols}`,
+          `ـ مجموع المراقبين: ${totalInspectors}`,
+          `ـ مجموع الفعاليات المزارة: ${totalVisited}`,
+          `ـ مجموع العينات: ${totalFood + totalNonFood} (غذائية: ${totalFood} | غير غذائية: ${totalNonFood})`,
+          `ـ مجموع الضبوط العدلية: ${totalViol}`,
+          `ـ مجموع الإغلاقات: ${closuresAll.length}`,
+          ...closuresAll.map((cl, i) => `# ${i + 1}. ${cl.entity} (${cl.branch} - ${cl.date})${cl.legalDoc ? ' — المستند القانوني: ' + cl.legalDoc : ''}`),
+        ];
+        document.getElementById('textReportOutput').value = summaryLines.join('\n');
+        return;
+      }
       const blocks = selected.map(r => {
         const foodDetails = (r.foodSamples?.items || []).map(s => `* ${s.name}`).join('\n') || '* لا يوجد';
         const nonFoodDetails = (r.nonFoodSamples?.items || []).map(s => `* ${s.name}`).join('\n') || '* لا يوجد';
