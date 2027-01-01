@@ -1255,7 +1255,10 @@
       const pending = complaints.filter(c => {
         if (c.status === 'archived_deleted') return false;
         if (isComplaintResolved(c)) return false;
-        const b = c.branch || 'غير موجّهة';
+        const numStr = String(c.number || c.id || '').trim();
+        const bRaw = String(c.branch || '').trim();
+        if (!numStr || numStr === 'الرقم' || bRaw === 'تاريخ الشكوى' || bRaw.includes('GMT')) return false;
+        const b = bRaw || 'غير موجّهة';
         if (branchF !== 'ALL' && b !== branchF) return false;
         return true;
       });
@@ -1294,10 +1297,11 @@
             displayDate = iso;
           }
           const srcType = detectComplaintSourceType(c);
+          const cleanBranch = BRANCHES.includes(branch) ? branch : 'غير موجّهة';
           rows.push({
             seq: seq++,
             type: srcType === 'qr' ? 'QR' : 'إلكترونية',
-            branch,
+            branch: cleanBranch,
             number: String(c.number || c.id || ''),
             date: displayDate,
             colRef: srcType === 'qr' ? 'E (5)' : 'K (11)',
@@ -1357,11 +1361,11 @@
         return;
       }
 
-      const colWidths = [90, 140, 190, 160, 170, 110];
+      const colWidths = [90, 150, 210, 150, 175, 115];
       const width = colWidths.reduce((a, b) => a + b, 0) + 60;
       const headerH = 96;
       const tableHeadH = 48;
-      const rowH = 40;
+      const rowH = 42;
       const height = headerH + tableHeadH + rows.length * rowH + 40;
 
       const canvas = document.createElement('canvas');
@@ -1410,8 +1414,14 @@
           ctx.strokeStyle = '#94a3b8';
           ctx.lineWidth = 1;
           ctx.strokeRect(rx, y, w, rowH);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(rx + 4, y + 2, w - 8, rowH - 4);
+          ctx.clip();
           ctx.fillStyle = '#1e293b';
-          ctx.fillText(val, rx + w / 2, y + rowH / 2);
+          ctx.font = i === 0 ? 'bold 15px Cairo, sans-serif' : '15px Cairo, sans-serif';
+          ctx.fillText(String(val || '-'), rx + w / 2, y + rowH / 2);
+          ctx.restore();
         });
       });
 
