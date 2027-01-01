@@ -1232,23 +1232,18 @@
 
     function extractCmpDateISO(c) {
       const srcType = detectComplaintSourceType(c);
-      const cols = c.columns || c.rawCols || c.sheetCols || c.row || c.cells || {};
+      const cols = c.columns || c.rawCols || c.sheetCols || {};
       const arr = Array.isArray(c.row) ? c.row : (Array.isArray(c.cells) ? c.cells : (Array.isArray(c.values) ? c.values : null));
 
-      let byCol = '';
       if (srcType === 'qr') {
         // العمود الهدف لشكاوى QR هو العمود E (فهرس 4)
-        byCol = cols.E ?? cols.e ?? cols.col5 ?? cols['5'] ?? c.colE ?? c.dateE ?? c.E ?? (arr ? arr[4] : '');
+        const rawE = cols.E ?? cols.e ?? cols.col5 ?? cols['5'] ?? c.colE ?? c.dateE ?? c.E ?? (arr ? arr[4] : '');
+        return parseDateToISO(rawE);
       } else {
         // العمود الهدف للشكاوى الإلكترونية هو العمود K (فهرس 10)
-        byCol = cols.K ?? cols.k ?? cols.col11 ?? cols['11'] ?? c.colK ?? c.dateK ?? c.K ?? (arr ? arr[10] : '');
+        const rawK = cols.K ?? cols.k ?? cols.col11 ?? cols['11'] ?? c.colK ?? c.dateK ?? c.K ?? (arr ? arr[10] : '');
+        return parseDateToISO(rawK);
       }
-
-      const hasColObj = !!(c.columns || c.rawCols || c.sheetCols || c.row || c.cells || c.values);
-      const raw = (byCol !== '' && byCol !== null && byCol !== undefined)
-        ? byCol
-        : (!hasColObj ? (c.createdAt || c.date || '') : '');
-      return parseDateToISO(raw);
     }
 
     function isComplaintResolved(c) {
@@ -1341,7 +1336,7 @@
           '— شكاوى QR —',
           `عدد الشكاوى: ${qrList.length} | معالج منها: ${qrResolved} | غير معالج منها: ${qrList.length - qrResolved}`,
         ];
-        document.getElementById('complaintsReportOutput').value = lines.join('\\n');
+        document.getElementById('complaintsReportOutput').value = lines.join('\n');
         return;
       }
 
@@ -1352,7 +1347,7 @@
         'التسلسل | النوع | الشعبة | رقم الشكوى | التاريخ | العمود',
         ...rows.map(r => `${r.seq} | ${r.type} | ${r.branch} | ${r.number} | ${r.date} | ${r.colRef}`),
       ];
-      document.getElementById('complaintsReportOutput').value = lines.join('\\n');
+      document.getElementById('complaintsReportOutput').value = lines.join('\n');
     }
 
     function exportUnprocessedComplaintsImage() {
