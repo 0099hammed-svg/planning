@@ -860,6 +860,19 @@
     function clearTextReport() { document.getElementById('textReportOutput').value = ''; }
     function copyTextReport() { const ta = document.getElementById('textReportOutput'); if (!ta.value.trim()) generateTextReport(); navigator.clipboard?.writeText(ta.value); alert('تم نسخ التقرير.'); }
 
+    function formatArabicDayAndDate(isoDate) {
+      if (!isoDate) return { dayName: 'الخميس', dateStr: '31 / 12 / 2026' };
+      const parts = String(isoDate).split('-');
+      if (parts.length !== 3) return { dayName: '', dateStr: isoDate };
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const dayName = days[dt.getUTCDay()] || '';
+      return { dayName, dateStr: `${d} / ${m} / ${y}` };
+    }
+
     function generateTextReport() {
       const mode = document.getElementById('reportMode')?.value || 'daily_merged';
       const from = document.getElementById('filterFrom')?.value || '';
@@ -893,41 +906,42 @@
           const violTotal = Array.from(violMap.values()).reduce((a, b) => a + b, 0);
           const closures = cList.flatMap(r => normalizeClosures(r.closures));
 
-          lines.push('■ حماية المستهلك:');
-          lines.push(`  - عدد السجلات: ${cList.length} | الدوريات: ${patrols} | المشاركون: ${inspectors} | الفعاليات: ${visited}`);
-          lines.push(`  - العينات: ${foodTotal + nonFoodTotal} (غذائية ${foodTotal} / غير غذائية ${nonFoodTotal})`);
-          lines.push(`  - الضبوط العدلية: ${violTotal}`);
-          Array.from(violMap.entries()).forEach(([t, c]) => lines.push(`    * ${t} عدد / ${c} /`));
-          lines.push(`  - الإغلاقات: ${closures.length}`);
-          closures.forEach((cl, idx) => lines.push(`    ${idx + 1}. ${cl.entity}${cl.legalDoc ? ` — المستند: ${cl.legalDoc}` : ''}`));
+          lines.push('دائرة حماية المستهلك:');
+          lines.push(`ـ  تم تسيير / ${patrols} / دوريات`);
+          lines.push(`ـ المراقبين في دوريات اليوم عدد / ${inspectors} /`);
+          lines.push(`ـ عدد الفعاليات التي تم زيارتها / ${visited} /`);
+          lines.push(`ـ تم تنظيم / ${foodTotal + nonFoodTotal} / ضبط عينة`);
+          lines.push(`* غذائية عدد / ${foodTotal} /`);
+          lines.push(`* غير غذائية عدد / ${nonFoodTotal} /`);
+          lines.push(`ـ تم تنظيم / ${violTotal} / ضبط عدلي`);
+          Array.from(violMap.entries()).forEach(([t, c]) => lines.push(`* ${t} عدد / ${c} /`));
+          closures.forEach(cl => lines.push(`# تم إغلاق ${cl.entity} بناء على توجيهات الإدارة رقم الضبط /${cl.legalDoc || ''}/`));
           lines.push('');
         }
 
         if (incSlaughter) {
           const sList = deptReports.filter(d => d.slaughter && (from ? d.slaughter.from >= from : true) && (to ? d.slaughter.to <= to : true));
           const sum = (k) => sList.reduce((a, d) => a + (parseInt(d.slaughter[k], 10) || 0), 0);
-          lines.push('■ دائرة المسالخ:');
-          lines.push(`  - عدد التقارير: ${sList.length} | المجموع الكلي: ${sum('total')}`);
-          lines.push(`  - عواس ذكر: ${sum('awassMale')} | عواس أنثى: ${sum('awassFemale')} | ماعز: ${sum('goats')} | أبقار: ${sum('cattle')} | جمال: ${sum('camels')} | خيول: ${sum('horses')}`);
-          lines.push(`  - الإيرادات: ${sum('revenue')} | الصرفيات: ${sum('expenses')} | الهزيل: ${sum('emaciated')}`);
+          lines.push('دائرة المسالخ:');
+          lines.push(`ـ المجموع الكلي / ${sum('total')} / | عواس ذكر / ${sum('awassMale')} / | عواس أنثى / ${sum('awassFemale')} / | ماعز / ${sum('goats')} / | أبقار / ${sum('cattle')} / | جمال / ${sum('camels')} / | خيول / ${sum('horses')} /`);
+          lines.push(`ـ الإيرادات / ${sum('revenue')} / | الصرفيات / ${sum('expenses')} / | الهزيل / ${sum('emaciated')} /`);
           lines.push('');
         }
 
         if (incRegistry) {
           const rList = deptReports.filter(d => d.registry && (from ? d.registry.from >= from : true) && (to ? d.registry.to <= to : true));
           const sumReg = (grp, k) => rList.reduce((a, d) => a + (parseInt(d.registry?.[grp]?.[k], 10) || 0), 0);
-          lines.push('■ السجل التجاري:');
-          lines.push(`  - عدد التقارير: ${rList.length}`);
-          lines.push(`  - أفراد: منح ${sumReg('ind','grant')} | تجديد ${sumReg('ind','renew')} | تعديل ${sumReg('ind','amend')} | صورة ${sumReg('ind','copy')}`);
-          lines.push(`  - شركات: منح ${sumReg('co','grant')} | تجديد ${sumReg('co','renew')} | تعديل ${sumReg('co','amend')} | صورة ${sumReg('co','copy')}`);
+          lines.push('السجل التجاري:');
+          lines.push(`ـ أفراد: منح / ${sumReg('ind','grant')} / | تجديد / ${sumReg('ind','renew')} / | تعديل / ${sumReg('ind','amend')} / | صورة / ${sumReg('ind','copy')} /`);
+          lines.push(`ـ شركات: منح / ${sumReg('co','grant')} / | تجديد / ${sumReg('co','renew')} / | تعديل / ${sumReg('co','amend')} / | صورة / ${sumReg('co','copy')} /`);
           lines.push('');
         }
 
         if (incLegal) {
           const lList = deptReports.filter(d => d.legal && (from ? d.legal.from >= from : true) && (to ? d.legal.to <= to : true));
           const sumLeg = (k) => lList.reduce((a, d) => a + (parseInt(d.legal?.[k], 10) || 0), 0);
-          lines.push('■ القانونية:');
-          lines.push(`  - عدد التقارير: ${lList.length} | ضبوط عدلية: ${sumLeg('judicialCount')} (قيمة ${sumLeg('judicialAmount')}) | عينات: ${sumLeg('sampleCount')} (قيمة ${sumLeg('sampleAmount')})`);
+          lines.push('القانونية:');
+          lines.push(`ـ ضبوط عدلية / ${sumLeg('judicialCount')} / (قيمة / ${sumLeg('judicialAmount')} /) | عينات / ${sumLeg('sampleCount')} / (قيمة / ${sumLeg('sampleAmount')} /)`);
           lines.push('');
         }
 
@@ -943,9 +957,9 @@
 
       const sorted = [...selected].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
       const lastDate = to || (sorted[sorted.length - 1]?.date) || from || '';
-      const formattedDate = lastDate ? lastDate.replace(/-/g, '/') : '-';
+      const { dayName, dateStr } = formatArabicDayAndDate(lastDate);
 
-      const { adminCount, basicCount, total: totalRosterStaff } = getRosterCounts();
+      const { adminCount, basicCount } = getRosterCounts();
       const totalPatrols = selected.reduce((s, r) => s + (parseInt(r.patrols, 10) || 0), 0);
       const totalFieldStaff = selected.reduce((s, r) => s + (parseInt(r.fieldStaff, 10) || 0), 0);
       const totalVisited = selected.reduce((s, r) => s + (parseInt(r.visited, 10) || 0), 0);
@@ -959,43 +973,49 @@
         if (v.type && c > 0) violMap.set(v.type, (violMap.get(v.type) || 0) + c);
       }));
       const violTotal = Array.from(violMap.values()).reduce((a, b) => a + b, 0);
-      const totalAll = violTotal + totalSamples;
 
       const locations = Array.from(new Set(
         selected.flatMap(r => [r.location, ...(Array.isArray(r.routes) ? r.routes : [])].map(x => String(x || '').trim()).filter(Boolean))
       ));
 
-      const sampleNames = [];
+      const sampleCountMap = new Map();
       selected.forEach(r => {
-        (r.foodSamples?.items || []).forEach(x => { if (x?.name) sampleNames.push(`غذائية: ${String(x.name).trim()}`); });
-        (r.nonFoodSamples?.items || []).forEach(x => { if (x?.name) sampleNames.push(`غير غذائية: ${String(x.name).trim()}`); });
+        (r.foodSamples?.items || []).forEach(x => {
+          const n = String(x?.name || '').trim();
+          if (n) sampleCountMap.set(n, (sampleCountMap.get(n) || 0) + 1);
+        });
+        (r.nonFoodSamples?.items || []).forEach(x => {
+          const n = String(x?.name || '').trim();
+          if (n) sampleCountMap.set(n, (sampleCountMap.get(n) || 0) + 1);
+        });
       });
 
       const closures = selected.flatMap(r => normalizeClosures(r.closures));
 
       const lines = [
-        `التقرير اليومي لعمل مديرية التجارة الداخلية وحماية المستهلك في محافظة ادلب — تاريخ ${formattedDate}`,
-        '════════════════════════════════════════════════════════',
-        `• المحافظة: ادلب | عدد الدوريات: ${totalPatrols}`,
-        `• الكادر الثابت: ${totalRosterStaff} (إداريون: ${adminCount} | مراقبون أساسيون: ${basicCount})`,
-        `• عدد المراقبين المشاركين في الدوريات: ${totalFieldStaff} | عدد الفعاليات المزارة: ${totalVisited}`,
-        `• مواقع الدوريات: ${locations.length ? locations.join(' — ') : '-'}`,
-        `• إجمالي الضبوط: ${totalAll} (عدلية: ${violTotal} | عينات: ${totalSamples} [غذائية ${foodTotal} / غير غذائية ${nonFoodTotal}])`,
-        '',
-        'تفاصيل الضبوط العدلية:',
+        'مديرية التجارة الداخلية وحماية المستهلك في محافظة ادلب',
+        `اليوم : ${dayName} ${dateStr}`,
+        'دائرة حماية المستهلك:',
+        `ـ  تم تسيير / ${totalPatrols} / دوريات`,
+        ...locations.map(loc => `* دورية في ${loc}`),
+        `الإداريين المكلفين بالرقابة عدد / ${adminCount} /`,
+        `المراقبين الأساسيين عدد / ${basicCount} /`,
+        `ـ المراقبين في دوريات اليوم عدد / ${totalFieldStaff} /`,
+        `ـ عدد الفعاليات التي تم زيارتها / ${totalVisited} /`,
+        `ـ تم تنظيم / ${totalSamples} / ضبط عينة`,
+        'ـ نوع العينة:',
+        `* غذائية عدد / ${foodTotal} /`,
+        `* غير غذائية عدد / ${nonFoodTotal} /`,
+        'والعينات هي:',
+        ...(sampleCountMap.size
+          ? Array.from(sampleCountMap.entries()).map(([name, cnt]) => cnt > 1 ? `* ${name} عدد (${cnt})` : `* ${name}`)
+          : ['* لا يوجد']),
+        ...closures.map(cl => `# تم إغلاق ${cl.entity} بناء على توجيهات الإدارة رقم الضبط /${cl.legalDoc || ''}/`),
+        `ـ تم تنظيم / ${violTotal} / ضبط عدلي`,
+        'ـ نوع الضبط:',
         ...(violMap.size
-          ? Array.from(violMap.entries()).map(([t, c]) => `  * ${t} عدد / ${c} /`)
-          : ['  * لا يوجد']),
-        '',
-        'تفاصيل العينات المسحوبة:',
-        ...(sampleNames.length
-          ? sampleNames.map((n, i) => `  ${i + 1}. ${n}`)
-          : ['  * لا يوجد']),
-        '',
-        `الإغلاقات / توجيهات الإدارة (${closures.length}):`,
-        ...(closures.length
-          ? closures.map((cl, i) => `  ${i + 1}. ${cl.entity}${cl.legalDoc ? ` — المستند القانوني: ${cl.legalDoc}` : ''}`)
-          : ['  * لا يوجد']),
+          ? Array.from(violMap.entries()).map(([t, c]) => `* ${t} عدد / ${c} /`)
+          : ['* لا يوجد']),
       ];
 
       document.getElementById('textReportOutput').value = lines.join('\n');
