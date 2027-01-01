@@ -969,19 +969,23 @@
       });
 
       const maxRows = Math.max(violLines.length, sampleClassLines.length, sampleTypeLines.length, 1);
+      const dataRows = [];
       for (let i = 0; i < maxRows; i++) {
         const rowNum = 3 + i;
         const isLast = i === maxRows - 1;
         const row = ws.getRow(rowNum);
-        row.values = i === 0
+        const vals = i === 0
           ? ['ادلب', totalRosterStaff, totalPatrols, totalFieldStaff, totalAll, violTotal, violLines[0] || '', sampleClassLines[0] || '', sampleTypeLines[0] || '']
           : ['', '', '', '', '', '', violLines[i] || '', sampleClassLines[i] || '', sampleTypeLines[i] || ''];
-        row.height = 24;
+        row.values = vals;
+        dataRows.push(vals);
+        const longestText = Math.max(...vals.map(v => String(v ?? '').length), 0);
+        row.height = longestText > 38 ? 34 : 24;
         const isZebra = i % 2 === 1;
         row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
           cell.font = { name: 'Cairo', size: 10, bold: false, color: { argb: 'FF1E293B' } };
           if (isZebra) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
-          cell.alignment = { horizontal: (colNumber === 1 || colNumber >= 7) ? 'right' : 'center', vertical: 'middle', wrapText: true };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
           cell.border = {
             top: gridBorder.top,
             bottom: isLast ? outerMedium : gridBorder.bottom,
@@ -991,7 +995,16 @@
         });
       }
 
-      [16, 22, 15, 28, 18, 18, 42, 24, 28].forEach((w, idx) => { ws.getColumn(idx + 1).width = w; });
+      // احتواء تلقائي بالعرض لكل عمود بناءً على أطول نص (مع مراعاة العنوان المدمج)
+      const minWidths = [16, 22, 15, 28, 18, 18, 30, 24, 24];
+      const maxWidths = [28, 32, 22, 38, 26, 26, 65, 42, 48];
+      for (let colIdx = 0; colIdx < 9; colIdx++) {
+        const headerLen = String(headers[colIdx] || '').length;
+        const maxDataLen = dataRows.reduce((m, r) => Math.max(m, String(r[colIdx] ?? '').length), 0);
+        const rawLen = Math.max(headerLen, maxDataLen);
+        const computed = Math.ceil(rawLen * 1.15) + 4;
+        ws.getColumn(colIdx + 1).width = Math.max(minWidths[colIdx], Math.min(maxWidths[colIdx], computed));
+      }
 
       const buf = await wb.xlsx.writeBuffer();
       const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
