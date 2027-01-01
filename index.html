@@ -410,32 +410,128 @@
       </div>
     </section>
 
-    <!-- التبويب 3: الشكاوى والأرشيف -->
+    <!-- التبويب 3: الشكاوى (موحدة: إلكترونية + QR) -->
     <section id="tab-complaints" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-4">
-        <h2 class="text-base sm:text-lg font-extrabold text-brand-700">إضافة شكوى جديدة</h2>
-        <form onsubmit="addComplaint(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <select id="compBranch" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
-          <input id="compEntity" required placeholder="اسم المنشأة / الجهة" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          <input id="compDesc" required placeholder="ملخص الشكوى" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          <button type="submit" class="rounded-xl bg-brand-700 text-white font-bold text-sm py-2">حفظ الشكوى</button>
-        </form>
-      </div>
-      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-3">
-        <h3 class="text-base font-extrabold text-brand-700">الشكاوى النشطة</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-right">
-            <thead class="bg-slate-100"><tr><th class="p-2.5">الرقم</th><th class="p-2.5">الشعبة</th><th class="p-2.5">المنشأة</th><th class="p-2.5">الوصف</th><th class="p-2.5">إجراء المدير</th></tr></thead>
-            <tbody id="activeComplaintsBody" class="divide-y"></tbody>
-          </table>
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-brand-700">إدارة الشكاوى (الإلكترونية و QR)</h2>
+            <p class="text-xs text-slate-500">مرتبطة مباشرة بـ Google Sheets (ورقة1 (2) وورقة شكاوي QR)</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+            <button type="button" id="cmpModeElec" onclick="setComplaintMode('elec')" class="px-4 py-1.5 rounded-lg text-xs font-extrabold bg-brand-700 text-white transition">الشكاوى الإلكترونية</button>
+            <button type="button" id="cmpModeQR" onclick="setComplaintMode('qr')" class="px-4 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-slate-200 transition">شكاوي QR</button>
+          </div>
+        </div>
+
+        <!-- ملخص سريع للشكاوى -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="text-slate-500 font-bold">إجمالي السجلات</div>
+            <div id="cmpStatTotal" class="text-xl font-extrabold text-brand-700 mt-1">0</div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-3">
+            <div class="text-amber-700 font-bold">قيد المعالجة / غير موجّهة</div>
+            <div id="cmpStatPending" class="text-xl font-extrabold text-amber-800 mt-1">0</div>
+          </div>
+          <div class="rounded-xl border border-sky-200 bg-sky-50 p-3">
+            <div class="text-sky-700 font-bold">موجّهة لشعبة</div>
+            <div id="cmpStatAssigned" class="text-xl font-extrabold text-sky-800 mt-1">0</div>
+          </div>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+            <div class="text-emerald-700 font-bold">تمت المعالجة</div>
+            <div id="cmpStatResolved" class="text-xl font-extrabold text-emerald-800 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- 3 بطاقات رئيسية: 1 توجيه الشكوى | 2 معالجة الشكوى | 3 تقرير الشكاوى -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- 1. توجيه الشكوى -->
+          <form onsubmit="routeComplaintByNumber(event)" class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-sky-900 border-b border-sky-200 pb-2">1. توجيه الشكوى لشعبة</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-bold mb-1">رقم الشكوى</label>
+                <input type="text" id="routeCmpNum" required placeholder="مثال: 1 أو 25" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">توجيه إلى الشعبة</label>
+                <select id="routeCmpBranch" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold"></select>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold">حفظ التوجيه</button>
+            </div>
+          </form>
+
+          <!-- 2. معالجة الشكوى -->
+          <form onsubmit="resolveComplaintByNumber(event)" class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-emerald-900 border-b border-emerald-200 pb-2">2. معالجة الشكوى</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div>
+                <label class="block font-bold mb-1">رقم الشكوى</label>
+                <input type="text" id="resolveCmpNum" required placeholder="مثال: 1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">رقم الضبط (اختياري)</label>
+                <input type="text" id="resolveTicketNo" placeholder="اختياري" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">نوع الضبط / المعالجة</label>
+                <input type="text" id="resolveType" placeholder="مثال: تنظيم ضبط / إنذار" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="text-xs">
+              <label class="block font-bold mb-1">تفاصيل المعالجة / الإجراءات المتخذة</label>
+              <textarea id="resolveActionText" rows="2" required placeholder="اكتب الإجراء المتخذ أو نتيجة معالجة الشكوى..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">حفظ المعالجة</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 3. تقرير الشكاوى -->
+        <div class="rounded-xl border border-brand-200 bg-slate-50 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <h3 class="text-sm font-extrabold text-brand-800">3. تقرير الشكاوى</h3>
+            <div class="flex flex-wrap gap-2">
+              <select id="cmpReportBranchFilter" onchange="renderComplaints()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold">
+                <option value="ALL">كل الشعب</option>
+              </select>
+              <select id="cmpReportStatusFilter" onchange="renderComplaints()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold">
+                <option value="ALL">كل الحالات</option>
+                <option value="pending">قيد المعالجة</option>
+                <option value="resolved">تمت المعالجة</option>
+              </select>
+              <button type="button" onclick="generateComplaintsReportText()" class="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-bold">توليد التقرير</button>
+              <button type="button" onclick="copyComplaintsReportText()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">نسخ النص</button>
+            </div>
+          </div>
+          <textarea id="complaintsReportOutput" rows="7" readonly placeholder="اضغط «توليد التقرير» لعرض ملخص الشكاوى جاهزاً للنسخ..." class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs leading-relaxed font-cairo"></textarea>
         </div>
       </div>
-      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-rose-200 space-y-3">
-        <h3 class="text-base font-extrabold text-rose-700">أرشيف الشكاوى المحذوفة (أثر الأرشفة والسبب)</h3>
+
+      <!-- جدول عرض السجلات -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="cmpTableTitle" class="text-base font-extrabold text-brand-700">سجل الشكاوى الإلكترونية</h3>
+          <input type="text" id="cmpSearchInput" oninput="renderComplaints()" placeholder="بحث برقم الشكوى أو الاسم أو الفعالية..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs w-64" />
+        </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-right">
-            <thead class="bg-rose-50 text-rose-900"><tr><th class="p-2.5">الرقم</th><th class="p-2.5">الشعبة</th><th class="p-2.5">المنشأة</th><th class="p-2.5">سبب الحذف</th><th class="p-2.5">تاريخ الأرشفة</th><th class="p-2.5">استعادة</th></tr></thead>
-            <tbody id="archivedComplaintsBody" class="divide-y"></tbody>
+          <table class="w-full text-xs sm:text-sm text-right">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-2.5">الرقم</th>
+                <th class="p-2.5">المشتكي / الهاتف</th>
+                <th class="p-2.5">المشتكى عليه / الفعالية</th>
+                <th class="p-2.5">العنوان / الموضوع</th>
+                <th class="p-2.5">الشعبة</th>
+                <th class="p-2.5">المعالجة / الإجراء</th>
+                <th class="p-2.5">الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="activeComplaintsBody" class="divide-y"></tbody>
           </table>
         </div>
       </div>
@@ -639,7 +735,10 @@
     function populateBranches() {
       const opts = BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('');
       document.getElementById('repBranch').innerHTML = opts;
-      document.getElementById('compBranch').innerHTML = opts;
+      const rcb = document.getElementById('routeCmpBranch');
+      if (rcb) rcb.innerHTML = opts;
+      const crf = document.getElementById('cmpReportBranchFilter');
+      if (crf) crf.innerHTML = `<option value="ALL">كل الشعب</option>` + opts;
     }
     function getRosterCounts() {
       const roster = Array.isArray(settings.roster) ? settings.roster : [];
@@ -865,30 +964,204 @@
       updateAutoTotals();
     }
 
-    function addComplaint(e) {
+    let complaintMode = 'elec'; // 'elec' | 'qr'
+
+    function setComplaintMode(mode) {
+      complaintMode = mode === 'qr' ? 'qr' : 'elec';
+      const btnE = document.getElementById('cmpModeElec');
+      const btnQ = document.getElementById('cmpModeQR');
+      if (btnE && btnQ) {
+        btnE.className = complaintMode === 'elec'
+          ? 'px-4 py-1.5 rounded-lg text-xs font-extrabold bg-brand-700 text-white transition'
+          : 'px-4 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-slate-200 transition';
+        btnQ.className = complaintMode === 'qr'
+          ? 'px-4 py-1.5 rounded-lg text-xs font-extrabold bg-brand-700 text-white transition'
+          : 'px-4 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-slate-200 transition';
+      }
+      const title = document.getElementById('cmpTableTitle');
+      if (title) title.textContent = complaintMode === 'qr' ? 'سجل شكاوي QR' : 'سجل الشكاوى الإلكترونية';
+      renderComplaints();
+    }
+
+    function getComplaintTypeList() {
+      return complaints.filter(c => (c.sourceType || 'elec') === complaintMode);
+    }
+
+    function routeComplaintByNumber(e) {
       e.preventDefault();
-      complaints.unshift({ id: 'CMP-' + Date.now(), branch: document.getElementById('compBranch').value, entity: document.getElementById('compEntity').value.trim(), desc: document.getElementById('compDesc').value.trim(), status: 'active', createdAt: new Date().toISOString().slice(0, 10), deleteReason: '', deletedAt: '' });
-      saveJSON(STORAGE_KEYS.complaints, complaints); e.target.reset(); renderComplaints(); renderKPIs(); pushToSheet('upsert_complaint', complaints[0]);
+      const num = String(document.getElementById('routeCmpNum').value || '').trim();
+      const branch = document.getElementById('routeCmpBranch').value;
+      if (!num) return;
+
+      let found = complaints.find(c => (c.sourceType || 'elec') === complaintMode && String(c.number || c.id) === num);
+      const today = new Date().toISOString().slice(0, 10);
+      if (found) {
+        found.branch = branch;
+        found.routedAt = today;
+      } else {
+        found = {
+          id: `${complaintMode === 'qr' ? 'QR' : 'EL'}-${num}`,
+          number: num,
+          sourceType: complaintMode,
+          branch,
+          entity: '',
+          phone: '',
+          complainant: '',
+          address: '',
+          desc: '',
+          treatmentStatus: 'قيد المعالجة',
+          action: '',
+          ticketNo: '',
+          ticketType: '',
+          routedAt: today,
+          resolvedAt: '',
+          createdAt: today,
+          status: 'active',
+        };
+        complaints.unshift(found);
+      }
+      saveJSON(STORAGE_KEYS.complaints, complaints);
+      renderComplaints();
+      renderKPIs();
+      pushToSheet('route_complaint', { sourceType: complaintMode, number: num, branch, routedAt: today });
+      document.getElementById('routeCmpNum').value = '';
+      alert(`تم توجيه الشكوى رقم ${num} إلى شعبة ${branch}.`);
     }
-    function archiveComplaint(id) {
-      if (currentRole !== 'admin') return;
-      const reason = prompt('سبب الحذف/الأرشفة:');
-      if (!reason || !reason.trim()) return;
-      complaints = complaints.map(c => c.id === id ? { ...c, status: 'archived_deleted', deleteReason: reason.trim(), deletedAt: new Date().toISOString().slice(0, 19).replace('T', ' ') } : c);
-      saveJSON(STORAGE_KEYS.complaints, complaints); renderComplaints(); renderKPIs();
-      const u = complaints.find(c => c.id === id); if (u) pushToSheet('upsert_complaint', u);
+
+    function resolveComplaintByNumber(e) {
+      e.preventDefault();
+      const num = String(document.getElementById('resolveCmpNum').value || '').trim();
+      const ticketNo = String(document.getElementById('resolveTicketNo').value || '').trim();
+      const ticketType = String(document.getElementById('resolveType').value || '').trim();
+      const action = String(document.getElementById('resolveActionText').value || '').trim();
+      if (!num || !action) return;
+
+      let found = complaints.find(c => (c.sourceType || 'elec') === complaintMode && String(c.number || c.id) === num);
+      const today = new Date().toISOString().slice(0, 10);
+      if (found) {
+        found.ticketNo = ticketNo || found.ticketNo || '';
+        found.ticketType = ticketType || found.ticketType || '';
+        found.action = action;
+        found.treatmentStatus = 'تم المعالجة';
+        found.resolvedAt = today;
+      } else {
+        found = {
+          id: `${complaintMode === 'qr' ? 'QR' : 'EL'}-${num}`,
+          number: num,
+          sourceType: complaintMode,
+          branch: '',
+          entity: '',
+          phone: '',
+          complainant: '',
+          address: '',
+          desc: '',
+          treatmentStatus: 'تم المعالجة',
+          action,
+          ticketNo,
+          ticketType,
+          routedAt: '',
+          resolvedAt: today,
+          createdAt: today,
+          status: 'active',
+        };
+        complaints.unshift(found);
+      }
+      saveJSON(STORAGE_KEYS.complaints, complaints);
+      renderComplaints();
+      renderKPIs();
+      pushToSheet('resolve_complaint', { sourceType: complaintMode, number: num, ticketNo, ticketType, action, resolvedAt: today });
+      document.getElementById('resolveCmpNum').value = '';
+      document.getElementById('resolveTicketNo').value = '';
+      document.getElementById('resolveType').value = '';
+      document.getElementById('resolveActionText').value = '';
+      alert(`تم حفظ معالجة الشكوى رقم ${num}.`);
     }
-    function restoreComplaint(id) {
-      if (currentRole !== 'admin') return;
-      complaints = complaints.map(c => c.id === id ? { ...c, status: 'active' } : c);
-      saveJSON(STORAGE_KEYS.complaints, complaints); renderComplaints(); renderKPIs();
-      const u = complaints.find(c => c.id === id); if (u) pushToSheet('upsert_complaint', u);
+
+    function generateComplaintsReportText() {
+      const list = getComplaintTypeList();
+      const branchF = document.getElementById('cmpReportBranchFilter')?.value || 'ALL';
+      const statusF = document.getElementById('cmpReportStatusFilter')?.value || 'ALL';
+      const filtered = list.filter(c => {
+        const bOk = branchF === 'ALL' || c.branch === branchF;
+        const isRes = String(c.treatmentStatus || '').includes('تم');
+        const sOk = statusF === 'ALL' || (statusF === 'resolved' ? isRes : !isRes);
+        return bOk && sOk;
+      });
+      const total = filtered.length;
+      const resolved = filtered.filter(c => String(c.treatmentStatus || '').includes('تم')).length;
+      const pending = total - resolved;
+      const byBranch = {};
+      filtered.forEach(c => {
+        const b = c.branch || 'غير موجّهة';
+        byBranch[b] = (byBranch[b] || 0) + 1;
+      });
+      const label = complaintMode === 'qr' ? 'شكاوي QR' : 'الشكاوى الإلكترونية';
+      const lines = [
+        'مديرية التجارة الداخلية وحماية المستهلك في محافظة إدلب',
+        `تقرير ${label}`,
+        `الإجمالي: ${total} | تمت المعالجة: ${resolved} | قيد المعالجة: ${pending}`,
+        '— التوزيع حسب الشعبة —',
+        ...Object.entries(byBranch).map(([b, cnt]) => `* ${b}: ${cnt}`),
+      ];
+      document.getElementById('complaintsReportOutput').value = lines.join('
+');
     }
+
+    function copyComplaintsReportText() {
+      const ta = document.getElementById('complaintsReportOutput');
+      if (!ta.value.trim()) generateComplaintsReportText();
+      navigator.clipboard?.writeText(ta.value);
+      alert('تم نسخ تقرير الشكاوى.');
+    }
+
     function renderComplaints() {
-      const active = complaints.filter(c => c.status !== 'archived_deleted');
-      const archived = complaints.filter(c => c.status === 'archived_deleted');
-      document.getElementById('activeComplaintsBody').innerHTML = active.map(c => `<tr><td class="p-2.5 text-xs">${escapeHTML(c.id)}</td><td class="p-2.5">${escapeHTML(c.branch)}</td><td class="p-2.5 font-bold">${escapeHTML(c.entity)}</td><td class="p-2.5">${escapeHTML(c.desc)}</td><td class="p-2.5">${currentRole === 'admin' ? `<button onclick="archiveComplaint('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">حذف/أرشفة</button>` : '-'}</td></tr>`).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد شكاوى نشطة.</td></tr>`;
-      document.getElementById('archivedComplaintsBody').innerHTML = archived.map(c => `<tr><td class="p-2.5 text-xs">${escapeHTML(c.id)}</td><td class="p-2.5">${escapeHTML(c.branch)}</td><td class="p-2.5">${escapeHTML(c.entity)}</td><td class="p-2.5 text-rose-800 font-bold">${escapeHTML(c.deleteReason)}</td><td class="p-2.5 text-xs">${escapeHTML(c.deletedAt)}</td><td class="p-2.5">${currentRole === 'admin' ? `<button onclick="restoreComplaint('${c.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">استعادة</button>` : '-'}</td></tr>`).join('') || `<tr><td colspan="6" class="p-4 text-center text-slate-400">الأرشيف فارغ.</td></tr>`;
+      const list = getComplaintTypeList();
+      const search = String(document.getElementById('cmpSearchInput')?.value || '').trim().toLowerCase();
+      const branchF = document.getElementById('cmpReportBranchFilter')?.value || 'ALL';
+      const statusF = document.getElementById('cmpReportStatusFilter')?.value || 'ALL';
+
+      const total = list.length;
+      const resolved = list.filter(c => String(c.treatmentStatus || '').includes('تم')).length;
+      const assigned = list.filter(c => Boolean(c.branch)).length;
+      const pending = total - resolved;
+
+      const sTot = document.getElementById('cmpStatTotal');
+      const sPen = document.getElementById('cmpStatPending');
+      const sAss = document.getElementById('cmpStatAssigned');
+      const sRes = document.getElementById('cmpStatResolved');
+      if (sTot) sTot.textContent = total;
+      if (sPen) sPen.textContent = pending;
+      if (sAss) sAss.textContent = assigned;
+      if (sRes) sRes.textContent = resolved;
+
+      const filtered = list.filter(c => {
+        const bOk = branchF === 'ALL' || c.branch === branchF;
+        const isRes = String(c.treatmentStatus || '').includes('تم');
+        const sOk = statusF === 'ALL' || (statusF === 'resolved' ? isRes : !isRes);
+        const hay = `${c.number || c.id} ${c.complainant || ''} ${c.phone || ''} ${c.entity || ''} ${c.address || ''} ${c.desc || ''} ${c.branch || ''}`.toLowerCase();
+        const qOk = !search || hay.includes(search);
+        return bOk && sOk && qOk;
+      });
+
+      const body = document.getElementById('activeComplaintsBody');
+      if (!body) return;
+      body.innerHTML = filtered.slice(0, 100).map(c => {
+        const isRes = String(c.treatmentStatus || '').includes('تم');
+        const badge = isRes
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">تم المعالجة</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">قيد المعالجة</span>';
+        return `
+          <tr>
+            <td class="p-2.5 font-extrabold text-brand-700">${escapeHTML(c.number || c.id)}</td>
+            <td class="p-2.5">${escapeHTML(c.complainant || '-')}<div class="text-[11px] text-slate-500">${escapeHTML(c.phone || '')}</div></td>
+            <td class="p-2.5 font-bold">${escapeHTML(c.entity || '-')}</td>
+            <td class="p-2.5 text-xs">${escapeHTML(c.address || '')}${c.desc ? `<div class="text-slate-600 mt-0.5">${escapeHTML(String(c.desc).slice(0, 120))}</div>` : ''}</td>
+            <td class="p-2.5 font-bold text-sky-800">${escapeHTML(c.branch || 'غير موجّهة')}</td>
+            <td class="p-2.5 text-xs">${escapeHTML(c.action || c.ticketType || '-')}${c.ticketNo ? `<div class="text-slate-500">ضبط: ${escapeHTML(c.ticketNo)}</div>` : ''}</td>
+            <td class="p-2.5">${badge}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="7" class="p-4 text-center text-slate-400">لا توجد شكاوى مطابقة.</td></tr>`;
     }
 
     function getFilteredReports() {
