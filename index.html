@@ -1178,25 +1178,57 @@
       if (imgBtn) imgBtn.classList.toggle('hidden', t !== 'unprocessed_img');
     }
 
-    function extractCmpDateISO(c) {
-      const srcType = (c.sourceType || 'elec') === 'qr' ? 'qr' : 'elec';
-      const cols = c.columns || c.rawCols || c.sheetCols || {};
-      const byCol = srcType === 'qr'
-        ? (cols.E || cols.e || c.colE || c.dateE || '')
-        : (cols.K || cols.k || c.colK || c.dateK || '');
-      const raw = String(byCol || c.createdAt || c.date || '').trim();
+    function parseDateToISO(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (val instanceof Date && !Number.isNaN(val.getTime())) {
+        const y = val.getUTCFullYear();
+        const m = String(val.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(val.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      const raw = String(val).trim();
       if (!raw) return '';
-      const isoMatch = raw.match(/(\d{4}-\d{2}-\d{2})/);
-      if (isoMatch) return isoMatch[1];
+      // صيغة ISO أو تاريخ مع وقت
+      const isoMatch = raw.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+      }
+      // صيغة يوم/شهر/سنة أو شهر/يوم/سنة (مع دعم الوقت إن وجد)
       const dmyMatch = raw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
       if (dmyMatch) {
-        const dd = dmyMatch[1].padStart(2, '0');
-        const mm = dmyMatch[2].padStart(2, '0');
-        return `${dmyMatch[3]}-${mm}-${dd}`;
+        let p1 = parseInt(dmyMatch[1], 10);
+        let p2 = parseInt(dmyMatch[2], 10);
+        const year = dmyMatch[3];
+        // إذا كان الأول > 12 فهو يوم حتماً، وإذا كان الثاني > 12 فهو يوم (MM/DD/YYYY من Sheets)
+        let day, month;
+        if (p1 > 12 && p2 <= 12) { day = p1; month = p2; }
+        else if (p2 > 12 && p1 <= 12) { month = p1; day = p2; }
+        else { day = p1; month = p2; }
+        return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       }
+      // استخدام التوقيت المحلي لتجنب إزاحة UTC ليوم سابق
       const d = new Date(raw);
-      if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      if (!Number.isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
       return raw.slice(0, 10);
+    }
+
+    function extractCmpDateISO(c) {
+      const srcType = (c.sourceType || 'elec') === 'qr' ? 'qr' : 'elec';
+      const cols = c.columns || c.rawCols || c.sheetCols || c.row || c.cells || {};
+      const byCol = srcType === 'qr'
+        ? (cols.E ?? cols.e ?? c.colE ?? c.dateE ?? c.E ?? '')
+        : (cols.K ?? cols.k ?? c.colK ?? c.dateK ?? c.K ?? '');
+      // لا نرجع إلى createdAt/date إذا كانت الأعمدة غير موجودة في بيانات الشيت، إلا إذا كان كائن الشكوى لا يحمل أي حقول أعمدة أصلاً
+      const hasColObj = !!(c.columns || c.rawCols || c.sheetCols || c.row || c.cells);
+      const raw = (byCol !== '' && byCol !== null && byCol !== undefined)
+        ? byCol
+        : (!hasColObj ? (c.createdAt || c.date || '') : '');
+      return parseDateToISO(raw);
     }
 
     function isComplaintResolved(c) {
@@ -1238,12 +1270,20 @@
           return String(a.number || a.id).localeCompare(String(b.number || b.id), 'ar', { numeric: true });
         });
         items.forEach(c => {
+          const iso = extractCmpDateISO(c);
+          let displayDate = '-';
+          if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+            const [y, m, d] = iso.split('-');
+            displayDate = `${parseInt(d, 10)}/${parseInt(m, 10)}/${y}`;
+          } else if (iso) {
+            displayDate = iso;
+          }
           rows.push({
             seq: seq++,
             type: (c.sourceType || 'elec') === 'qr' ? 'QR' : 'إلكترونية',
             branch,
             number: String(c.number || c.id || ''),
-            date: extractCmpDateISO(c) || '-',
+            date: displayDate,
           });
         });
       });
