@@ -1179,10 +1179,21 @@
     }
 
     function extractCmpDateISO(c) {
-      const raw = String(c.createdAt || c.date || '').trim();
+      const srcType = (c.sourceType || 'elec') === 'qr' ? 'qr' : 'elec';
+      const cols = c.columns || c.rawCols || c.sheetCols || {};
+      const byCol = srcType === 'qr'
+        ? (cols.E || cols.e || c.colE || c.dateE || '')
+        : (cols.K || cols.k || c.colK || c.dateK || '');
+      const raw = String(byCol || c.createdAt || c.date || '').trim();
       if (!raw) return '';
       const isoMatch = raw.match(/(\d{4}-\d{2}-\d{2})/);
       if (isoMatch) return isoMatch[1];
+      const dmyMatch = raw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (dmyMatch) {
+        const dd = dmyMatch[1].padStart(2, '0');
+        const mm = dmyMatch[2].padStart(2, '0');
+        return `${dmyMatch[3]}-${mm}-${dd}`;
+      }
       const d = new Date(raw);
       if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
       return raw.slice(0, 10);
