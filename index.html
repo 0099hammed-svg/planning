@@ -1237,9 +1237,11 @@
 
       let byCol = '';
       if (srcType === 'qr') {
-        byCol = cols.E ?? cols.e ?? c.colE ?? c.dateE ?? c.E ?? (arr ? arr[4] : '');
+        // العمود الهدف لشكاوى QR هو العمود E (فهرس 4)
+        byCol = cols.E ?? cols.e ?? cols.col5 ?? cols['5'] ?? c.colE ?? c.dateE ?? c.E ?? (arr ? arr[4] : '');
       } else {
-        byCol = cols.K ?? cols.k ?? c.colK ?? c.dateK ?? c.K ?? (arr ? arr[10] : '');
+        // العمود الهدف للشكاوى الإلكترونية هو العمود K (فهرس 10)
+        byCol = cols.K ?? cols.k ?? cols.col11 ?? cols['11'] ?? c.colK ?? c.dateK ?? c.K ?? (arr ? arr[10] : '');
       }
 
       const hasColObj = !!(c.columns || c.rawCols || c.sheetCols || c.row || c.cells || c.values);
@@ -1296,12 +1298,14 @@
           } else if (iso) {
             displayDate = iso;
           }
+          const srcType = detectComplaintSourceType(c);
           rows.push({
             seq: seq++,
-            type: detectComplaintSourceType(c) === 'qr' ? 'QR' : 'إلكترونية',
+            type: srcType === 'qr' ? 'QR' : 'إلكترونية',
             branch,
             number: String(c.number || c.id || ''),
             date: displayDate,
+            colRef: srcType === 'qr' ? 'E (5)' : 'K (11)',
           });
         });
       });
@@ -1345,8 +1349,8 @@
       const lines = [
         'مديرية التجارة الداخلية وحماية المستهلك في محافظة إدلب',
         `الشكاوى غير المعالجة (إلكترونية + QR) — العدد: ${rows.length}`,
-        'التسلسل | النوع | الشعبة | رقم الشكوى | التاريخ',
-        ...rows.map(r => `${r.seq} | ${r.type} | ${r.branch} | ${r.number} | ${r.date}`),
+        'التسلسل | النوع | الشعبة | رقم الشكوى | التاريخ | العمود',
+        ...rows.map(r => `${r.seq} | ${r.type} | ${r.branch} | ${r.number} | ${r.date} | ${r.colRef}`),
       ];
       document.getElementById('complaintsReportOutput').value = lines.join('\\n');
     }
@@ -1358,7 +1362,7 @@
         return;
       }
 
-      const colWidths = [90, 140, 190, 160, 170];
+      const colWidths = [90, 140, 190, 160, 170, 110];
       const width = colWidths.reduce((a, b) => a + b, 0) + 60;
       const headerH = 96;
       const tableHeadH = 48;
@@ -1382,7 +1386,7 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(`الشكاوى غير المعالجة (إلكترونية و QR) — الإجمالي: ${rows.length}`, width / 2, 52);
 
-      const headers = ['تسلسل', 'نوع الشكوى', 'الشعبة', 'رقم الشكوى', 'التاريخ'];
+      const headers = ['تسلسل', 'نوع الشكوى', 'الشعبة', 'رقم الشكوى', 'التاريخ', 'العمود'];
       let x = width - 30;
       ctx.font = 'bold 16px Cairo, sans-serif';
       headers.forEach((h, i) => {
@@ -1400,7 +1404,7 @@
       ctx.font = '15px Cairo, sans-serif';
       rows.forEach((r, idx) => {
         const y = headerH + tableHeadH + idx * rowH;
-        const vals = [String(r.seq), r.type, r.branch, r.number, r.date];
+        const vals = [String(r.seq), r.type, r.branch, r.number, r.date, r.colRef];
         const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
         let rx = width - 30;
         vals.forEach((val, i) => {
