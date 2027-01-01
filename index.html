@@ -50,7 +50,7 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-3 sm:px-4 py-5 space-y-5">
-        <div id="syncToast" class="hidden rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm no-print"></div>
+    <div id="syncToast" class="hidden rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm no-print"></div>
     <div id="runtimeErrorBanner" class="hidden rounded-xl border border-rose-300 bg-rose-50 text-rose-900 px-4 py-3 text-xs sm:text-sm font-bold"></div>
     <div id="syncStatusBar" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs no-print">
       <div class="flex items-center gap-2 flex-wrap">
@@ -344,8 +344,22 @@
           </div>
         </div>
 
-        <div id="generalReportOptions" class="hidden rounded-xl border border-brand-200 bg-brand-50/60 p-4 space-y-2">
-          <div class="text-xs font-extrabold text-brand-800">اختر الدوائر المطلوب تضمينها في التقرير العام:</div>
+        <div id="generalReportOptions" class="hidden rounded-xl border border-brand-200 bg-brand-50/60 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-brand-800">اختر الدوائر المطلوب تضمينها في التقرير العام:</div>
+            <div class="flex items-center gap-2 text-xs">
+              <label for="genDeptPeriodType" class="font-extrabold text-brand-800">تصنيف فترة الدوائر:</label>
+              <select id="genDeptPeriodType" class="rounded-lg border border-brand-300 bg-white px-2.5 py-1 font-bold text-brand-900">
+                <option value="all">الكل (جميع التصنيفات)</option>
+                <option value="slot_1_7">1 – 7</option>
+                <option value="slot_8_14">8 – 14</option>
+                <option value="slot_15_21">15 – 21</option>
+                <option value="slot_22_end">22 – نهاية الشهر</option>
+                <option value="weekly_sat_fri">من السبت للجمعة</option>
+                <option value="monthly">شهرية</option>
+              </select>
+            </div>
+          </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm font-bold">
             <label class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 cursor-pointer">
               <input type="checkbox" id="genChkConsumer" checked />
@@ -445,9 +459,8 @@
           </div>
         </div>
 
-        <!-- 3 بطاقات رئيسية: 1 توجيه الشكوى | 2 معالجة الشكوى | 3 تقرير الشكاوى -->
+        <!-- بطاقات التوجيه والمعالجة -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- 1. توجيه الشكوى -->
           <form onsubmit="routeComplaintByNumber(event)" class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-3">
             <h3 class="text-sm font-extrabold text-sky-900 border-b border-sky-200 pb-2">1. توجيه الشكوى لشعبة</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -465,7 +478,6 @@
             </div>
           </form>
 
-          <!-- 2. معالجة الشكوى -->
           <form onsubmit="resolveComplaintByNumber(event)" class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
             <h3 class="text-sm font-extrabold text-emerald-900 border-b border-emerald-200 pb-2">2. معالجة الشكوى</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
@@ -612,78 +624,129 @@
       </div>
     </section>
 
-    <!-- التبويب 5: تقارير الدوائر -->
+    <!-- التبويب 5: تقارير الدوائر (بشكل v16) -->
     <section id="tab-departments" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-6">
-        <div class="border-b pb-3"><h2 class="text-base sm:text-lg font-extrabold text-brand-700">تقارير الدوائر</h2></div>
+        <div class="border-b pb-3">
+          <h2 class="text-base sm:text-lg font-extrabold text-brand-700">تقارير الدوائر</h2>
+          <p class="text-xs text-slate-500">يظهر اختيار التصنيف أولاً بجانب التاريخ في كل دائرة قبل إدخال البيانات.</p>
+        </div>
+
         <form onsubmit="saveSlaughterReport(event)" class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
             <h3 class="text-sm font-extrabold text-amber-950">1. دائرة المسالخ</h3>
-            <div class="flex items-center gap-2 text-xs"><input type="date" id="slFrom" required class="rounded-lg border px-2 py-1" /><input type="date" id="slTo" required class="rounded-lg border px-2 py-1" /></div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label for="slPeriodType" class="font-extrabold text-amber-900">التصنيف:</label>
+              <select id="slPeriodType" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 font-bold text-amber-900">
+                <option value="slot_1_7">1 – 7</option>
+                <option value="slot_8_14">8 – 14</option>
+                <option value="slot_15_21">15 – 21</option>
+                <option value="slot_22_end">22 – نهاية الشهر</option>
+                <option value="weekly_sat_fri">من السبت للجمعة</option>
+              </select>
+              <input type="date" id="slFrom" required class="rounded-lg border border-slate-300 bg-white px-2 py-1" />
+              <input type="date" id="slTo" required class="rounded-lg border border-slate-300 bg-white px-2 py-1" />
+            </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-3 text-xs">
-            <div><label class="block font-bold mb-1">ذكر العواس</label><input type="number" id="slAwassMale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">أنثى العواس</label><input type="number" id="slAwassFemale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">ماعز</label><input type="number" id="slGoats" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">أبقار وعجول</label><input type="number" id="slCattle" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">جمال</label><input type="number" id="slCamels" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">خيول</label><input type="number" id="slHorses" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">ذكر العواس</label><input type="number" id="slAwassMale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">أنثى العواس</label><input type="number" id="slAwassFemale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">ماعز</label><input type="number" id="slGoats" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">أبقار وعجول</label><input type="number" id="slCattle" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">جمال</label><input type="number" id="slCamels" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">خيول</label><input type="number" id="slHorses" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <div><label class="block font-bold mb-1">الإيرادات</label><input type="number" id="slRevenue" min="0" value="0" class="w-full rounded-lg border px-2 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">الصرفيات</label><input type="number" id="slExpenses" min="0" value="0" class="w-full rounded-lg border px-2 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">الهزيل</label><input type="number" id="slEmaciated" min="0" value="0" class="w-full rounded-lg border px-2 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">المجموع</label><input type="number" id="slTotalSlaughter" readonly value="0" class="w-full rounded-lg border bg-amber-100 px-2 py-1.5 font-bold" /></div>
+            <div><label class="block font-bold mb-1">الإيرادات</label><input type="number" id="slRevenue" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">الصرفيات</label><input type="number" id="slExpenses" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">الهزيل</label><input type="number" id="slEmaciated" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">المجموع (تلقائي)</label><input type="number" id="slTotalSlaughter" readonly value="0" class="w-full rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1.5 font-extrabold text-amber-950" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-amber-700 text-white text-xs font-extrabold">حفظ تقرير المسالخ</button></div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-extrabold">حفظ تقرير المسالخ</button></div>
         </form>
+
         <form onsubmit="saveRegistryReport(event)" class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 pb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 pb-2.5">
             <h3 class="text-sm font-extrabold text-sky-950">2. السجل التجاري</h3>
-            <div class="flex items-center gap-2 text-xs"><input type="date" id="regFrom" required class="rounded-lg border px-2 py-1" /><input type="date" id="regTo" required class="rounded-lg border px-2 py-1" /></div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label for="regPeriodType" class="font-extrabold text-sky-900">التصنيف:</label>
+              <select id="regPeriodType" class="rounded-lg border border-sky-300 bg-white px-2.5 py-1.5 font-bold text-sky-900">
+                <option value="slot_1_7">1 – 7</option>
+                <option value="slot_8_14">8 – 14</option>
+                <option value="slot_15_21">15 – 21</option>
+                <option value="slot_22_end">22 – نهاية الشهر</option>
+                <option value="weekly_sat_fri">من السبت للجمعة</option>
+              </select>
+              <input type="date" id="regFrom" required class="rounded-lg border border-slate-300 bg-white px-2 py-1" />
+              <input type="date" id="regTo" required class="rounded-lg border border-slate-300 bg-white px-2 py-1" />
+            </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div class="bg-white border rounded-xl p-3 space-y-2">
+            <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
               <div class="font-bold text-sky-900">مؤسسة فردية (تسجيل / تجديد / تعديل / نسخ)</div>
               <div class="grid grid-cols-4 gap-2">
-                <input type="number" id="regIndGrant" min="0" value="0" placeholder="تسجيل" class="border rounded px-2 py-1" />
-                <input type="number" id="regIndRenew" min="0" value="0" placeholder="تجديد" class="border rounded px-2 py-1" />
-                <input type="number" id="regIndAmend" min="0" value="0" placeholder="تعديل" class="border rounded px-2 py-1" />
-                <input type="number" id="regIndCopy" min="0" value="0" placeholder="نسخ" class="border rounded px-2 py-1" />
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تسجيل</label><input type="number" id="regIndGrant" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تجديد</label><input type="number" id="regIndRenew" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تعديل</label><input type="number" id="regIndAmend" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">نسخ</label><input type="number" id="regIndCopy" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
               </div>
             </div>
-            <div class="bg-white border rounded-xl p-3 space-y-2">
+            <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
               <div class="font-bold text-sky-900">شركات (تسجيل / تجديد / تعديل / نسخ)</div>
               <div class="grid grid-cols-4 gap-2">
-                <input type="number" id="regCoGrant" min="0" value="0" placeholder="تسجيل" class="border rounded px-2 py-1" />
-                <input type="number" id="regCoRenew" min="0" value="0" placeholder="تجديد" class="border rounded px-2 py-1" />
-                <input type="number" id="regCoAmend" min="0" value="0" placeholder="تعديل" class="border rounded px-2 py-1" />
-                <input type="number" id="regCoCopy" min="0" value="0" placeholder="نسخ" class="border rounded px-2 py-1" />
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تسجيل</label><input type="number" id="regCoGrant" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تجديد</label><input type="number" id="regCoRenew" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تعديل</label><input type="number" id="regCoAmend" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">نسخ</label><input type="number" id="regCoCopy" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
               </div>
             </div>
           </div>
           <div class="max-w-xs text-xs">
             <label class="block font-bold mb-1">إيرادات السجل التجاري (ل.س تقريباً)</label>
-            <input type="number" id="regRevenue" min="0" value="0" class="w-full border rounded-lg px-3 py-1.5" />
+            <input type="number" id="regRevenue" min="0" value="0" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-1.5" />
           </div>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-sky-700 text-white text-xs font-extrabold">حفظ تقرير السجل التجاري</button></div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold">حفظ تقرير السجل التجاري</button></div>
         </form>
+
         <form onsubmit="saveLegalReport(event)" class="rounded-xl border border-purple-200 bg-purple-50/40 p-4 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 pb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 pb-2.5">
             <h3 class="text-sm font-extrabold text-purple-950">3. قانونية</h3>
-            <div class="flex items-center gap-2 text-xs"><input type="date" id="legFrom" required class="rounded-lg border px-2 py-1" /><input type="date" id="legTo" required class="rounded-lg border px-2 py-1" /></div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label for="legPeriodType" class="font-extrabold text-purple-900">التصنيف:</label>
+              <select id="legPeriodType" class="rounded-lg border border-purple-300 bg-white px-2.5 py-1.5 font-bold text-purple-900">
+                <option value="slot_1_7">1 – 7</option>
+                <option value="slot_8_14">8 – 14</option>
+                <option value="slot_15_21">15 – 21</option>
+                <option value="slot_22_end">22 – نهاية الشهر</option>
+                <option value="weekly_sat_fri">من السبت للجمعة</option>
+              </select>
+              <input type="date" id="legFrom" required class="rounded-lg border border-slate-300 bg-white px-2 py-1" />
+              <input type="date" id="legTo" required class="rounded-lg border border-slate-300 bg-white px-2 py-1" />
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <input type="number" id="legJudicialCount" min="0" value="0" class="border rounded px-2 py-1.5" /><input type="number" id="legJudicialAmount" min="0" value="0" class="border rounded px-2 py-1.5" />
-            <input type="number" id="legSampleCount" min="0" value="0" class="border rounded px-2 py-1.5" /><input type="number" id="legSampleAmount" min="0" value="0" class="border rounded px-2 py-1.5" />
+            <div><label class="block font-bold mb-1">عدد الضبوط العدلية</label><input type="number" id="legJudicialCount" min="0" value="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">قيمة الضبوط العدلية</label><input type="number" id="legJudicialAmount" min="0" value="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">عدد العينات</label><input type="number" id="legSampleCount" min="0" value="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">قيمة العينات</label><input type="number" id="legSampleAmount" min="0" value="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 text-white text-xs font-extrabold">حفظ تقرير القانونية</button></div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold">حفظ تقرير القانونية</button></div>
         </form>
       </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-amber-200"><div id="slaughterList" class="space-y-2 text-xs"></div></div>
-        <div class="bg-white rounded-2xl p-4 border border-sky-200"><div id="registryList" class="space-y-2 text-xs"></div></div>
-        <div class="bg-white rounded-2xl p-4 border border-purple-200"><div id="legalList" class="space-y-2 text-xs"></div></div>
+        <div class="bg-white rounded-2xl p-4 border border-amber-200 space-y-2">
+          <h4 class="text-sm font-extrabold text-amber-900 border-b border-amber-100 pb-1.5">سجلات المسالخ</h4>
+          <div id="slaughterList" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-sky-200 space-y-2">
+          <h4 class="text-sm font-extrabold text-sky-900 border-b border-sky-100 pb-1.5">سجلات السجل التجاري</h4>
+          <div id="registryList" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-purple-200 space-y-2">
+          <h4 class="text-sm font-extrabold text-purple-900 border-b border-purple-100 pb-1.5">سجلات القانونية</h4>
+          <div id="legalList" class="space-y-2 text-xs"></div>
+        </div>
       </div>
     </section>
 
@@ -714,6 +777,14 @@
       deptReports: 'idlib_planning_dept_reports_v1',
     };
     const BRANCHES = ['إدلب', 'حارم', 'سرمدا', 'الجسر', 'المعرة', 'خان شيخون', 'أريحا'];
+    const DEPT_PERIOD_LABELS = {
+      slot_1_7: '1 – 7',
+      slot_8_14: '8 – 14',
+      slot_15_21: '15 – 21',
+      slot_22_end: '22 – نهاية الشهر',
+      weekly_sat_fri: 'من السبت للجمعة',
+      monthly: 'شهرية',
+    };
     const DEFAULT_VIOLATIONS = [
       'الذبح خارج المسلخ','حيازة مواد منتهية الصلاحية','نقص في وزن ربطة الخبز','تزويد معتمد بالخبز بدون رخصة',
       'سوء صناعة رغيف الخبز','نقع فتات الخبز','نقص في وزن سطل اللبن','لحم فروج فاسد','نقع فروج في الماء العذب',
@@ -796,7 +867,7 @@
     function toggleRole() {
       currentRole = currentRole === 'admin' ? 'user' : 'admin';
       localStorage.setItem(STORAGE_KEYS.role, currentRole);
-      updateRoleUI(); renderComplaints(); renderSettingsForm(); renderReportsTable();
+      updateRoleUI(); renderComplaints(); renderSettingsForm(); renderReportsTable(); renderDeptReportsTable();
     }
     function updateRoleUI() {
       const badge = document.getElementById('roleBadge');
@@ -828,6 +899,7 @@
       document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`));
       if (tabName === 'export') renderExportSelection();
       if (tabName === 'settings') renderSettingsForm();
+      if (tabName === 'departments') { updateSlaughterTotals(); renderDeptReportsTable(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -936,7 +1008,7 @@
       }
     }
     function collectClosures() {
-      return Array.from(document.querySelectorAll('#closureBoxes .closure-row')).map((row, idx) => ({
+      return Array.from(document.querySelectorAll('#closureBoxes .closure-row')).map((row) => ({
         entity: (row.querySelector('.closure-entity')?.value || '').trim(),
         legalDoc: (row.querySelector('.closure-doc')?.value || '').trim(),
       })).filter(x => x.entity || x.legalDoc);
@@ -1189,25 +1261,21 @@
       }
       const raw = String(val).trim();
       if (!raw) return '';
-      // صيغة ISO أو تاريخ مع وقت
       const isoMatch = raw.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
       if (isoMatch) {
         return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
       }
-      // صيغة يوم/شهر/سنة أو شهر/يوم/سنة (مع دعم الوقت إن وجد)
       const dmyMatch = raw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
       if (dmyMatch) {
         let p1 = parseInt(dmyMatch[1], 10);
         let p2 = parseInt(dmyMatch[2], 10);
         const year = dmyMatch[3];
-        // إذا كان الأول > 12 فهو يوم حتماً، وإذا كان الثاني > 12 فهو يوم (MM/DD/YYYY من Sheets)
         let day, month;
         if (p1 > 12 && p2 <= 12) { day = p1; month = p2; }
         else if (p2 > 12 && p1 <= 12) { month = p1; day = p2; }
         else { day = p1; month = p2; }
         return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       }
-      // استخدام التوقيت المحلي لتجنب إزاحة UTC ليوم سابق
       const d = new Date(raw);
       if (!Number.isNaN(d.getTime())) {
         const y = d.getFullYear();
@@ -1223,7 +1291,6 @@
     }
 
     function detectComplaintSourceType(c) {
-      // الأولوية لـ sourceType المخزّن أو القادم من pull عند عدم وجود اسم ورقة يفرض العكس
       const rawType = String(c.sourceType || '').toLowerCase().trim();
       const idStr = String(c.id || '').toUpperCase().trim();
       const sheetNorm = normalizeSheetName(c.sheetName || c.sheet || c.tabName || c.sourceSheet || '');
@@ -1239,7 +1306,6 @@
       if (rawType === 'qr') return 'qr';
       if (rawType === 'elec' || rawType === 'electronic' || rawType === 'إلكترونية' || rawType === 'الكترونية') return 'elec';
 
-      // احتياط: إذا كان للشكوى حقول المعالجة الخاصة بالورقة الإلكترونية أو رقم يبدأ بـ EL
       if (c.ticketNo || c.ticketType || c.complainant || c.phone) return 'elec';
       return 'elec';
     }
@@ -1250,11 +1316,9 @@
       const arr = Array.isArray(c.row) ? c.row : (Array.isArray(c.cells) ? c.cells : (Array.isArray(c.values) ? c.values : null));
 
       if (srcType === 'qr') {
-        // العمود الهدف لشكاوى QR هو العمود E (فهرس 4)
         const rawE = cols.E ?? cols.e ?? cols.col5 ?? cols['5'] ?? c.colE ?? c.dateE ?? c.E ?? (arr ? arr[4] : '');
         return parseDateToISO(rawE);
       } else {
-        // العمود الهدف للشكاوى الإلكترونية هو العمود K (فهرس 10)
         const rawK = cols.K ?? cols.k ?? cols.col11 ?? cols['11'] ?? c.colK ?? c.dateK ?? c.K ?? (arr ? arr[10] : '');
         return parseDateToISO(rawK);
       }
@@ -1273,7 +1337,6 @@
       const branchRaw = String(c.branch || '').trim();
       if (branchRaw === 'تاريخ الشكوى' || branchRaw.includes('GMT')) return false;
 
-      // استبعاد الصفوف الفارغة تماماً التي لا تحتوي على أي بيانات فعلية
       const hasAnyContent = [
         c.complainant, c.phone, c.entity, c.address, c.desc,
         c.action, c.ticketNo, c.ticketType, c.branch, c.treatmentStatus
@@ -1286,7 +1349,6 @@
       if (!raw || raw === 'غير موجّهة' || raw === 'غير موجهة' || raw === 'تاريخ الشكوى' || raw.includes('GMT')) {
         return '';
       }
-      // مطابقة دقيقة أو قريبة مع الشعب المعتمدة فقط (لتجنب اعتبار نص تاريخ أو عمود مزاح كشعبة)
       if (BRANCHES.includes(raw)) return raw;
       const matched = BRANCHES.find(b => raw.includes(b) || b.includes(raw));
       return matched || '';
@@ -1301,7 +1363,6 @@
       const cols = c.columns || c.rawCols || c.sheetCols || {};
       const arr = Array.isArray(c.row) ? c.row : (Array.isArray(c.cells) ? c.cells : (Array.isArray(c.values) ? c.values : null));
 
-      // قراءة آمنة للحقول مع دعم إزاحة الأعمدة المحتملة في الشيت
       let number = String(c.number ?? '').trim();
       let branch = normalizeComplaintBranch(c);
       let treatmentStatus = String(c.treatmentStatus ?? '').trim();
@@ -1309,13 +1370,11 @@
       let ticketNo = String(c.ticketNo ?? '').trim();
       let ticketType = String(c.ticketType ?? '').trim();
 
-      // إذا كان حقل الشعبة يحتوي على نص معالجة أو حالة بدلاً من اسم الشعبة
       if (!branch && arr) {
         const candidateBranch = arr.map(v => String(v || '').trim()).find(v => BRANCHES.includes(v));
         if (candidateBranch) branch = candidateBranch;
       }
 
-      // توحيد حالة المعالجة
       if (!treatmentStatus) {
         treatmentStatus = (action || ticketNo || ticketType) ? 'تم المعالجة' : 'قيد المعالجة';
       }
@@ -1648,6 +1707,24 @@
       return `* ${n} دورية في ${loc}`;
     }
 
+    function rangesOverlap(aFrom, aTo, bFrom, bTo) {
+      const s1 = aFrom || '0000-01-01';
+      const e1 = aTo || '9999-12-31';
+      const s2 = bFrom || '0000-01-01';
+      const e2 = bTo || '9999-12-31';
+      return s1 <= e2 && s2 <= e1;
+    }
+
+    function filterDeptEntries(kind, from, to, periodMode) {
+      return deptReports.filter(d => {
+        const entry = d[kind];
+        if (!entry) return false;
+        if (!rangesOverlap(from, to, entry.from || '', entry.to || '')) return false;
+        if (!periodMode || periodMode === 'all') return true;
+        return (d.periodType || entry.periodType || 'slot_1_7') === periodMode;
+      });
+    }
+
     function generateTextReport() {
       const mode = document.getElementById('reportMode')?.value || 'daily_merged';
       const from = document.getElementById('filterFrom')?.value || '';
@@ -1658,11 +1735,13 @@
         const incSlaughter = document.getElementById('genChkSlaughter')?.checked ?? true;
         const incRegistry = document.getElementById('genChkRegistry')?.checked ?? true;
         const incLegal = document.getElementById('genChkLegal')?.checked ?? true;
+        const periodMode = document.getElementById('genDeptPeriodType')?.value || 'all';
+        const periodLabel = periodMode === 'all' ? 'الكل' : (DEPT_PERIOD_LABELS[periodMode] || periodMode);
 
-        const periodLabel = (from || to) ? `من ${from || '...'} إلى ${to || '...'}` : 'كافة الفترات';
+        const dateRangeLabel = (from || to) ? `من ${from || '...'} إلى ${to || '...'}` : 'كافة الفترات';
         const lines = [
           'مديرية التجارة الداخلية وحماية المستهلك في محافظة ادلب',
-          `التقرير العام (${periodLabel})`,
+          `التقرير العام (${dateRangeLabel}) — التصنيف: ${periodLabel}`,
           '════════════════════════════════════════════',
         ];
 
@@ -1695,7 +1774,7 @@
         }
 
         if (incRegistry) {
-          const rList = deptReports.filter(d => d.registry && (from ? d.registry.from >= from : true) && (to ? d.registry.to <= to : true));
+          const rList = filterDeptEntries('registry', from, to, periodMode);
           const sumReg = (grp, k) => rList.reduce((a, d) => a + (parseInt(d.registry?.[grp]?.[k], 10) || 0), 0);
           const regRev = rList.reduce((a, d) => a + (parseInt(d.registry?.revenue, 10) || 0), 0);
           lines.push('*2- دائرة الشركات:*');
@@ -1717,7 +1796,7 @@
         }
 
         if (incSlaughter) {
-          const sList = deptReports.filter(d => d.slaughter && (from ? d.slaughter.from >= from : true) && (to ? d.slaughter.to <= to : true));
+          const sList = filterDeptEntries('slaughter', from, to, periodMode);
           const sum = (k) => sList.reduce((a, d) => a + (parseInt(d.slaughter[k], 10) || 0), 0);
           lines.push('*3- دائرة المسالخ:*');
           lines.push('');
@@ -1739,7 +1818,7 @@
         }
 
         if (incLegal) {
-          const lList = deptReports.filter(d => d.legal && (from ? d.legal.from >= from : true) && (to ? d.legal.to <= to : true));
+          const lList = filterDeptEntries('legal', from, to, periodMode);
           const sumLeg = (k) => lList.reduce((a, d) => a + (parseInt(d.legal?.[k], 10) || 0), 0);
           lines.push('القانونية:');
           lines.push(`ـ ضبوط عدلية / ${sumLeg('judicialCount')} / (قيمة / ${sumLeg('judicialAmount')} /) | عينات / ${sumLeg('sampleCount')} / (قيمة / ${sumLeg('sampleAmount')} /)`);
@@ -1828,7 +1907,6 @@
     }
 
     /* === SECTION: EXCEL_EXPORT === */
-    // تصدير إكسل منسّق بالكامل عبر ExcelJS (الصف 1 و 2 فقط بولد + حدود واضحة للجدول)
     async function downloadSelectedExcel() {
       const selected = reports.filter(r => selectedReportIds.has(r.id));
       if (!selected.length) { alert('يرجى اختيار سجل واحد على الأقل.'); return; }
@@ -1942,7 +2020,6 @@
         });
       }
 
-      // احتواء تلقائي بالعرض لكل عمود بناءً على أطول نص (مع مراعاة العنوان المدمج)
       const minWidths = [16, 22, 15, 28, 18, 18, 30, 24, 24];
       const maxWidths = [28, 32, 22, 38, 26, 26, 65, 42, 48];
       for (let colIdx = 0; colIdx < 9; colIdx++) {
@@ -1967,13 +2044,99 @@
       const total = ['slAwassMale','slAwassFemale','slGoats','slCattle','slCamels','slHorses'].reduce((s, id) => s + (Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0)), 0);
       const el = document.getElementById('slTotalSlaughter'); if (el) el.value = total;
     }
-    function saveSlaughterReport(e) { e.preventDefault(); updateSlaughterTotals(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), slaughter: { from: slFrom.value, to: slTo.value, awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'), goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'), revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'), total: num('slTotalSlaughter') } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير المسالخ.'); }
-    function saveRegistryReport(e) { e.preventDefault(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), registry: { from: regFrom.value, to: regTo.value, revenue: num('regRevenue'), ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') }, co: { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') } } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير السجل التجاري.'); }
-    function saveLegalReport(e) { e.preventDefault(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), legal: { from: legFrom.value, to: legTo.value, judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'), sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount') } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير القانونية.'); }
+
+    function periodBadge(key) {
+      const pKey = key || 'slot_1_7';
+      const label = DEPT_PERIOD_LABELS[pKey] || pKey;
+      const cls = pKey === 'weekly_sat_fri'
+        ? 'bg-purple-100 text-purple-800'
+        : (pKey === 'monthly' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+      return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${cls} ml-1">${escapeHTML(label)}</span>`;
+    }
+
+    function saveSlaughterReport(e) {
+      e.preventDefault();
+      updateSlaughterTotals();
+      const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
+      const periodType = document.getElementById('slPeriodType')?.value || 'slot_1_7';
+      const rec = {
+        id: 'DEPT-' + Date.now(),
+        periodType,
+        slaughter: { from: slFrom.value, to: slTo.value, awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'), goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'), revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'), total: num('slTotalSlaughter') }
+      };
+      deptReports.unshift(rec);
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+      pushToSheet('upsert_dept_report', rec);
+      alert('تم حفظ تقرير المسالخ.');
+    }
+
+    function saveRegistryReport(e) {
+      e.preventDefault();
+      const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
+      const periodType = document.getElementById('regPeriodType')?.value || 'slot_1_7';
+      const rec = {
+        id: 'DEPT-' + Date.now(),
+        periodType,
+        registry: { from: regFrom.value, to: regTo.value, revenue: num('regRevenue'), ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') }, co: { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') } }
+      };
+      deptReports.unshift(rec);
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+      pushToSheet('upsert_dept_report', rec);
+      alert('تم حفظ تقرير السجل التجاري.');
+    }
+
+    function saveLegalReport(e) {
+      e.preventDefault();
+      const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
+      const periodType = document.getElementById('legPeriodType')?.value || 'slot_1_7';
+      const rec = {
+        id: 'DEPT-' + Date.now(),
+        periodType,
+        legal: { from: legFrom.value, to: legTo.value, judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'), sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount') }
+      };
+      deptReports.unshift(rec);
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+      pushToSheet('upsert_dept_report', rec);
+      alert('تم حفظ تقرير القانونية.');
+    }
+
+    function deleteDeptEntry(id, kind) {
+      if (currentRole !== 'admin') return;
+      deptReports = deptReports.map(d => {
+        if (d.id !== id) return d;
+        const copy = { ...d };
+        delete copy[kind];
+        return copy;
+      }).filter(d => d.slaughter || d.registry || d.legal);
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+    }
+
     function renderDeptReportsTable() {
-      slaughterList.innerHTML = deptReports.filter(d => d.slaughter).map(d => `<div class="p-2 border rounded">${d.slaughter.from} ← ${d.slaughter.to} | مجموع: <b>${d.slaughter.total}</b></div>`).join('') || 'لا توجد سجلات.';
-      registryList.innerHTML = deptReports.filter(d => d.registry).map(d => `<div class="p-2 border rounded">${d.registry.from} ← ${d.registry.to}</div>`).join('') || 'لا توجد سجلات.';
-      legalList.innerHTML = deptReports.filter(d => d.legal).map(d => `<div class="p-2 border rounded">${d.legal.from} ← ${d.legal.to} | عدلية: <b>${d.legal.judicialCount}</b></div>`).join('') || 'لا توجد سجلات.';
+      const fmt = n => Number(n || 0).toLocaleString('en-US');
+      slaughterList.innerHTML = deptReports.filter(d => d.slaughter).map(d => `
+        <div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2">
+          <div>${periodBadge(d.periodType || d.slaughter.periodType)}<b>${escapeHTML(d.slaughter.from)} ← ${escapeHTML(d.slaughter.to)}</b><div class="text-slate-600 mt-0.5">مجموع: <b>${fmt(d.slaughter.total)}</b> | إيراد: <b>${fmt(d.slaughter.revenue)}</b></div></div>
+          ${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','slaughter')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}
+        </div>
+      `).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات.</div>';
+
+      registryList.innerHTML = deptReports.filter(d => d.registry).map(d => `
+        <div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2">
+          <div>${periodBadge(d.periodType || d.registry.periodType)}<b>${escapeHTML(d.registry.from)} ← ${escapeHTML(d.registry.to)}</b><div class="text-slate-600 mt-0.5">إيراد: <b>${fmt(d.registry.revenue)}</b></div></div>
+          ${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','registry')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}
+        </div>
+      `).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات.</div>';
+
+      legalList.innerHTML = deptReports.filter(d => d.legal).map(d => `
+        <div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2">
+          <div>${periodBadge(d.periodType || d.legal.periodType)}<b>${escapeHTML(d.legal.from)} ← ${escapeHTML(d.legal.to)}</b><div class="text-slate-600 mt-0.5">عدلية: <b>${fmt(d.legal.judicialCount)}</b> | عينات: <b>${fmt(d.legal.sampleCount)}</b></div></div>
+          ${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','legal')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}
+        </div>
+      `).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات.</div>';
     }
 
     function normalizeRoster(raw) {
