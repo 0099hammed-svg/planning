@@ -506,78 +506,51 @@
 
     <!-- التبويب 5: تقارير الدوائر -->
     <section id="tab-departments" class="tab-panel hidden space-y-5">
-      <form id="deptForm" onsubmit="saveDeptReport(event)" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-6">
         <div class="border-b pb-3">
-          <h2 class="text-base sm:text-lg font-extrabold text-brand-700">إضافة تقارير الدوائر (مسالخ — سجل تجاري — قانونية)</h2>
-          <p class="text-xs text-slate-500">لكل دائرة فترة تاريخ (من ... حتى ...) مستقلة وتُحفظ وتُزامن مع Google Sheets</p>
+          <h2 class="text-base sm:text-lg font-extrabold text-brand-700">تقارير الدوائر (مستقلة — لكل دائرة حفظها الخاص)</h2>
+          <p class="text-xs text-slate-500">عبّئ دائرة المسالخ أو السجل التجاري أو القانونية واحفظها بشكل مستقل دون الحاجة لتعبئة الباقي</p>
         </div>
 
-        <!-- 1. دائرة المسالخ -->
-        <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-4">
+        <!-- 1. دائرة المسالخ (مستقلة) -->
+        <form onsubmit="saveSlaughterReport(event)" class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2">
-            <h3 class="text-sm font-extrabold text-amber-950">دائرة المسالخ</h3>
+            <h3 class="text-sm font-extrabold text-amber-950">1. دائرة المسالخ</h3>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <label class="font-bold">من</label>
-              <input type="date" id="slFrom" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+              <input type="date" id="slFrom" required class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
               <label class="font-bold">حتى</label>
-              <input type="date" id="slTo" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+              <input type="date" id="slTo" required class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 text-xs">
-            <div>
-              <label class="block font-bold mb-1">ذكر العواس</label>
-              <input type="number" id="slAwassMale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">أنثى العواس</label>
-              <input type="number" id="slAwassFemale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">ماعز</label>
-              <input type="number" id="slGoats" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">أبقار وعجول</label>
-              <input type="number" id="slCattle" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">جمال</label>
-              <input type="number" id="slCamels" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">خيول</label>
-              <input type="number" id="slHorses" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
+            <div><label class="block font-bold mb-1">ذكر العواس</label><input type="number" id="slAwassMale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">أنثى العواس</label><input type="number" id="slAwassFemale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">ماعز</label><input type="number" id="slGoats" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">أبقار وعجول</label><input type="number" id="slCattle" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">جمال</label><input type="number" id="slCamels" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">خيول</label><input type="number" id="slHorses" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <div>
-              <label class="block font-bold mb-1">الإيرادات (ل.س)</label>
-              <input type="number" id="slRevenue" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">الصرفيات (ل.س)</label>
-              <input type="number" id="slExpenses" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">عدد الهزيل</label>
-              <input type="number" id="slEmaciated" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">مجموع الذبائح (تلقائي)</label>
-              <input type="number" id="slTotalSlaughter" readonly value="0" class="w-full rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-2 text-sm font-extrabold text-amber-950 cursor-not-allowed" />
-            </div>
+            <div><label class="block font-bold mb-1">الإيرادات (ل.س)</label><input type="number" id="slRevenue" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">الصرفيات (ل.س)</label><input type="number" id="slExpenses" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">عدد الهزيل</label><input type="number" id="slEmaciated" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">مجموع الذبائح (تلقائي)</label><input type="number" id="slTotalSlaughter" readonly value="0" class="w-full rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-2 text-sm font-extrabold text-amber-950 cursor-not-allowed" /></div>
           </div>
-        </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm font-extrabold">حفظ تقرير المسالخ</button>
+          </div>
+        </form>
 
-        <!-- 2. السجل التجاري -->
-        <div class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-4">
+        <!-- 2. السجل التجاري (مستقل) -->
+        <form onsubmit="saveRegistryReport(event)" class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 pb-2">
-            <h3 class="text-sm font-extrabold text-sky-950">السجل التجاري</h3>
+            <h3 class="text-sm font-extrabold text-sky-950">2. السجل التجاري</h3>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <label class="font-bold">من</label>
-              <input type="date" id="regFrom" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+              <input type="date" id="regFrom" required class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
               <label class="font-bold">حتى</label>
-              <input type="date" id="regTo" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+              <input type="date" id="regTo" required class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -600,58 +573,47 @@
               </div>
             </div>
           </div>
-        </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-extrabold">حفظ تقرير السجل التجاري</button>
+          </div>
+        </form>
 
-        <!-- 3. قانونية -->
-        <div class="rounded-xl border border-purple-200 bg-purple-50/40 p-4 space-y-4">
+        <!-- 3. قانونية (مستقلة) -->
+        <form onsubmit="saveLegalReport(event)" class="rounded-xl border border-purple-200 bg-purple-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 pb-2">
-            <h3 class="text-sm font-extrabold text-purple-950">قانونية</h3>
+            <h3 class="text-sm font-extrabold text-purple-950">3. قانونية</h3>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <label class="font-bold">من</label>
-              <input type="date" id="legFrom" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+              <input type="date" id="legFrom" required class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
               <label class="font-bold">حتى</label>
-              <input type="date" id="legTo" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+              <input type="date" id="legTo" required class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div>
-              <label class="block font-bold mb-1">عدد الضبوط العدلية المصالح عليها</label>
-              <input type="number" id="legJudicialCount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">المبلغ (ل.س)</label>
-              <input type="number" id="legJudicialAmount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">عدد ضبوط العينات المصالح عليها</label>
-              <input type="number" id="legSampleCount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">المبلغ (ل.س)</label>
-              <input type="number" id="legSampleAmount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
-            </div>
+            <div><label class="block font-bold mb-1">عدد الضبوط العدلية المصالح عليها</label><input type="number" id="legJudicialCount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">المبلغ (ل.س)</label><input type="number" id="legJudicialAmount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">عدد ضبوط العينات المصالح عليها</label><input type="number" id="legSampleCount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
+            <div><label class="block font-bold mb-1">المبلغ (ل.س)</label><input type="number" id="legSampleAmount" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" /></div>
           </div>
-        </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-extrabold">حفظ تقرير القانونية</button>
+          </div>
+        </form>
+      </div>
 
-        <div class="flex justify-end">
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold shadow">حفظ تقارير الدوائر</button>
+      <!-- جداول مستقلة لكل دائرة -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200 space-y-2">
+          <h3 class="text-sm font-extrabold text-amber-900">سجلات المسالخ</h3>
+          <div id="slaughterList" class="space-y-2 text-xs"></div>
         </div>
-      </form>
-
-      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-3">
-        <h3 class="text-base font-extrabold text-brand-700">سجلات تقارير الدوائر المحفوظة</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-right border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b">
-                <th class="p-2.5">المسالخ (الفترة / المجموع)</th>
-                <th class="p-2.5">السجل التجاري (الفترة)</th>
-                <th class="p-2.5">القانونية (الفترة / المبالغ)</th>
-                <th class="p-2.5">إجراء</th>
-              </tr>
-            </thead>
-            <tbody id="deptReportsBody" class="divide-y"></tbody>
-          </table>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-200 space-y-2">
+          <h3 class="text-sm font-extrabold text-sky-900">سجلات السجل التجاري</h3>
+          <div id="registryList" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-200 space-y-2">
+          <h3 class="text-sm font-extrabold text-purple-900">سجلات القانونية</h3>
+          <div id="legalList" class="space-y-2 text-xs"></div>
         </div>
       </div>
     </section>
@@ -1351,7 +1313,7 @@
       if (el) el.value = total;
     }
 
-    function saveDeptReport(e) {
+    function saveSlaughterReport(e) {
       e.preventDefault();
       updateSlaughterTotals();
       const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
@@ -1365,12 +1327,38 @@
           revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'),
           total: num('slTotalSlaughter'),
         },
+      };
+      deptReports.unshift(record);
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+      pushToSheet('upsert_dept_report', record);
+      alert('تم حفظ تقرير المسالخ بنجاح.');
+    }
+
+    function saveRegistryReport(e) {
+      e.preventDefault();
+      const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
+      const record = {
+        id: 'DEPT-' + Date.now(),
         registry: {
           from: document.getElementById('regFrom').value,
           to: document.getElementById('regTo').value,
           ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') },
           co:  { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') },
         },
+      };
+      deptReports.unshift(record);
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+      pushToSheet('upsert_dept_report', record);
+      alert('تم حفظ تقرير السجل التجاري بنجاح.');
+    }
+
+    function saveLegalReport(e) {
+      e.preventDefault();
+      const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
+      const record = {
+        id: 'DEPT-' + Date.now(),
         legal: {
           from: document.getElementById('legFrom').value,
           to: document.getElementById('legTo').value,
@@ -1382,7 +1370,7 @@
       saveJSON(STORAGE_KEYS.deptReports, deptReports);
       renderDeptReportsTable();
       pushToSheet('upsert_dept_report', record);
-      alert('تم حفظ تقارير الدوائر بنجاح.');
+      alert('تم حفظ تقرير القانونية بنجاح.');
     }
 
     function deleteDeptReport(id) {
@@ -1390,19 +1378,57 @@
       deptReports = deptReports.filter(d => d.id !== id);
       saveJSON(STORAGE_KEYS.deptReports, deptReports);
       renderDeptReportsTable();
+      pushToSheet('delete_dept_report', { id });
     }
 
     function renderDeptReportsTable() {
-      const body = document.getElementById('deptReportsBody');
-      if (!body) return;
-      body.innerHTML = deptReports.length ? deptReports.map(d => `
-        <tr>
-          <td class="p-2.5 text-xs"><strong>${escapeHTML(d.slaughter?.from || '-')} ← ${escapeHTML(d.slaughter?.to || '-')}</strong><br/>مجموع الذبائح: ${d.slaughter?.total ?? 0} | هزيل: ${d.slaughter?.emaciated ?? 0}</td>
-          <td class="p-2.5 text-xs"><strong>${escapeHTML(d.registry?.from || '-')} ← ${escapeHTML(d.registry?.to || '-')}</strong><br/>فردية: ${(d.registry?.ind?.grant||0)+(d.registry?.ind?.renew||0)+(d.registry?.ind?.amend||0)+(d.registry?.ind?.copy||0)} | شركات: ${(d.registry?.co?.grant||0)+(d.registry?.co?.renew||0)+(d.registry?.co?.amend||0)+(d.registry?.co?.copy||0)}</td>
-          <td class="p-2.5 text-xs"><strong>${escapeHTML(d.legal?.from || '-')} ← ${escapeHTML(d.legal?.to || '-')}</strong><br/>عدلية: ${d.legal?.judicialCount ?? 0} (${d.legal?.judicialAmount ?? 0} ل.س) | عينات: ${d.legal?.sampleCount ?? 0} (${d.legal?.sampleAmount ?? 0} ل.س)</td>
-          <td class="p-2.5">${currentRole === 'admin' ? `<button onclick="deleteDeptReport('${d.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>` : '-'}</td>
-        </tr>
-      `).join('') : `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد سجلات دوائر محفوظة بعد.</td></tr>`;
+      const slEl = document.getElementById('slaughterList');
+      const rgEl = document.getElementById('registryList');
+      const lgEl = document.getElementById('legalList');
+      if (!slEl || !rgEl || !lgEl) return;
+
+      const delBtn = id => currentRole === 'admin'
+        ? `<button onclick="deleteDeptReport('${id}')" class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">حذف</button>`
+        : '';
+
+      const slRows = deptReports.filter(d => d.slaughter);
+      slEl.innerHTML = slRows.length ? slRows.map(d => `
+        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-2.5 flex items-start justify-between gap-2">
+          <div>
+            <div class="font-bold text-amber-950">${escapeHTML(d.slaughter.from || '-')} ← ${escapeHTML(d.slaughter.to || '-')}</div>
+            <div>مجموع الذبائح: <strong>${d.slaughter.total ?? 0}</strong> | هزيل: ${d.slaughter.emaciated ?? 0}</div>
+            <div>إيرادات: ${d.slaughter.revenue ?? 0} | صرفيات: ${d.slaughter.expenses ?? 0}</div>
+          </div>
+          ${delBtn(d.id)}
+        </div>
+      `).join('') : `<div class="text-slate-400">لا توجد سجلات مسالخ.</div>`;
+
+      const rgRows = deptReports.filter(d => d.registry);
+      rgEl.innerHTML = rgRows.length ? rgRows.map(d => {
+        const indSum = (d.registry.ind?.grant||0)+(d.registry.ind?.renew||0)+(d.registry.ind?.amend||0)+(d.registry.ind?.copy||0);
+        const coSum  = (d.registry.co?.grant||0)+(d.registry.co?.renew||0)+(d.registry.co?.amend||0)+(d.registry.co?.copy||0);
+        return `
+          <div class="rounded-lg border border-sky-200 bg-sky-50/50 p-2.5 flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-sky-950">${escapeHTML(d.registry.from || '-')} ← ${escapeHTML(d.registry.to || '-')}</div>
+              <div>فردية: <strong>${indSum}</strong> | شركات: <strong>${coSum}</strong></div>
+            </div>
+            ${delBtn(d.id)}
+          </div>
+        `;
+      }).join('') : `<div class="text-slate-400">لا توجد سجلات سجل تجاري.</div>`;
+
+      const lgRows = deptReports.filter(d => d.legal);
+      lgEl.innerHTML = lgRows.length ? lgRows.map(d => `
+        <div class="rounded-lg border border-purple-200 bg-purple-50/50 p-2.5 flex items-start justify-between gap-2">
+          <div>
+            <div class="font-bold text-purple-950">${escapeHTML(d.legal.from || '-')} ← ${escapeHTML(d.legal.to || '-')}</div>
+            <div>عدلية: <strong>${d.legal.judicialCount ?? 0}</strong> (${d.legal.judicialAmount ?? 0} ل.س)</div>
+            <div>عينات: <strong>${d.legal.sampleCount ?? 0}</strong> (${d.legal.sampleAmount ?? 0} ل.س)</div>
+          </div>
+          ${delBtn(d.id)}
+        </div>
+      `).join('') : `<div class="text-slate-400">لا توجد سجلات قانونية.</div>`;
     }
 
     function normalizeRoster(rawRoster) {
@@ -1647,6 +1673,10 @@
         if (Array.isArray(data.complaints)) {
           complaints = data.complaints;
           saveJSON(STORAGE_KEYS.complaints, complaints);
+        }
+        if (Array.isArray(data.deptReports)) {
+          deptReports = data.deptReports;
+          saveJSON(STORAGE_KEYS.deptReports, deptReports);
         }
         renderAll();
         const nowTime = new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
