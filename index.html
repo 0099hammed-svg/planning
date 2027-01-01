@@ -713,7 +713,10 @@
       const opts = BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('');
       document.getElementById('repBranch').innerHTML = opts;
       document.getElementById('compBranch').innerHTML = opts;
-      document.getElementById('filterBranch').innerHTML = `<option value="ALL">كل الشعب</option>` + opts;
+      const filterBranchEl = document.getElementById('filterBranch');
+      if (filterBranchEl) {
+        filterBranchEl.innerHTML = `<option value="ALL">كل الشعب</option>` + opts;
+      }
     }
 
     function getRosterCounts() {
