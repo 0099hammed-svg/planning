@@ -50,7 +50,7 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-3 sm:px-4 py-5 space-y-5">
-    <div id="syncToast" class="hidden rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm no-print"></div>
+        <div id="syncToast" class="hidden rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm no-print"></div>
     <div id="runtimeErrorBanner" class="hidden rounded-xl border border-rose-300 bg-rose-50 text-rose-900 px-4 py-3 text-xs sm:text-sm font-bold"></div>
     <div id="syncStatusBar" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs no-print">
       <div class="flex items-center gap-2 flex-wrap">
@@ -344,18 +344,8 @@
           </div>
         </div>
 
-        <div id="generalReportOptions" class="hidden rounded-xl border border-brand-200 bg-brand-50/60 p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-extrabold text-brand-800">اختر الدوائر المطلوب تضمينها في التقرير العام:</div>
-            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <button type="button" onclick="applyGeneralPeriodPreset('1-7')" class="px-2.5 py-1 rounded-lg bg-white border border-brand-200 text-brand-800 font-bold hover:bg-brand-100">1–7</button>
-              <button type="button" onclick="applyGeneralPeriodPreset('8-14')" class="px-2.5 py-1 rounded-lg bg-white border border-brand-200 text-brand-800 font-bold hover:bg-brand-100">8–14</button>
-              <button type="button" onclick="applyGeneralPeriodPreset('15-21')" class="px-2.5 py-1 rounded-lg bg-white border border-brand-200 text-brand-800 font-bold hover:bg-brand-100">15–21</button>
-              <button type="button" onclick="applyGeneralPeriodPreset('22-end')" class="px-2.5 py-1 rounded-lg bg-white border border-brand-200 text-brand-800 font-bold hover:bg-brand-100">22–نهاية الشهر</button>
-              <button type="button" onclick="applyGeneralPeriodPreset('sat-fri')" class="px-2.5 py-1 rounded-lg bg-white border border-brand-200 text-brand-800 font-bold hover:bg-brand-100">السبت–الجمعة</button>
-              <button type="button" onclick="applyGeneralPeriodPreset('all')" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 font-bold hover:bg-slate-200">كل الفترات</button>
-            </div>
-          </div>
+        <div id="generalReportOptions" class="hidden rounded-xl border border-brand-200 bg-brand-50/60 p-4 space-y-2">
+          <div class="text-xs font-extrabold text-brand-800">اختر الدوائر المطلوب تضمينها في التقرير العام:</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm font-bold">
             <label class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 cursor-pointer">
               <input type="checkbox" id="genChkConsumer" checked />
@@ -435,6 +425,7 @@
           </div>
         </div>
 
+        <!-- ملخص سريع للشكاوى -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
             <div class="text-slate-500 font-bold">إجمالي السجلات</div>
@@ -454,7 +445,9 @@
           </div>
         </div>
 
+        <!-- 3 بطاقات رئيسية: 1 توجيه الشكوى | 2 معالجة الشكوى | 3 تقرير الشكاوى -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- 1. توجيه الشكوى -->
           <form onsubmit="routeComplaintByNumber(event)" class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-3">
             <h3 class="text-sm font-extrabold text-sky-900 border-b border-sky-200 pb-2">1. توجيه الشكوى لشعبة</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -472,6 +465,7 @@
             </div>
           </form>
 
+          <!-- 2. معالجة الشكوى -->
           <form onsubmit="resolveComplaintByNumber(event)" class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
             <h3 class="text-sm font-extrabold text-emerald-900 border-b border-emerald-200 pb-2">2. معالجة الشكوى</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
@@ -502,6 +496,7 @@
           </form>
         </div>
 
+        <!-- 3. تقرير الشكاوى -->
         <div class="rounded-xl border border-brand-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <h3 class="text-sm font-extrabold text-brand-800">3. تقرير الشكاوى</h3>
@@ -536,6 +531,7 @@
         </div>
       </div>
 
+      <!-- جدول عرض السجلات -->
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 id="cmpTableTitle" class="text-base font-extrabold text-brand-700">سجل الشكاوى الإلكترونية</h3>
@@ -619,105 +615,75 @@
     <!-- التبويب 5: تقارير الدوائر -->
     <section id="tab-departments" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-brand-700">تقارير الدوائر</h2>
-            <p class="text-xs text-slate-500">إدخال مستقل لتقارير المسالخ والسجل التجاري والقانونية لاعتمادها في التقرير العام</p>
-          </div>
-          <button type="button" onclick="openSection('export'); document.getElementById('reportMode').value='general'; toggleGeneralOptions(); generateTextReport();" class="px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold">فتح التقرير العام المدمج</button>
-        </div>
-
+        <div class="border-b pb-3"><h2 class="text-base sm:text-lg font-extrabold text-brand-700">تقارير الدوائر</h2></div>
         <form onsubmit="saveSlaughterReport(event)" class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2">
             <h3 class="text-sm font-extrabold text-amber-950">1. دائرة المسالخ</h3>
-            <div class="flex items-center gap-2 text-xs">
-              <label class="font-bold">من: <input type="date" id="slFrom" required class="rounded-lg border px-2 py-1 bg-white" /></label>
-              <label class="font-bold">إلى: <input type="date" id="slTo" required class="rounded-lg border px-2 py-1 bg-white" /></label>
-            </div>
+            <div class="flex items-center gap-2 text-xs"><input type="date" id="slFrom" required class="rounded-lg border px-2 py-1" /><input type="date" id="slTo" required class="rounded-lg border px-2 py-1" /></div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-3 text-xs">
-            <div><label class="block font-bold mb-1">ذكر العواس</label><input type="number" id="slAwassMale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">أنثى العواس</label><input type="number" id="slAwassFemale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">ماعز</label><input type="number" id="slGoats" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">أبقار وعجول</label><input type="number" id="slCattle" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">جمال</label><input type="number" id="slCamels" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">خيول</label><input type="number" id="slHorses" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5 bg-white" /></div>
+            <div><label class="block font-bold mb-1">ذكر العواس</label><input type="number" id="slAwassMale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">أنثى العواس</label><input type="number" id="slAwassFemale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">ماعز</label><input type="number" id="slGoats" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">أبقار وعجول</label><input type="number" id="slCattle" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">جمال</label><input type="number" id="slCamels" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">خيول</label><input type="number" id="slHorses" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border px-2 py-1.5" /></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <div><label class="block font-bold mb-1">الإيرادات (ل.س)</label><input type="number" id="slRevenue" min="0" value="0" class="w-full rounded-lg border px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">الصرفيات (ل.س)</label><input type="number" id="slExpenses" min="0" value="0" class="w-full rounded-lg border px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">الهزيل</label><input type="number" id="slEmaciated" min="0" value="0" class="w-full rounded-lg border px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">المجموع</label><input type="number" id="slTotalSlaughter" readonly value="0" class="w-full rounded-lg border bg-amber-100 px-2 py-1.5 font-bold cursor-not-allowed" /></div>
+            <div><label class="block font-bold mb-1">الإيرادات</label><input type="number" id="slRevenue" min="0" value="0" class="w-full rounded-lg border px-2 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">الصرفيات</label><input type="number" id="slExpenses" min="0" value="0" class="w-full rounded-lg border px-2 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">الهزيل</label><input type="number" id="slEmaciated" min="0" value="0" class="w-full rounded-lg border px-2 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">المجموع</label><input type="number" id="slTotalSlaughter" readonly value="0" class="w-full rounded-lg border bg-amber-100 px-2 py-1.5 font-bold" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-extrabold">حفظ تقرير المسالخ</button></div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-amber-700 text-white text-xs font-extrabold">حفظ تقرير المسالخ</button></div>
         </form>
-
         <form onsubmit="saveRegistryReport(event)" class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 pb-2">
-            <h3 class="text-sm font-extrabold text-sky-950">2. دائرة الشركات (السجل التجاري)</h3>
-            <div class="flex items-center gap-2 text-xs">
-              <label class="font-bold">من: <input type="date" id="regFrom" required class="rounded-lg border px-2 py-1 bg-white" /></label>
-              <label class="font-bold">إلى: <input type="date" id="regTo" required class="rounded-lg border px-2 py-1 bg-white" /></label>
-            </div>
+            <h3 class="text-sm font-extrabold text-sky-950">2. السجل التجاري</h3>
+            <div class="flex items-center gap-2 text-xs"><input type="date" id="regFrom" required class="rounded-lg border px-2 py-1" /><input type="date" id="regTo" required class="rounded-lg border px-2 py-1" /></div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div class="bg-white border rounded-xl p-3 space-y-2">
               <div class="font-bold text-sky-900">مؤسسة فردية (تسجيل / تجديد / تعديل / نسخ)</div>
               <div class="grid grid-cols-4 gap-2">
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تسجيل</label><input type="number" id="regIndGrant" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تجديد</label><input type="number" id="regIndRenew" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تعديل</label><input type="number" id="regIndAmend" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">نسخ</label><input type="number" id="regIndCopy" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
+                <input type="number" id="regIndGrant" min="0" value="0" placeholder="تسجيل" class="border rounded px-2 py-1" />
+                <input type="number" id="regIndRenew" min="0" value="0" placeholder="تجديد" class="border rounded px-2 py-1" />
+                <input type="number" id="regIndAmend" min="0" value="0" placeholder="تعديل" class="border rounded px-2 py-1" />
+                <input type="number" id="regIndCopy" min="0" value="0" placeholder="نسخ" class="border rounded px-2 py-1" />
               </div>
             </div>
             <div class="bg-white border rounded-xl p-3 space-y-2">
               <div class="font-bold text-sky-900">شركات (تسجيل / تجديد / تعديل / نسخ)</div>
               <div class="grid grid-cols-4 gap-2">
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تسجيل</label><input type="number" id="regCoGrant" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تجديد</label><input type="number" id="regCoRenew" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تعديل</label><input type="number" id="regCoAmend" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">نسخ</label><input type="number" id="regCoCopy" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
+                <input type="number" id="regCoGrant" min="0" value="0" placeholder="تسجيل" class="border rounded px-2 py-1" />
+                <input type="number" id="regCoRenew" min="0" value="0" placeholder="تجديد" class="border rounded px-2 py-1" />
+                <input type="number" id="regCoAmend" min="0" value="0" placeholder="تعديل" class="border rounded px-2 py-1" />
+                <input type="number" id="regCoCopy" min="0" value="0" placeholder="نسخ" class="border rounded px-2 py-1" />
               </div>
             </div>
           </div>
           <div class="max-w-xs text-xs">
             <label class="block font-bold mb-1">إيرادات السجل التجاري (ل.س تقريباً)</label>
-            <input type="number" id="regRevenue" min="0" value="0" class="w-full border rounded-lg px-3 py-1.5 bg-white" />
+            <input type="number" id="regRevenue" min="0" value="0" class="w-full border rounded-lg px-3 py-1.5" />
           </div>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold">حفظ تقرير السجل التجاري</button></div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-sky-700 text-white text-xs font-extrabold">حفظ تقرير السجل التجاري</button></div>
         </form>
-
         <form onsubmit="saveLegalReport(event)" class="rounded-xl border border-purple-200 bg-purple-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 pb-2">
-            <h3 class="text-sm font-extrabold text-purple-950">3. الدائرة القانونية</h3>
-            <div class="flex items-center gap-2 text-xs">
-              <label class="font-bold">من: <input type="date" id="legFrom" required class="rounded-lg border px-2 py-1 bg-white" /></label>
-              <label class="font-bold">إلى: <input type="date" id="legTo" required class="rounded-lg border px-2 py-1 bg-white" /></label>
-            </div>
+            <h3 class="text-sm font-extrabold text-purple-950">3. قانونية</h3>
+            <div class="flex items-center gap-2 text-xs"><input type="date" id="legFrom" required class="rounded-lg border px-2 py-1" /><input type="date" id="legTo" required class="rounded-lg border px-2 py-1" /></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <div><label class="block font-bold mb-1">عدد الضبوط العدلية المصالح عليها</label><input type="number" id="legJudicialCount" min="0" value="0" class="w-full border rounded px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">قيمة مصالحة الضبوط العدلية (ل.س)</label><input type="number" id="legJudicialAmount" min="0" value="0" class="w-full border rounded px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">عدد ضبوط العينات المصالح عليها</label><input type="number" id="legSampleCount" min="0" value="0" class="w-full border rounded px-2 py-1.5 bg-white" /></div>
-            <div><label class="block font-bold mb-1">قيمة مصالحة العينات (ل.س)</label><input type="number" id="legSampleAmount" min="0" value="0" class="w-full border rounded px-2 py-1.5 bg-white" /></div>
+            <input type="number" id="legJudicialCount" min="0" value="0" class="border rounded px-2 py-1.5" /><input type="number" id="legJudicialAmount" min="0" value="0" class="border rounded px-2 py-1.5" />
+            <input type="number" id="legSampleCount" min="0" value="0" class="border rounded px-2 py-1.5" /><input type="number" id="legSampleAmount" min="0" value="0" class="border rounded px-2 py-1.5" />
           </div>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold">حفظ تقرير القانونية</button></div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 text-white text-xs font-extrabold">حفظ تقرير القانونية</button></div>
         </form>
       </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-amber-200 space-y-2">
-          <h4 class="text-xs font-extrabold text-amber-900 border-b pb-1.5">سجلات المسالخ</h4>
-          <div id="slaughterList" class="space-y-2 text-xs"></div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-sky-200 space-y-2">
-          <h4 class="text-xs font-extrabold text-sky-900 border-b pb-1.5">سجلات السجل التجاري</h4>
-          <div id="registryList" class="space-y-2 text-xs"></div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-purple-200 space-y-2">
-          <h4 class="text-xs font-extrabold text-purple-900 border-b pb-1.5">سجلات القانونية</h4>
-          <div id="legalList" class="space-y-2 text-xs"></div>
-        </div>
+        <div class="bg-white rounded-2xl p-4 border border-amber-200"><div id="slaughterList" class="space-y-2 text-xs"></div></div>
+        <div class="bg-white rounded-2xl p-4 border border-sky-200"><div id="registryList" class="space-y-2 text-xs"></div></div>
+        <div class="bg-white rounded-2xl p-4 border border-purple-200"><div id="legalList" class="space-y-2 text-xs"></div></div>
       </div>
     </section>
 
@@ -787,10 +753,6 @@
       settings.roster = normalizeRoster(settings.roster);
       populateBranches();
       document.getElementById('repDate').value = '2026-12-31';
-      ['slFrom','slTo','regFrom','regTo','legFrom','legTo'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && !el.value) el.value = '2026-12-31';
-      });
       applyStaffDefaults();
       resetFormLists();
       updateRoleUI();
@@ -834,7 +796,7 @@
     function toggleRole() {
       currentRole = currentRole === 'admin' ? 'user' : 'admin';
       localStorage.setItem(STORAGE_KEYS.role, currentRole);
-      updateRoleUI(); renderComplaints(); renderSettingsForm(); renderReportsTable(); renderDeptReportsTable();
+      updateRoleUI(); renderComplaints(); renderSettingsForm(); renderReportsTable();
     }
     function updateRoleUI() {
       const badge = document.getElementById('roleBadge');
@@ -866,7 +828,6 @@
       document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`));
       if (tabName === 'export') renderExportSelection();
       if (tabName === 'settings') renderSettingsForm();
-      if (tabName === 'departments') renderDeptReportsTable();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -975,7 +936,7 @@
       }
     }
     function collectClosures() {
-      return Array.from(document.querySelectorAll('#closureBoxes .closure-row')).map((row) => ({
+      return Array.from(document.querySelectorAll('#closureBoxes .closure-row')).map((row, idx) => ({
         entity: (row.querySelector('.closure-entity')?.value || '').trim(),
         legalDoc: (row.querySelector('.closure-doc')?.value || '').trim(),
       })).filter(x => x.entity || x.legalDoc);
@@ -1037,7 +998,8 @@
       updateAutoTotals();
     }
 
-    let complaintMode = 'elec';
+    let complaintMode = 'elec'; // 'elec' | 'qr'
+
     function setComplaintMode(mode) {
       complaintMode = mode === 'qr' ? 'qr' : 'elec';
       const btnE = document.getElementById('cmpModeElec');
@@ -1054,6 +1016,7 @@
       if (title) title.textContent = complaintMode === 'qr' ? 'سجل شكاوي QR' : 'سجل الشكاوى الإلكترونية';
       renderComplaints();
     }
+
     function getComplaintTypeList() {
       return complaints.filter(c => isValidComplaintRecord(c) && (c.sourceType || 'elec') === complaintMode);
     }
@@ -1073,6 +1036,7 @@
       _cmpConfirmResolver = null;
       if (r) r(Boolean(choice));
     }
+
     function normalizeCmpNum(v) {
       const s = String(v || '').trim();
       return s.replace(/^0+/, '') || '0';
@@ -1083,10 +1047,12 @@
       const num = String(document.getElementById('routeCmpNum').value || '').trim();
       const branch = document.getElementById('routeCmpBranch').value;
       if (!num) return;
+
       let found = complaints.find(
         c => (c.sourceType || 'elec') === complaintMode &&
              (String(c.number || c.id).trim() === num || normalizeCmpNum(c.number || c.id) === normalizeCmpNum(num))
       );
+
       if (found && String(found.branch || '').trim()) {
         const ok = await askCmpConfirm(
           'الشكوى موجّهة مسبقاً',
@@ -1094,18 +1060,36 @@
         );
         if (!ok) return;
       }
+
       const today = new Date().toISOString().slice(0, 10);
-      if (found) { found.branch = branch; found.routedAt = today; }
-      else {
+      if (found) {
+        found.branch = branch;
+        found.routedAt = today;
+      } else {
         found = {
-          id: `${complaintMode === 'qr' ? 'QR' : 'EL'}-${num}`, number: num, sourceType: complaintMode, branch,
-          entity: '', phone: '', complainant: '', address: '', desc: '', treatmentStatus: 'قيد المعالجة',
-          action: '', ticketNo: '', ticketType: '', routedAt: today, resolvedAt: '', createdAt: today, status: 'active',
+          id: `${complaintMode === 'qr' ? 'QR' : 'EL'}-${num}`,
+          number: num,
+          sourceType: complaintMode,
+          branch,
+          entity: '',
+          phone: '',
+          complainant: '',
+          address: '',
+          desc: '',
+          treatmentStatus: 'قيد المعالجة',
+          action: '',
+          ticketNo: '',
+          ticketType: '',
+          routedAt: today,
+          resolvedAt: '',
+          createdAt: today,
+          status: 'active',
         };
         complaints.unshift(found);
       }
       saveJSON(STORAGE_KEYS.complaints, complaints);
-      renderComplaints(); renderKPIs();
+      renderComplaints();
+      renderKPIs();
       pushToSheet('route_complaint', { sourceType: complaintMode, number: num, branch, routedAt: today });
       document.getElementById('routeCmpNum').value = '';
       alert(`تم توجيه الشكوى رقم ${num} إلى شعبة ${branch}.`);
@@ -1118,10 +1102,12 @@
       const ticketType = String(document.getElementById('resolveType').value || '').trim();
       const action = String(document.getElementById('resolveActionText').value || '').trim();
       if (!num) return;
+
       let found = complaints.find(
         c => (c.sourceType || 'elec') === complaintMode &&
              (String(c.number || c.id).trim() === num || normalizeCmpNum(c.number || c.id) === normalizeCmpNum(num))
       );
+
       if (found && (String(found.action || '').trim() || String(found.ticketType || '').trim() || String(found.ticketNo || '').trim() || String(found.treatmentStatus || '').includes('تم'))) {
         const existingParts = [
           found.treatmentStatus ? `الحالة: ${found.treatmentStatus}` : '',
@@ -1135,6 +1121,7 @@
         );
         if (!ok) return;
       }
+
       const today = new Date().toISOString().slice(0, 10);
       if (found) {
         found.ticketNo = ticketNo || found.ticketNo || '';
@@ -1144,17 +1131,38 @@
         found.resolvedAt = today;
       } else {
         found = {
-          id: `${complaintMode === 'qr' ? 'QR' : 'EL'}-${num}`, number: num, sourceType: complaintMode, branch: '',
-          entity: '', phone: '', complainant: '', address: '', desc: '', treatmentStatus: 'تم المعالجة',
-          action, ticketNo, ticketType, routedAt: '', resolvedAt: today, createdAt: today, status: 'active',
+          id: `${complaintMode === 'qr' ? 'QR' : 'EL'}-${num}`,
+          number: num,
+          sourceType: complaintMode,
+          branch: '',
+          entity: '',
+          phone: '',
+          complainant: '',
+          address: '',
+          desc: '',
+          treatmentStatus: 'تم المعالجة',
+          action,
+          ticketNo,
+          ticketType,
+          routedAt: '',
+          resolvedAt: today,
+          createdAt: today,
+          status: 'active',
         };
         complaints.unshift(found);
       }
       saveJSON(STORAGE_KEYS.complaints, complaints);
-      renderComplaints(); renderKPIs();
+      renderComplaints();
+      renderKPIs();
       await pushToSheet('resolve_complaint', {
-        sourceType: complaintMode, sheetName: complaintMode === 'qr' ? 'شكاوي QR' : 'ورقة1 (2)',
-        number: num, ticketNo, ticketType, action, columns: { K: ticketNo, L: ticketType, M: action }, resolvedAt: today
+        sourceType: complaintMode,
+        sheetName: complaintMode === 'qr' ? 'شكاوي QR' : 'ورقة1 (2)',
+        number: num,
+        ticketNo,
+        ticketType,
+        action,
+        columns: { K: ticketNo, L: ticketType, M: action },
+        resolvedAt: today
       });
       document.getElementById('resolveCmpNum').value = '';
       document.getElementById('resolveTicketNo').value = '';
@@ -1165,109 +1173,197 @@
 
     function toggleCmpReportTypeUI() {
       const t = document.getElementById('cmpReportType')?.value || 'unprocessed_img';
-      document.getElementById('cmpDateRangeBar')?.classList.toggle('hidden', t !== 'summary_date');
-      document.getElementById('cmpExportImgBtn')?.classList.toggle('hidden', t !== 'unprocessed_img');
+      const dateBar = document.getElementById('cmpDateRangeBar');
+      const imgBtn = document.getElementById('cmpExportImgBtn');
+      if (dateBar) dateBar.classList.toggle('hidden', t !== 'summary_date');
+      if (imgBtn) imgBtn.classList.toggle('hidden', t !== 'unprocessed_img');
     }
+
     function parseDateToISO(val) {
-      if (!val) return '';
+      if (val === null || val === undefined || val === '') return '';
       if (val instanceof Date && !Number.isNaN(val.getTime())) {
-        return `${val.getUTCFullYear()}-${String(val.getUTCMonth() + 1).padStart(2, '0')}-${String(val.getUTCDate()).padStart(2, '0')}`;
+        const y = val.getUTCFullYear();
+        const m = String(val.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(val.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
       }
       const raw = String(val).trim();
+      if (!raw) return '';
+      // صيغة ISO أو تاريخ مع وقت
       const isoMatch = raw.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
-      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+      }
+      // صيغة يوم/شهر/سنة أو شهر/يوم/سنة (مع دعم الوقت إن وجد)
       const dmyMatch = raw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
       if (dmyMatch) {
-        const p1 = parseInt(dmyMatch[1], 10), p2 = parseInt(dmyMatch[2], 10);
-        const day = p1 > 12 ? p1 : (p2 > 12 ? p2 : p1);
-        const month = p1 > 12 ? p2 : (p2 > 12 ? p1 : p2);
-        return `${dmyMatch[3]}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        let p1 = parseInt(dmyMatch[1], 10);
+        let p2 = parseInt(dmyMatch[2], 10);
+        const year = dmyMatch[3];
+        // إذا كان الأول > 12 فهو يوم حتماً، وإذا كان الثاني > 12 فهو يوم (MM/DD/YYYY من Sheets)
+        let day, month;
+        if (p1 > 12 && p2 <= 12) { day = p1; month = p2; }
+        else if (p2 > 12 && p1 <= 12) { month = p1; day = p2; }
+        else { day = p1; month = p2; }
+        return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+      // استخدام التوقيت المحلي لتجنب إزاحة UTC ليوم سابق
+      const d = new Date(raw);
+      if (!Number.isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
       }
       return raw.slice(0, 10);
     }
-    function normalizeSheetName(name) { return String(name || '').replace(/\s+/g, '').toLowerCase(); }
+
+    function normalizeSheetName(name) {
+      return String(name || '').replace(/\s+/g, '').toLowerCase();
+    }
+
     function detectComplaintSourceType(c) {
+      // الأولوية لـ sourceType المخزّن أو القادم من pull عند عدم وجود اسم ورقة يفرض العكس
       const rawType = String(c.sourceType || '').toLowerCase().trim();
       const idStr = String(c.id || '').toUpperCase().trim();
       const sheetNorm = normalizeSheetName(c.sheetName || c.sheet || c.tabName || c.sourceSheet || '');
+
       if (idStr.startsWith('QR-') || idStr.startsWith('QR_')) return 'qr';
       if (idStr.startsWith('EL-') || idStr.startsWith('EL_')) return 'elec';
+
       if (sheetNorm) {
         if (sheetNorm.includes('qr')) return 'qr';
         if (sheetNorm.includes('ورقة1') || sheetNorm.includes('elec') || sheetNorm.includes('الكترون')) return 'elec';
       }
+
       if (rawType === 'qr') return 'qr';
       if (rawType === 'elec' || rawType === 'electronic' || rawType === 'إلكترونية' || rawType === 'الكترونية') return 'elec';
+
+      // احتياط: إذا كان للشكوى حقول المعالجة الخاصة بالورقة الإلكترونية أو رقم يبدأ بـ EL
       if (c.ticketNo || c.ticketType || c.complainant || c.phone) return 'elec';
       return 'elec';
     }
+
     function extractCmpDateISO(c) {
       const srcType = detectComplaintSourceType(c);
       const cols = c.columns || c.rawCols || c.sheetCols || {};
       const arr = Array.isArray(c.row) ? c.row : (Array.isArray(c.cells) ? c.cells : (Array.isArray(c.values) ? c.values : null));
-      const raw = srcType === 'qr'
-        ? (cols.E ?? cols.e ?? cols.col5 ?? c.colE ?? c.dateE ?? c.E ?? (arr ? arr[4] : ''))
-        : (cols.K ?? cols.k ?? cols.col11 ?? c.colK ?? c.dateK ?? c.K ?? (arr ? arr[10] : ''));
-      return parseDateToISO(raw);
+
+      if (srcType === 'qr') {
+        // العمود الهدف لشكاوى QR هو العمود E (فهرس 4)
+        const rawE = cols.E ?? cols.e ?? cols.col5 ?? cols['5'] ?? c.colE ?? c.dateE ?? c.E ?? (arr ? arr[4] : '');
+        return parseDateToISO(rawE);
+      } else {
+        // العمود الهدف للشكاوى الإلكترونية هو العمود K (فهرس 10)
+        const rawK = cols.K ?? cols.k ?? cols.col11 ?? cols['11'] ?? c.colK ?? c.dateK ?? c.K ?? (arr ? arr[10] : '');
+        return parseDateToISO(rawK);
+      }
     }
+
     function isValidComplaintRecord(c) {
       if (!c || c.status === 'archived_deleted') return false;
-      const numStr = String(c.number ?? '').trim(), idStr = String(c.id ?? '').trim();
-      if (!(numStr || idStr)) return false;
+      const numStr = String(c.number ?? '').trim();
+      const idStr = String(c.id ?? '').trim();
+      const effectiveNum = numStr || idStr;
+      if (!effectiveNum) return false;
+
       const headerTokens = ['الرقم', 'رقم الشكوى', 'تاريخ الشكوى', 'المشتكي', 'الشعبة', 'الحالة'];
       if (headerTokens.includes(numStr) || headerTokens.includes(idStr)) return false;
+
       const branchRaw = String(c.branch || '').trim();
       if (branchRaw === 'تاريخ الشكوى' || branchRaw.includes('GMT')) return false;
-      return [c.complainant, c.phone, c.entity, c.address, c.desc, c.action, c.ticketNo, c.ticketType, c.branch, c.treatmentStatus].some(v => String(v || '').trim() !== '');
+
+      // استبعاد الصفوف الفارغة تماماً التي لا تحتوي على أي بيانات فعلية
+      const hasAnyContent = [
+        c.complainant, c.phone, c.entity, c.address, c.desc,
+        c.action, c.ticketNo, c.ticketType, c.branch, c.treatmentStatus
+      ].some(v => String(v || '').trim() !== '');
+      return hasAnyContent;
     }
+
     function normalizeComplaintBranch(c) {
       const raw = String(c?.branch || '').trim();
-      if (!raw || raw === 'غير موجّهة' || raw === 'غير موجهة' || raw === 'تاريخ الشكوى' || raw.includes('GMT')) return '';
+      if (!raw || raw === 'غير موجّهة' || raw === 'غير موجهة' || raw === 'تاريخ الشكوى' || raw.includes('GMT')) {
+        return '';
+      }
+      // مطابقة دقيقة أو قريبة مع الشعب المعتمدة فقط (لتجنب اعتبار نص تاريخ أو عمود مزاح كشعبة)
       if (BRANCHES.includes(raw)) return raw;
-      return BRANCHES.find(b => raw.includes(b) || b.includes(raw)) || '';
+      const matched = BRANCHES.find(b => raw.includes(b) || b.includes(raw));
+      return matched || '';
     }
+
     function normalizeComplaintFromSheet(c, prevMap = null) {
       const detected = detectComplaintSourceType(c);
       const hasSheetInfo = Boolean(c.sheetName || c.sheet || c.tabName || c.sourceSheet);
       const prevType = prevMap ? prevMap.get(String(c.id || '')) : undefined;
       const finalType = (!hasSheetInfo && !c.sourceType && prevType) ? prevType : detected;
+
       const cols = c.columns || c.rawCols || c.sheetCols || {};
       const arr = Array.isArray(c.row) ? c.row : (Array.isArray(c.cells) ? c.cells : (Array.isArray(c.values) ? c.values : null));
+
+      // قراءة آمنة للحقول مع دعم إزاحة الأعمدة المحتملة في الشيت
       let number = String(c.number ?? '').trim();
       let branch = normalizeComplaintBranch(c);
       let treatmentStatus = String(c.treatmentStatus ?? '').trim();
       let action = String(c.action ?? '').trim();
       let ticketNo = String(c.ticketNo ?? '').trim();
       let ticketType = String(c.ticketType ?? '').trim();
-      if (!branch && arr) branch = arr.map(v => String(v || '').trim()).find(v => BRANCHES.includes(v)) || '';
-      if (!treatmentStatus) treatmentStatus = (action || ticketNo || ticketType) ? 'تم المعالجة' : 'قيد المعالجة';
-      return { ...c, number: number || String(c.id || '').replace(/^(QR|EL)[-_]/i, ''), sourceType: finalType, branch, treatmentStatus, action, ticketNo, ticketType, columns: cols };
+
+      // إذا كان حقل الشعبة يحتوي على نص معالجة أو حالة بدلاً من اسم الشعبة
+      if (!branch && arr) {
+        const candidateBranch = arr.map(v => String(v || '').trim()).find(v => BRANCHES.includes(v));
+        if (candidateBranch) branch = candidateBranch;
+      }
+
+      // توحيد حالة المعالجة
+      if (!treatmentStatus) {
+        treatmentStatus = (action || ticketNo || ticketType) ? 'تم المعالجة' : 'قيد المعالجة';
+      }
+
+      return {
+        ...c,
+        number: number || String(c.id || '').replace(/^(QR|EL)[-_]/i, ''),
+        sourceType: finalType,
+        branch,
+        treatmentStatus,
+        action,
+        ticketNo,
+        ticketType,
+        columns: cols,
+      };
     }
+
     function isComplaintResolved(c) {
       const st = String(c?.treatmentStatus || '').trim();
       if (st.includes('غير') || st.includes('قيد')) return false;
       return st.includes('تم') || Boolean(String(c?.action || '').trim()) || Boolean(String(c?.ticketNo || '').trim());
     }
+
     function buildUnprocessedComplaintsRows() {
       const branchF = document.getElementById('cmpReportBranchFilter')?.value || 'ALL';
       const pending = complaints.filter(c => {
-        if (!isValidComplaintRecord(c) || isComplaintResolved(c)) return false;
+        if (!isValidComplaintRecord(c)) return false;
+        if (isComplaintResolved(c)) return false;
         const b = normalizeComplaintBranch(c) || 'غير موجّهة';
         if (branchF !== 'ALL' && b !== branchF) return false;
         const t = detectComplaintSourceType(c);
         return t === 'elec' || t === 'qr';
       });
+
       const branchOrder = [...BRANCHES, 'غير موجّهة'];
       const grouped = new Map();
       pending.forEach(c => {
-        const b = normalizeComplaintBranch(c) || 'غير موجّهة';
+        const b = c.branch || 'غير موجّهة';
         if (!grouped.has(b)) grouped.set(b, []);
         grouped.get(b).push(c);
       });
+
       const orderedBranches = Array.from(grouped.keys()).sort((a, b) => {
-        const ia = branchOrder.indexOf(a), ib = branchOrder.indexOf(b);
+        const ia = branchOrder.indexOf(a);
+        const ib = branchOrder.indexOf(b);
         return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
       });
+
       const rows = [];
       let seq = 1;
       orderedBranches.forEach(branch => {
@@ -1275,7 +1371,8 @@
         items.sort((a, b) => {
           const ta = detectComplaintSourceType(a) === 'elec' ? 0 : 1;
           const tb = detectComplaintSourceType(b) === 'elec' ? 0 : 1;
-          return ta !== tb ? ta - tb : String(a.number || a.id).localeCompare(String(b.number || b.id), 'ar', { numeric: true });
+          if (ta !== tb) return ta - tb;
+          return String(a.number || a.id).localeCompare(String(b.number || b.id), 'ar', { numeric: true });
         });
         items.forEach(c => {
           const iso = extractCmpDateISO(c);
@@ -1283,11 +1380,15 @@
           if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
             const [y, m, d] = iso.split('-');
             displayDate = `${parseInt(d, 10)}/${parseInt(m, 10)}/${y}`;
-          } else if (iso) displayDate = iso;
+          } else if (iso) {
+            displayDate = iso;
+          }
+          const srcType = detectComplaintSourceType(c);
+          const cleanBranch = BRANCHES.includes(branch) ? branch : 'غير موجّهة';
           rows.push({
             seq: seq++,
-            type: detectComplaintSourceType(c) === 'qr' ? 'QR' : 'إلكترونية',
-            branch: BRANCHES.includes(branch) ? branch : 'غير موجّهة',
+            type: srcType === 'qr' ? 'QR' : 'إلكترونية',
+            branch: cleanBranch,
             number: String(c.number || c.id || ''),
             date: displayDate,
           });
@@ -1295,8 +1396,10 @@
       });
       return rows;
     }
+
     function generateComplaintsReportText() {
       const reportType = document.getElementById('cmpReportType')?.value || 'unprocessed_img';
+
       if (reportType === 'summary_date') {
         const from = document.getElementById('cmpDateFrom')?.value || '';
         const to = document.getElementById('cmpDateTo')?.value || '';
@@ -1310,55 +1413,84 @@
         };
         const elecList = complaints.filter(c => (c.sourceType || 'elec') === 'elec' && c.status !== 'archived_deleted' && inRange(c));
         const qrList = complaints.filter(c => (c.sourceType || 'elec') === 'qr' && c.status !== 'archived_deleted' && inRange(c));
+
         const elecResolved = elecList.filter(isComplaintResolved).length;
         const qrResolved = qrList.filter(isComplaintResolved).length;
         const periodLabel = (from || to) ? `من ${from || '...'} إلى ${to || '...'}` : 'كافة التواريخ';
-        document.getElementById('complaintsReportOutput').value = [
+
+        const lines = [
           'مديرية التجارة الداخلية وحماية المستهلك في محافظة إدلب',
           `تقرير الشكاوى (${periodLabel})`,
           '— الشكاوى الإلكترونية —',
           `عدد الشكاوى: ${elecList.length} | معالج منها: ${elecResolved} | غير معالج منها: ${elecList.length - elecResolved}`,
           '— شكاوى QR —',
           `عدد الشكاوى: ${qrList.length} | معالج منها: ${qrResolved} | غير معالج منها: ${qrList.length - qrResolved}`,
-        ].join('\n');
+        ];
+        document.getElementById('complaintsReportOutput').value = lines.join('\n');
         return;
       }
+
       const rows = buildUnprocessedComplaintsRows();
       const elecCount = rows.filter(r => r.type === 'إلكترونية').length;
       const qrCount = rows.filter(r => r.type === 'QR').length;
-      document.getElementById('complaintsReportOutput').value = [
+      const lines = [
         'مديرية التجارة الداخلية وحماية المستهلك في محافظة إدلب',
         `الشكاوى غير المعالجة (إلكترونية + QR) — العدد: ${rows.length} (إلكترونية: ${elecCount} | QR: ${qrCount})`,
         'التسلسل | النوع | الشعبة | رقم الشكوى | التاريخ',
         ...rows.map(r => `${r.seq} | ${r.type} | ${r.branch} | ${r.number} | ${r.date}`),
-      ].join('\n');
+      ];
+      document.getElementById('complaintsReportOutput').value = lines.join('\n');
     }
+
     function exportUnprocessedComplaintsImage() {
       const rows = buildUnprocessedComplaintsRows();
-      if (!rows.length) { showToast('لا توجد شكاوى غير معالجة لتصديرها كصورة', 'warn'); return; }
+      if (!rows.length) {
+        showToast('لا توجد شكاوى غير معالجة لتصديرها كصورة', 'warn');
+        return;
+      }
+
       const colWidths = [95, 160, 230, 165, 190];
       const width = colWidths.reduce((a, b) => a + b, 0) + 60;
-      const headerH = 96, tableHeadH = 48, rowH = 42;
+      const headerH = 96;
+      const tableHeadH = 48;
+      const rowH = 42;
       const height = headerH + tableHeadH + rows.length * rowH + 40;
+
       const elecCount = rows.filter(r => r.type === 'إلكترونية').length;
       const qrCount = rows.filter(r => r.type === 'QR').length;
+
       const canvas = document.createElement('canvas');
-      canvas.width = width; canvas.height = height;
+      canvas.width = width;
+      canvas.height = height;
       const ctx = canvas.getContext('2d');
       ctx.direction = 'rtl';
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = '#102a43'; ctx.fillRect(30, 20, width - 60, 64);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px Cairo, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = '#102a43';
+      ctx.fillRect(30, 20, width - 60, 64);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 21px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.fillText(`الشكاوى غير المعالجة — الإجمالي: ${rows.length} (إلكترونية: ${elecCount} | QR: ${qrCount})`, width / 2, 52);
+
       const headers = ['تسلسل', 'نوع الشكوى', 'الشعبة', 'رقم الشكوى', 'التاريخ'];
       let x = width - 30;
       ctx.font = 'bold 16px Cairo, sans-serif';
       headers.forEach((h, i) => {
-        const w = colWidths[i]; x -= w;
-        ctx.fillStyle = '#d9e2ec'; ctx.fillRect(x, headerH, w, tableHeadH);
-        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2; ctx.strokeRect(x, headerH, w, tableHeadH);
-        ctx.fillStyle = '#0f172a'; ctx.fillText(h, x + w / 2, headerH + tableHeadH / 2);
+        const w = colWidths[i];
+        x -= w;
+        ctx.fillStyle = '#d9e2ec';
+        ctx.fillRect(x, headerH, w, tableHeadH);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x, headerH, w, tableHeadH);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(h, x + w / 2, headerH + tableHeadH / 2);
       });
+
       ctx.font = '15px Cairo, sans-serif';
       rows.forEach((r, idx) => {
         const y = headerH + tableHeadH + idx * rowH;
@@ -1366,58 +1498,90 @@
         const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
         let rx = width - 30;
         vals.forEach((val, i) => {
-          const w = colWidths[i]; rx -= w;
-          ctx.fillStyle = bg; ctx.fillRect(rx, y, w, rowH);
-          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.strokeRect(rx, y, w, rowH);
-          ctx.save(); ctx.beginPath(); ctx.rect(rx + 4, y + 2, w - 8, rowH - 4); ctx.clip();
-          ctx.fillStyle = '#1e293b'; ctx.font = i === 0 ? 'bold 15px Cairo, sans-serif' : '15px Cairo, sans-serif';
-          ctx.fillText(String(val || '-'), rx + w / 2, y + rowH / 2); ctx.restore();
+          const w = colWidths[i];
+          rx -= w;
+          ctx.fillStyle = bg;
+          ctx.fillRect(rx, y, w, rowH);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(rx, y, w, rowH);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(rx + 4, y + 2, w - 8, rowH - 4);
+          ctx.clip();
+          ctx.fillStyle = '#1e293b';
+          ctx.font = i === 0 ? 'bold 15px Cairo, sans-serif' : '15px Cairo, sans-serif';
+          ctx.fillText(String(val || '-'), rx + w / 2, y + rowH / 2);
+          ctx.restore();
         });
       });
+
       const a = document.createElement('a');
       a.href = canvas.toDataURL('image/png');
       a.download = `الشكاوى_غير_المعالجة_${new Date().toISOString().slice(0, 10)}.png`;
       a.click();
       showToast('تم تصدير صورة الشكاوى غير المعالجة');
     }
-    function clearComplaintsReportText() { const ta = document.getElementById('complaintsReportOutput'); if (ta) ta.value = ''; }
-    function copyComplaintsReportText() { const ta = document.getElementById('complaintsReportOutput'); if (!ta.value.trim()) generateComplaintsReportText(); navigator.clipboard?.writeText(ta.value); alert('تم نسخ تقرير الشكاوى.'); }
+
+    function clearComplaintsReportText() {
+      const ta = document.getElementById('complaintsReportOutput');
+      if (ta) ta.value = '';
+    }
+
+    function copyComplaintsReportText() {
+      const ta = document.getElementById('complaintsReportOutput');
+      if (!ta.value.trim()) generateComplaintsReportText();
+      navigator.clipboard?.writeText(ta.value);
+      alert('تم نسخ تقرير الشكاوى.');
+    }
+
     function renderComplaints() {
       const list = getComplaintTypeList();
       const search = String(document.getElementById('cmpSearchInput')?.value || '').trim().toLowerCase();
       const branchF = document.getElementById('cmpReportBranchFilter')?.value || 'ALL';
       const statusF = document.getElementById('cmpReportStatusFilter')?.value || 'ALL';
+
+      const total = list.length;
+      const resolved = list.filter(isComplaintResolved).length;
+      const assigned = list.filter(c => Boolean(normalizeComplaintBranch(c))).length;
+      const pending = list.filter(c => !isComplaintResolved(c)).length;
+
       const sTot = document.getElementById('cmpStatTotal');
       const sPen = document.getElementById('cmpStatPending');
       const sAss = document.getElementById('cmpStatAssigned');
       const sRes = document.getElementById('cmpStatResolved');
-      if (sTot) sTot.textContent = list.length;
-      if (sPen) sPen.textContent = list.filter(c => !isComplaintResolved(c)).length;
-      if (sAss) sAss.textContent = list.filter(c => Boolean(normalizeComplaintBranch(c))).length;
-      if (sRes) sRes.textContent = list.filter(isComplaintResolved).length;
+      if (sTot) sTot.textContent = total;
+      if (sPen) sPen.textContent = pending;
+      if (sAss) sAss.textContent = assigned;
+      if (sRes) sRes.textContent = resolved;
+
       const filtered = list.filter(c => {
         const bOk = branchF === 'ALL' || normalizeComplaintBranch(c) === branchF;
         const isRes = isComplaintResolved(c);
         const sOk = statusF === 'ALL' || (statusF === 'resolved' ? isRes : !isRes);
         const hay = `${c.number || c.id} ${c.complainant || ''} ${c.phone || ''} ${c.entity || ''} ${c.address || ''} ${c.desc || ''} ${c.branch || ''}`.toLowerCase();
-        return bOk && sOk && (!search || hay.includes(search));
+        const qOk = !search || hay.includes(search);
+        return bOk && sOk && qOk;
       });
+
       const body = document.getElementById('activeComplaintsBody');
       if (!body) return;
       body.innerHTML = filtered.slice(0, 100).map(c => {
-        const isRes = isComplaintResolved(c);
+        const isRes = String(c.treatmentStatus || '').includes('تم');
         const badge = isRes
           ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">تم المعالجة</span>'
           : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">قيد المعالجة</span>';
-        return `<tr>
-          <td class="p-2.5 font-extrabold text-brand-700">${escapeHTML(c.number || c.id)}</td>
-          <td class="p-2.5">${escapeHTML(c.complainant || '-')}<div class="text-[11px] text-slate-500">${escapeHTML(c.phone || '')}</div></td>
-          <td class="p-2.5 font-bold">${escapeHTML(c.entity || '-')}</td>
-          <td class="p-2.5 text-xs">${escapeHTML(c.address || '')}${c.desc ? `<div class="text-slate-600 mt-0.5">${escapeHTML(String(c.desc).slice(0, 120))}</div>` : ''}</td>
-          <td class="p-2.5 font-bold text-sky-800">${escapeHTML(c.branch || 'غير موجّهة')}</td>
-          <td class="p-2.5 text-xs">${escapeHTML(c.action || c.ticketType || '-')}${c.ticketNo ? `<div class="text-slate-500">ضبط: ${escapeHTML(c.ticketNo)}</div>` : ''}</td>
-          <td class="p-2.5">${badge}</td>
-        </tr>`;
+        return `
+          <tr>
+            <td class="p-2.5 font-extrabold text-brand-700">${escapeHTML(c.number || c.id)}</td>
+            <td class="p-2.5">${escapeHTML(c.complainant || '-')}<div class="text-[11px] text-slate-500">${escapeHTML(c.phone || '')}</div></td>
+            <td class="p-2.5 font-bold">${escapeHTML(c.entity || '-')}</td>
+            <td class="p-2.5 text-xs">${escapeHTML(c.address || '')}${c.desc ? `<div class="text-slate-600 mt-0.5">${escapeHTML(String(c.desc).slice(0, 120))}</div>` : ''}</td>
+            <td class="p-2.5 font-bold text-sky-800">${escapeHTML(c.branch || 'غير موجّهة')}</td>
+            <td class="p-2.5 text-xs">${escapeHTML(c.action || c.ticketType || '-')}${c.ticketNo ? `<div class="text-slate-500">ضبط: ${escapeHTML(c.ticketNo)}</div>` : ''}</td>
+            <td class="p-2.5">${badge}</td>
+          </tr>
+        `;
       }).join('') || `<tr><td colspan="7" class="p-4 text-center text-slate-400">لا توجد شكاوى مطابقة.</td></tr>`;
     }
 
@@ -1432,38 +1596,6 @@
       document.getElementById('generalReportOptions')?.classList.toggle('hidden', mode !== 'general');
       document.getElementById('dailySelectionBlock')?.classList.toggle('hidden', mode === 'general');
     }
-    function applyGeneralPeriodPreset(preset) {
-      const fromEl = document.getElementById('filterFrom');
-      const toEl = document.getElementById('filterTo');
-      const refDate = toEl.value || fromEl.value || document.getElementById('repDate')?.value || new Date().toISOString().slice(0, 10);
-      const [yStr, mStr, dStr] = refDate.split('-');
-      const y = parseInt(yStr, 10), m = parseInt(mStr, 10);
-      const pad = n => String(n).padStart(2, '0');
-      const lastDay = new Date(y, m, 0).getDate();
-
-      if (preset === 'all') {
-        fromEl.value = ''; toEl.value = '';
-      } else if (preset === '1-7') {
-        fromEl.value = `${y}-${pad(m)}-01`; toEl.value = `${y}-${pad(m)}-07`;
-      } else if (preset === '8-14') {
-        fromEl.value = `${y}-${pad(m)}-08`; toEl.value = `${y}-${pad(m)}-14`;
-      } else if (preset === '15-21') {
-        fromEl.value = `${y}-${pad(m)}-15`; toEl.value = `${y}-${pad(m)}-21`;
-      } else if (preset === '22-end') {
-        fromEl.value = `${y}-${pad(m)}-22`; toEl.value = `${y}-${pad(m)}-${pad(lastDay)}`;
-      } else if (preset === 'sat-fri') {
-        const dt = new Date(y, m - 1, parseInt(dStr, 10) || 1);
-        const dow = dt.getDay();
-        const diffToSat = (dow + 1) % 7;
-        const sat = new Date(dt); sat.setDate(dt.getDate() - diffToSat);
-        const fri = new Date(sat); fri.setDate(sat.getDate() + 6);
-        fromEl.value = `${sat.getFullYear()}-${pad(sat.getMonth() + 1)}-${pad(sat.getDate())}`;
-        toEl.value = `${fri.getFullYear()}-${pad(fri.getMonth() + 1)}-${pad(fri.getDate())}`;
-      }
-      renderExportSelection();
-      generateTextReport();
-    }
-
     function selectPendingOnly() { selectedReportIds = new Set(getFilteredReports().filter(r => !r.sent).map(r => r.id)); renderExportSelection(); }
     function setSelectedSentStatus(isSent) {
       const ids = new Set(reports.filter(r => selectedReportIds.has(r.id)).map(r => r.id));
@@ -1494,25 +1626,20 @@
     function clearTextReport() { document.getElementById('textReportOutput').value = ''; }
     function copyTextReport() { const ta = document.getElementById('textReportOutput'); if (!ta.value.trim()) generateTextReport(); navigator.clipboard?.writeText(ta.value); alert('تم نسخ التقرير.'); }
 
-    function overlapsRange(rFrom, rTo, fFrom, fTo) {
-      const a = rFrom || rTo || '';
-      const b = rTo || rFrom || '';
-      if (fFrom && b && b < fFrom) return false;
-      if (fTo && a && a > fTo) return false;
-      if ((fFrom || fTo) && !a && !b) return false;
-      return true;
-    }
-
     /* === SECTION: REPORT_BUILDER === */
     function formatArabicDayAndDate(isoDate) {
       if (!isoDate) return { dayName: 'الخميس', dateStr: '31 / 12 / 2026' };
       const parts = String(isoDate).split('-');
       if (parts.length !== 3) return { dayName: '', dateStr: isoDate };
-      const y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
       const dt = new Date(Date.UTC(y, m - 1, d));
       const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-      return { dayName: days[dt.getUTCDay()] || '', dateStr: `${d} / ${m} / ${y}` };
+      const dayName = days[dt.getUTCDay()] || '';
+      return { dayName, dateStr: `${d} / ${m} / ${y}` };
     }
+
     function formatPatrolLine(loc, count) {
       const n = Math.max(1, parseInt(count, 10) || 1);
       if (n === 1) return `* دورية في ${loc}`;
@@ -1521,70 +1648,17 @@
       return `* ${n} دورية في ${loc}`;
     }
 
-    function buildGeneralReportData(from, to) {
-      const incConsumer = document.getElementById('genChkConsumer')?.checked ?? true;
-      const incSlaughter = document.getElementById('genChkSlaughter')?.checked ?? true;
-      const incRegistry = document.getElementById('genChkRegistry')?.checked ?? true;
-      const incLegal = document.getElementById('genChkLegal')?.checked ?? true;
-
-      const cList = reports.filter(r => (from ? r.date >= from : true) && (to ? r.date <= to : true));
-      const sList = deptReports.filter(d => d.slaughter && overlapsRange(d.slaughter.from, d.slaughter.to, from, to));
-      const rList = deptReports.filter(d => d.registry && overlapsRange(d.registry.from, d.registry.to, from, to));
-      const lList = deptReports.filter(d => d.legal && overlapsRange(d.legal.from, d.legal.to, from, to));
-
-      const sumSl = (k) => sList.reduce((a, d) => a + (parseInt(d.slaughter[k], 10) || 0), 0);
-      const sumReg = (grp, k) => rList.reduce((a, d) => a + (parseInt(d.registry?.[grp]?.[k], 10) || 0), 0);
-      const sumLeg = (k) => lList.reduce((a, d) => a + (parseInt(d.legal?.[k], 10) || 0), 0);
-
-      const violMap = new Map();
-      cList.forEach(r => (r.violations?.items || []).forEach(v => {
-        const c = parseInt(v.count, 10) || 0;
-        if (v.type && c > 0) violMap.set(v.type, (violMap.get(v.type) || 0) + c);
-      }));
-
-      const consumer = {
-        count: cList.length,
-        patrols: cList.reduce((s, r) => s + (parseInt(r.patrols, 10) || 0), 0),
-        inspectors: cList.reduce((s, r) => s + (parseInt(r.fieldStaff, 10) || 0), 0),
-        visited: cList.reduce((s, r) => s + (parseInt(r.visited, 10) || 0), 0),
-        foodTotal: cList.reduce((s, r) => s + (parseInt(r.foodSamples?.total, 10) || 0), 0),
-        nonFoodTotal: cList.reduce((s, r) => s + (parseInt(r.nonFoodSamples?.total, 10) || 0), 0),
-        violTotal: Array.from(violMap.values()).reduce((a, b) => a + b, 0),
-        violMap,
-        closures: cList.flatMap(r => normalizeClosures(r.closures)),
-      };
-      consumer.totalSamples = consumer.foodTotal + consumer.nonFoodTotal;
-
-      const slaughter = {
-        count: sList.length,
-        awassMale: sumSl('awassMale'), awassFemale: sumSl('awassFemale'), goats: sumSl('goats'),
-        cattle: sumSl('cattle'), camels: sumSl('camels'), horses: sumSl('horses'),
-        total: sumSl('total'), emaciated: sumSl('emaciated'), revenue: sumSl('revenue'), expenses: sumSl('expenses'),
-      };
-
-      const registry = {
-        count: rList.length,
-        revenue: rList.reduce((a, d) => a + (parseInt(d.registry?.revenue, 10) || 0), 0),
-        ind: { grant: sumReg('ind','grant'), renew: sumReg('ind','renew'), amend: sumReg('ind','amend'), copy: sumReg('ind','copy') },
-        co: { grant: sumReg('co','grant'), renew: sumReg('co','renew'), amend: sumReg('co','amend'), copy: sumReg('co','copy') },
-      };
-
-      const legal = {
-        count: lList.length,
-        judicialCount: sumLeg('judicialCount'), judicialAmount: sumLeg('judicialAmount'),
-        sampleCount: sumLeg('sampleCount'), sampleAmount: sumLeg('sampleAmount'),
-      };
-
-      return { incConsumer, incSlaughter, incRegistry, incLegal, consumer, slaughter, registry, legal };
-    }
-
     function generateTextReport() {
       const mode = document.getElementById('reportMode')?.value || 'daily_merged';
       const from = document.getElementById('filterFrom')?.value || '';
       const to = document.getElementById('filterTo')?.value || '';
 
       if (mode === 'general') {
-        const { incConsumer, incSlaughter, incRegistry, incLegal, consumer, slaughter, registry, legal } = buildGeneralReportData(from, to);
+        const incConsumer = document.getElementById('genChkConsumer')?.checked ?? true;
+        const incSlaughter = document.getElementById('genChkSlaughter')?.checked ?? true;
+        const incRegistry = document.getElementById('genChkRegistry')?.checked ?? true;
+        const incLegal = document.getElementById('genChkLegal')?.checked ?? true;
+
         const periodLabel = (from || to) ? `من ${from || '...'} إلى ${to || '...'}` : 'كافة الفترات';
         const lines = [
           'مديرية التجارة الداخلية وحماية المستهلك في محافظة ادلب',
@@ -1593,48 +1667,99 @@
         ];
 
         if (incConsumer) {
-          lines.push(`1- دائرة حماية المستهلك (عدد التقارير: ${consumer.count}):`);
-          lines.push(`ـ تم تسيير / ${consumer.patrols} / دوريات`);
-          lines.push(`ـ المراقبين في دوريات اليوم عدد / ${consumer.inspectors} /`);
-          lines.push(`ـ عدد الفعاليات التي تم زيارتها / ${consumer.visited} /`);
-          lines.push(`ـ تم تنظيم / ${consumer.totalSamples} / ضبط عينة (غذائية: ${consumer.foodTotal} | غير غذائية: ${consumer.nonFoodTotal})`);
-          lines.push(`ـ تم تنظيم / ${consumer.violTotal} / ضبط عدلي`);
-          Array.from(consumer.violMap.entries()).forEach(([t, c]) => lines.push(`* ${t} عدد / ${c} /`));
-          consumer.closures.forEach(cl => lines.push(`# تم إغلاق ${cl.entity} بناء على توجيهات الإدارة رقم الضبط /${cl.legalDoc || ''}/`));
+          const cList = reports.filter(r => (from ? r.date >= from : true) && (to ? r.date <= to : true));
+          const patrols = cList.reduce((s, r) => s + (parseInt(r.patrols, 10) || 0), 0);
+          const inspectors = cList.reduce((s, r) => s + (parseInt(r.fieldStaff, 10) || 0), 0);
+          const visited = cList.reduce((s, r) => s + (parseInt(r.visited, 10) || 0), 0);
+          const foodTotal = cList.reduce((s, r) => s + (parseInt(r.foodSamples?.total, 10) || 0), 0);
+          const nonFoodTotal = cList.reduce((s, r) => s + (parseInt(r.nonFoodSamples?.total, 10) || 0), 0);
+          const violMap = new Map();
+          cList.forEach(r => (r.violations?.items || []).forEach(v => {
+            const c = parseInt(v.count, 10) || 0;
+            if (v.type && c > 0) violMap.set(v.type, (violMap.get(v.type) || 0) + c);
+          }));
+          const violTotal = Array.from(violMap.values()).reduce((a, b) => a + b, 0);
+          const closures = cList.flatMap(r => normalizeClosures(r.closures));
+
+          lines.push('دائرة حماية المستهلك:');
+          lines.push(`ـ  تم تسيير / ${patrols} / دوريات`);
+          lines.push(`ـ المراقبين في دوريات اليوم عدد / ${inspectors} /`);
+          lines.push(`ـ عدد الفعاليات التي تم زيارتها / ${visited} /`);
+          lines.push(`ـ تم تنظيم / ${foodTotal + nonFoodTotal} / ضبط عينة`);
+          lines.push(`* غذائية عدد / ${foodTotal} /`);
+          lines.push(`* غير غذائية عدد / ${nonFoodTotal} /`);
+          lines.push(`ـ تم تنظيم / ${violTotal} / ضبط عدلي`);
+          Array.from(violMap.entries()).forEach(([t, c]) => lines.push(`* ${t} عدد / ${c} /`));
+          closures.forEach(cl => lines.push(`# تم إغلاق ${cl.entity} بناء على توجيهات الإدارة رقم الضبط /${cl.legalDoc || ''}/`));
           lines.push('');
         }
+
         if (incRegistry) {
-          lines.push(`2- دائرة الشركات / السجل التجاري (عدد التقارير: ${registry.count}):`);
-          lines.push('* مؤسسة فردية:');
-          lines.push(`- تسجيل ${registry.ind.grant} | تجديد ${registry.ind.renew} | تعديل ${registry.ind.amend} | نسخ ${registry.ind.copy}`);
-          lines.push('* شركات:');
-          lines.push(`- تسجيل ${registry.co.grant} | تجديد ${registry.co.renew} | تعديل ${registry.co.amend} | نسخ ${registry.co.copy}`);
-          lines.push(`- إيرادات السجل التجاري: /${registry.revenue}/ ل.س تقريباً`);
+          const rList = deptReports.filter(d => d.registry && (from ? d.registry.from >= from : true) && (to ? d.registry.to <= to : true));
+          const sumReg = (grp, k) => rList.reduce((a, d) => a + (parseInt(d.registry?.[grp]?.[k], 10) || 0), 0);
+          const regRev = rList.reduce((a, d) => a + (parseInt(d.registry?.revenue, 10) || 0), 0);
+          lines.push('*2- دائرة الشركات:*');
+          lines.push('');
+          lines.push('*مؤسسة فردية:');
+          lines.push(`- تسجيل ${sumReg('ind','grant')}`);
+          lines.push(`- تجديد ${sumReg('ind','renew')}`);
+          lines.push(`- تعديل ${sumReg('ind','amend')}`);
+          lines.push(`- نسخ ${sumReg('ind','copy')}`);
+          lines.push('');
+          lines.push('*شركات:');
+          lines.push(`- تسجيل ${sumReg('co','grant')}`);
+          lines.push(`- تجديد ${sumReg('co','renew')}`);
+          lines.push(`- تعديل ${sumReg('co','amend')}`);
+          lines.push(`- نسخ ${sumReg('co','copy')}`);
+          lines.push('');
+          lines.push(`- إيرادات السجل التجاري /${regRev}/ ل.س تقريباً`);
           lines.push('');
         }
+
         if (incSlaughter) {
-          lines.push(`3- دائرة المسالخ (عدد التقارير: ${slaughter.count}):`);
-          lines.push(`- ذكر العواس: ${slaughter.awassMale} | أنثى العواس: ${slaughter.awassFemale} | ماعز: ${slaughter.goats}`);
-          lines.push(`- أبقار وعجول: ${slaughter.cattle} | جمال: ${slaughter.camels} | خيول: ${slaughter.horses}`);
-          lines.push(`- المجموع: ${slaughter.total} | الهزيل: ${slaughter.emaciated}`);
-          lines.push(`- الإيرادات: /${slaughter.revenue}/ ل.س | الصرفيات: /${slaughter.expenses}/ ل.س`);
+          const sList = deptReports.filter(d => d.slaughter && (from ? d.slaughter.from >= from : true) && (to ? d.slaughter.to <= to : true));
+          const sum = (k) => sList.reduce((a, d) => a + (parseInt(d.slaughter[k], 10) || 0), 0);
+          lines.push('*3- دائرة المسالخ:*');
+          lines.push('');
+          lines.push('*عدد الذبائح:');
+          lines.push('');
+          lines.push(`- ذكر العواس: ${sum('awassMale')}`);
+          lines.push(`- أنثى العواس: ${sum('awassFemale')}`);
+          lines.push(`- ماعز: ${sum('goats')}`);
+          lines.push(`- أبقار وعجول: ${sum('cattle')}`);
+          lines.push(`- جمال: ${sum('camels')}`);
+          lines.push(`- خيول: ${sum('horses')}`);
+          lines.push(`- المجموع: ${sum('total')}`);
+          lines.push(`- عدد الهزيل من إجمالي الذبائح: ${sum('emaciated')}`);
+          lines.push('');
+          lines.push(`- الإيرادات: /${sum('revenue')}/ ل.س`);
+          lines.push('');
+          lines.push(`- الصرفيات التقريبية: /${sum('expenses')}/ ل.س`);
           lines.push('');
         }
+
         if (incLegal) {
-          lines.push(`4- الدائرة القانونية (عدد التقارير: ${legal.count}):`);
-          lines.push(`- ضبوط عدلية مصالح عليها: /${legal.judicialCount}/ (قيمة المصالحة: /${legal.judicialAmount}/ ل.س)`);
-          lines.push(`- ضبوط عينات مصالح عليها: /${legal.sampleCount}/ (قيمة المصالحة: /${legal.sampleAmount}/ ل.س)`);
+          const lList = deptReports.filter(d => d.legal && (from ? d.legal.from >= from : true) && (to ? d.legal.to <= to : true));
+          const sumLeg = (k) => lList.reduce((a, d) => a + (parseInt(d.legal?.[k], 10) || 0), 0);
+          lines.push('القانونية:');
+          lines.push(`ـ ضبوط عدلية / ${sumLeg('judicialCount')} / (قيمة / ${sumLeg('judicialAmount')} /) | عينات / ${sumLeg('sampleCount')} / (قيمة / ${sumLeg('sampleAmount')} /)`);
           lines.push('');
         }
+
         document.getElementById('textReportOutput').value = lines.join('\n').trim();
         return;
       }
 
       const selected = reports.filter(r => selectedReportIds.has(r.id));
-      if (!selected.length) { alert('يرجى تحديد سجل واحد على الأقل لتوليد التقرير اليومي.'); return; }
+      if (!selected.length) {
+        alert('يرجى تحديد سجل واحد على الأقل لتوليد التقرير اليومي.');
+        return;
+      }
+
       const sorted = [...selected].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
       const lastDate = to || (sorted[sorted.length - 1]?.date) || from || '';
       const { dayName, dateStr } = formatArabicDayAndDate(lastDate);
+
       const { adminCount, basicCount } = getRosterCounts();
       const totalPatrols = selected.reduce((s, r) => s + (parseInt(r.patrols, 10) || 0), 0);
       const totalFieldStaff = selected.reduce((s, r) => s + (parseInt(r.fieldStaff, 10) || 0), 0);
@@ -1642,28 +1767,38 @@
       const foodTotal = selected.reduce((s, r) => s + (parseInt(r.foodSamples?.total, 10) || 0), 0);
       const nonFoodTotal = selected.reduce((s, r) => s + (parseInt(r.nonFoodSamples?.total, 10) || 0), 0);
       const totalSamples = foodTotal + nonFoodTotal;
+
       const violMap = new Map();
       selected.forEach(r => (r.violations?.items || []).forEach(v => {
         const c = parseInt(v.count, 10) || 0;
         if (v.type && c > 0) violMap.set(v.type, (violMap.get(v.type) || 0) + c);
       }));
       const violTotal = Array.from(violMap.values()).reduce((a, b) => a + b, 0);
+
       const locPatrolMap = new Map();
       selected.forEach(r => {
         const loc = String(r.location || (Array.isArray(r.routes) && r.routes[0]) || '').trim();
         if (!loc) return;
-        locPatrolMap.set(loc, (locPatrolMap.get(loc) || 0) + Math.max(1, parseInt(r.patrols, 10) || 1));
+        const cnt = Math.max(1, parseInt(r.patrols, 10) || 1);
+        locPatrolMap.set(loc, (locPatrolMap.get(loc) || 0) + cnt);
       });
       const patrolLines = Array.from(locPatrolMap.entries()).map(([loc, cnt]) => formatPatrolLine(loc, cnt));
+
       const sampleCountMap = new Map();
       selected.forEach(r => {
-        [...(r.foodSamples?.items || []), ...(r.nonFoodSamples?.items || [])].forEach(x => {
+        (r.foodSamples?.items || []).forEach(x => {
+          const n = String(x?.name || '').trim();
+          if (n) sampleCountMap.set(n, (sampleCountMap.get(n) || 0) + 1);
+        });
+        (r.nonFoodSamples?.items || []).forEach(x => {
           const n = String(x?.name || '').trim();
           if (n) sampleCountMap.set(n, (sampleCountMap.get(n) || 0) + 1);
         });
       });
+
       const closures = selected.flatMap(r => normalizeClosures(r.closures));
-      document.getElementById('textReportOutput').value = [
+
+      const lines = [
         'مديرية التجارة الداخلية وحماية المستهلك في محافظة ادلب',
         `اليوم : ${dayName} ${dateStr}`,
         'دائرة حماية المستهلك:',
@@ -1678,87 +1813,40 @@
         `* غذائية عدد / ${foodTotal} /`,
         `* غير غذائية عدد / ${nonFoodTotal} /`,
         'والعينات هي:',
-        ...(sampleCountMap.size ? Array.from(sampleCountMap.entries()).map(([name, cnt]) => cnt > 1 ? `* ${name} عدد (${cnt})` : `* ${name}`) : ['* لا يوجد']),
+        ...(sampleCountMap.size
+          ? Array.from(sampleCountMap.entries()).map(([name, cnt]) => cnt > 1 ? `* ${name} عدد (${cnt})` : `* ${name}`)
+          : ['* لا يوجد']),
         ...closures.map(cl => `# تم إغلاق ${cl.entity} بناء على توجيهات الإدارة رقم الضبط /${cl.legalDoc || ''}/`),
         `ـ تم تنظيم / ${violTotal} / ضبط عدلي`,
         'ـ نوع الضبط:',
-        ...(violMap.size ? Array.from(violMap.entries()).map(([t, c]) => `* ${t} عدد / ${c} /`) : ['* لا يوجد']),
-      ].join('\n');
+        ...(violMap.size
+          ? Array.from(violMap.entries()).map(([t, c]) => `* ${t} عدد / ${c} /`)
+          : ['* لا يوجد']),
+      ];
+
+      document.getElementById('textReportOutput').value = lines.join('\n');
     }
 
     /* === SECTION: EXCEL_EXPORT === */
+    // تصدير إكسل منسّق بالكامل عبر ExcelJS (الصف 1 و 2 فقط بولد + حدود واضحة للجدول)
     async function downloadSelectedExcel() {
-      const mode = document.getElementById('reportMode')?.value || 'daily_merged';
-      const from = document.getElementById('filterFrom')?.value || '';
-      const to = document.getElementById('filterTo')?.value || '';
-      if (typeof ExcelJS === 'undefined') { alert('مكتبة التنسيق ExcelJS غير محملة حالياً.'); return; }
-
-      const wb = new ExcelJS.Workbook();
-      wb.creator = 'مديرية التجارة الداخلية وحماية المستهلك - إدلب';
-
-      if (mode === 'general') {
-        const { incConsumer, incSlaughter, incRegistry, incLegal, consumer, slaughter, registry, legal } = buildGeneralReportData(from, to);
-        const ws = wb.addWorksheet('التقرير العام', { views: [{ rightToLeft: true, showGridLines: true }] });
-        const periodLabel = (from || to) ? `من ${from || '...'} إلى ${to || '...'}` : 'كافة الفترات';
-        ws.mergeCells('A1:D1');
-        ws.getCell('A1').value = `التقرير العام للدوائر — مديرية التجارة الداخلية وحماية المستهلك في إدلب (${periodLabel})`;
-        ws.getCell('A1').font = { name: 'Cairo', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
-        ws.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF102A43' } };
-        ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
-        ws.getRow(1).height = 34;
-
-        const rows = [['الدائرة', 'البند', 'القيمة', 'ملاحظات']];
-        if (incConsumer) {
-          rows.push(['حماية المستهلك', 'الدوريات / المراقبون / الفعاليات', `${consumer.patrols} / ${consumer.inspectors} / ${consumer.visited}`, `عدد التقارير: ${consumer.count}`]);
-          rows.push(['حماية المستهلك', 'العينات (غذائية / غير غذائية)', `${consumer.totalSamples} (${consumer.foodTotal} / ${consumer.nonFoodTotal})`, '']);
-          rows.push(['حماية المستهلك', 'الضبوط العدلية / الإغلاقات', `${consumer.violTotal} / ${consumer.closures.length}`, '']);
-        }
-        if (incRegistry) {
-          rows.push(['السجل التجاري', 'مؤسسة فردية (تسجيل/تجديد/تعديل/نسخ)', `${registry.ind.grant}/${registry.ind.renew}/${registry.ind.amend}/${registry.ind.copy}`, `تقارير: ${registry.count}`]);
-          rows.push(['السجل التجاري', 'شركات (تسجيل/تجديد/تعديل/نسخ)', `${registry.co.grant}/${registry.co.renew}/${registry.co.amend}/${registry.co.copy}`, '']);
-          rows.push(['السجل التجاري', 'الإيرادات التقريبية (ل.س)', registry.revenue, '']);
-        }
-        if (incSlaughter) {
-          rows.push(['المسالخ', 'مجموع الذبائح / الهزيل', `${slaughter.total} / ${slaughter.emaciated}`, `عواس: ${slaughter.awassMale + slaughter.awassFemale}، ماعز: ${slaughter.goats}، أبقار: ${slaughter.cattle}`]);
-          rows.push(['المسالخ', 'الإيرادات / الصرفيات (ل.س)', `${slaughter.revenue} / ${slaughter.expenses}`, `تقارير: ${slaughter.count}`]);
-        }
-        if (incLegal) {
-          rows.push(['القانونية', 'ضبوط عدلية مصالح عليها (عدد / قيمة)', `${legal.judicialCount} / ${legal.judicialAmount}`, `تقارير: ${legal.count}`]);
-          rows.push(['القانونية', 'ضبوط عينات مصالح عليها (عدد / قيمة)', `${legal.sampleCount} / ${legal.sampleAmount}`, '']);
-        }
-
-        const border = { top:{style:'thin',color:{argb:'FF475569'}}, bottom:{style:'thin',color:{argb:'FF475569'}}, left:{style:'thin',color:{argb:'FF475569'}}, right:{style:'thin',color:{argb:'FF475569'}} };
-        rows.forEach((r, idx) => {
-          const row = ws.getRow(2 + idx);
-          row.values = r;
-          row.height = 25;
-          row.eachCell((cell) => {
-            cell.font = { name: 'Cairo', size: 10, bold: idx === 0 };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx === 0 ? 'FFD9E2EC' : (idx % 2 === 0 ? 'FFF8FAFC' : 'FFFFFFFF') } };
-            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-            cell.border = border;
-          });
-        });
-        [24, 38, 28, 36].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
-        const buf = await wb.xlsx.writeBuffer();
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-        a.download = `التقرير العام للدوائر ${to || from || new Date().toISOString().slice(0, 10)}.xlsx`;
-        a.click();
-        return;
-      }
-
       const selected = reports.filter(r => selectedReportIds.has(r.id));
       if (!selected.length) { alert('يرجى اختيار سجل واحد على الأقل.'); return; }
+      if (typeof ExcelJS === 'undefined') { alert('مكتبة التنسيق ExcelJS غير محملة حالياً.'); return; }
+
       const sorted = [...selected].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      const from = document.getElementById('filterFrom')?.value || '';
+      const to = document.getElementById('filterTo')?.value || '';
       const lastDate = to || (sorted[sorted.length - 1]?.date) || from || '';
       const formattedDate = lastDate ? lastDate.replace(/-/g, '/') : '-';
+
       const { total: totalRosterStaff } = getRosterCounts();
       const totalPatrols = selected.reduce((s, r) => s + (parseInt(r.patrols, 10) || 0), 0);
       const totalFieldStaff = selected.reduce((s, r) => s + (parseInt(r.fieldStaff, 10) || 0), 0);
       const foodTotal = selected.reduce((s, r) => s + (parseInt(r.foodSamples?.total, 10) || 0), 0);
       const nonFoodTotal = selected.reduce((s, r) => s + (parseInt(r.nonFoodSamples?.total, 10) || 0), 0);
       const totalSamples = foodTotal + nonFoodTotal;
+
       const violMap = new Map();
       selected.forEach(r => (r.violations?.items || []).forEach(v => {
         const c = parseInt(v.count, 10) || 0;
@@ -1766,90 +1854,126 @@
       }));
       const violTotal = Array.from(violMap.values()).reduce((a, b) => a + b, 0);
       const totalAll = violTotal + totalSamples;
+
       const violLines = Array.from(violMap.entries()).map(([t, c]) => `${t} عدد / ${c} /`);
       const sampleClassLines = [`غذائية عدد / ${foodTotal} /`, `غير غذائية عدد / ${nonFoodTotal} /`];
-      const sampleCountMap = new Map();
+
+      const sampleNames = [];
       selected.forEach(r => {
-        [...(r.foodSamples?.items || []), ...(r.nonFoodSamples?.items || [])].forEach(x => {
-          if (x?.name) { const n = String(x.name).trim(); sampleCountMap.set(n, (sampleCountMap.get(n) || 0) + 1); }
-        });
+        (r.foodSamples?.items || []).forEach(x => { if (x?.name) sampleNames.push(String(x.name).trim()); });
+        (r.nonFoodSamples?.items || []).forEach(x => { if (x?.name) sampleNames.push(String(x.name).trim()); });
       });
+      const sampleCountMap = new Map();
+      sampleNames.forEach(n => sampleCountMap.set(n, (sampleCountMap.get(n) || 0) + 1));
       const sampleTypeLines = Array.from(sampleCountMap.entries()).map(([name, cnt]) => cnt > 1 ? `${name} عدد (${cnt})` : name);
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = 'مديرية التجارة الداخلية وحماية المستهلك - إدلب';
       const ws = wb.addWorksheet('ورقة1', { views: [{ rightToLeft: true, showGridLines: true }] });
-      const gridBorder = { top:{style:'thin',color:{argb:'FF475569'}}, left:{style:'thin',color:{argb:'FF475569'}}, bottom:{style:'thin',color:{argb:'FF475569'}}, right:{style:'thin',color:{argb:'FF475569'}} };
-      const outerMedium = { style:'medium', color:{argb:'FF102A43'} };
+
+      const gridBorder = {
+        top: { style: 'thin', color: { argb: 'FF475569' } },
+        left: { style: 'thin', color: { argb: 'FF475569' } },
+        bottom: { style: 'thin', color: { argb: 'FF475569' } },
+        right: { style: 'thin', color: { argb: 'FF475569' } },
+      };
+      const outerMedium = { style: 'medium', color: { argb: 'FF102A43' } };
+
       ws.mergeCells('A1:I1');
       const titleCell = ws.getCell('A1');
       titleCell.value = `التقرير اليومي لعمل مديرية التجارة الداخلية وحماية المستهلك في محافظة ادلب تاريخ ${formattedDate}`;
-      titleCell.font = { name:'Cairo', size:13, bold:true, color:{argb:'FFFFFFFF'} };
-      titleCell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF102A43'} };
-      titleCell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+      titleCell.font = { name: 'Cairo', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF102A43' } };
+      titleCell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
       ws.getRow(1).height = 38;
-      const headers = ['المحافظة','عدد المراقبين الاجمالي','عدد الدوريات','عدد المراقبين المشاركين في الدوريات','عدد الضبوط الكلي','عدد الضبوط العدلية','نوع الضبوط','عدد ضبوط العينات','نوع العينات'];
+      for (let c = 1; c <= 9; c++) {
+        ws.getCell(1, c).border = {
+          top: outerMedium,
+          bottom: outerMedium,
+          left: c === 1 ? outerMedium : gridBorder.left,
+          right: c === 9 ? outerMedium : gridBorder.right,
+        };
+      }
+
+      const headers = [
+        'المحافظة', 'عدد المراقبين الاجمالي', 'عدد الدوريات',
+        'عدد المراقبين المشاركين في الدوريات', 'عدد الضبوط الكلي', 'عدد الضبوط العدلية',
+        'نوع الضبوط', 'عدد ضبوط العينات', 'نوع العينات',
+      ];
       const headerRow = ws.getRow(2);
-      headerRow.values = headers; headerRow.height = 30;
+      headerRow.values = headers;
+      headerRow.height = 30;
       headerRow.eachCell((cell, colNumber) => {
-        cell.font = { name:'Cairo', size:10.5, bold:true, color:{argb:'FF0F172A'} };
-        cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFD9E2EC'} };
-        cell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
-        cell.border = { top:outerMedium, bottom:outerMedium, left:colNumber===1?outerMedium:gridBorder.left, right:colNumber===9?outerMedium:gridBorder.right };
+        cell.font = { name: 'Cairo', size: 10.5, bold: true, color: { argb: 'FF0F172A' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9E2EC' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        cell.border = {
+          top: outerMedium,
+          bottom: outerMedium,
+          left: colNumber === 1 ? outerMedium : gridBorder.left,
+          right: colNumber === 9 ? outerMedium : gridBorder.right,
+        };
       });
+
       const maxRows = Math.max(violLines.length, sampleClassLines.length, sampleTypeLines.length, 1);
+      const dataRows = [];
       for (let i = 0; i < maxRows; i++) {
-        const row = ws.getRow(3 + i);
-        row.values = i === 0
-          ? ['ادلب', totalRosterStaff, totalPatrols, totalFieldStaff, totalAll, violTotal, violLines[0]||'', sampleClassLines[0]||'', sampleTypeLines[0]||'']
-          : ['','','','','','', violLines[i]||'', sampleClassLines[i]||'', sampleTypeLines[i]||''];
-        row.height = 24;
-        row.eachCell({ includeEmpty:true }, (cell, colNumber) => {
-          cell.font = { name:'Cairo', size:10, color:{argb:'FF1E293B'} };
-          if (i % 2 === 1) cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFF8FAFC'} };
-          cell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
-          cell.border = { top:gridBorder.top, bottom:i===maxRows-1?outerMedium:gridBorder.bottom, left:colNumber===1?outerMedium:gridBorder.left, right:colNumber===9?outerMedium:gridBorder.right };
+        const rowNum = 3 + i;
+        const isLast = i === maxRows - 1;
+        const row = ws.getRow(rowNum);
+        const vals = i === 0
+          ? ['ادلب', totalRosterStaff, totalPatrols, totalFieldStaff, totalAll, violTotal, violLines[0] || '', sampleClassLines[0] || '', sampleTypeLines[0] || '']
+          : ['', '', '', '', '', '', violLines[i] || '', sampleClassLines[i] || '', sampleTypeLines[i] || ''];
+        row.values = vals;
+        dataRows.push(vals);
+        const longestText = Math.max(...vals.map(v => String(v ?? '').length), 0);
+        row.height = longestText > 38 ? 34 : 24;
+        const isZebra = i % 2 === 1;
+        row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+          cell.font = { name: 'Cairo', size: 10, bold: false, color: { argb: 'FF1E293B' } };
+          if (isZebra) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = {
+            top: gridBorder.top,
+            bottom: isLast ? outerMedium : gridBorder.bottom,
+            left: colNumber === 1 ? outerMedium : gridBorder.left,
+            right: colNumber === 9 ? outerMedium : gridBorder.right,
+          };
         });
       }
-      [16,22,15,28,18,18,42,26,30].forEach((w, i) => { ws.getColumn(i+1).width = w; });
+
+      // احتواء تلقائي بالعرض لكل عمود بناءً على أطول نص (مع مراعاة العنوان المدمج)
+      const minWidths = [16, 22, 15, 28, 18, 18, 30, 24, 24];
+      const maxWidths = [28, 32, 22, 38, 26, 26, 65, 42, 48];
+      for (let colIdx = 0; colIdx < 9; colIdx++) {
+        const headerLen = String(headers[colIdx] || '').length;
+        const maxDataLen = dataRows.reduce((m, r) => Math.max(m, String(r[colIdx] ?? '').length), 0);
+        const rawLen = Math.max(headerLen, maxDataLen);
+        const computed = Math.ceil(rawLen * 1.15) + 4;
+        ws.getColumn(colIdx + 1).width = Math.max(minWidths[colIdx], Math.min(maxWidths[colIdx], computed));
+      }
+
       const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-      a.download = `تقرير يومي لعمل مديرية ادلب ${lastDate || new Date().toISOString().slice(0,10)}.xlsx`;
+      a.href = url;
+      a.download = `تقرير يومي لعمل مديرية ادلب ${lastDate || new Date().toISOString().slice(0, 10)}.xlsx`;
       a.click();
+      URL.revokeObjectURL(url);
     }
 
     function updateSlaughterTotals() {
       const total = ['slAwassMale','slAwassFemale','slGoats','slCattle','slCamels','slHorses'].reduce((s, id) => s + (Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0)), 0);
       const el = document.getElementById('slTotalSlaughter'); if (el) el.value = total;
     }
-    function saveSlaughterReport(e) {
-      e.preventDefault(); updateSlaughterTotals();
-      const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
-      const rec = { id: 'DEPT-' + Date.now(), slaughter: { from: slFrom.value, to: slTo.value, awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'), goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'), revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'), total: num('slTotalSlaughter') } };
-      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير المسالخ.');
-    }
-    function saveRegistryReport(e) {
-      e.preventDefault();
-      const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
-      const rec = { id: 'DEPT-' + Date.now(), registry: { from: regFrom.value, to: regTo.value, revenue: num('regRevenue'), ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') }, co: { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') } } };
-      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير السجل التجاري.');
-    }
-    function saveLegalReport(e) {
-      e.preventDefault();
-      const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
-      const rec = { id: 'DEPT-' + Date.now(), legal: { from: legFrom.value, to: legTo.value, judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'), sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount') } };
-      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير القانونية.');
-    }
-    function deleteDeptReport(id) {
-      if (currentRole !== 'admin') return;
-      deptReports = deptReports.filter(d => d.id !== id);
-      saveJSON(STORAGE_KEYS.deptReports, deptReports);
-      renderDeptReportsTable();
-      pushToSheet('delete_dept_report', { id });
-    }
+    function saveSlaughterReport(e) { e.preventDefault(); updateSlaughterTotals(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), slaughter: { from: slFrom.value, to: slTo.value, awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'), goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'), revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'), total: num('slTotalSlaughter') } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير المسالخ.'); }
+    function saveRegistryReport(e) { e.preventDefault(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), registry: { from: regFrom.value, to: regTo.value, revenue: num('regRevenue'), ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') }, co: { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') } } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير السجل التجاري.'); }
+    function saveLegalReport(e) { e.preventDefault(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), legal: { from: legFrom.value, to: legTo.value, judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'), sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount') } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير القانونية.'); }
     function renderDeptReportsTable() {
-      const delBtn = (id) => currentRole === 'admin' ? `<button type="button" onclick="deleteDeptReport('${id}')" class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">حذف</button>` : '';
-      slaughterList.innerHTML = deptReports.filter(d => d.slaughter).map(d => `<div class="p-2.5 border rounded-xl flex items-center justify-between gap-2"><div><b>${escapeHTML(d.slaughter.from)}</b> ← <b>${escapeHTML(d.slaughter.to)}</b> | مجموع: <b>${d.slaughter.total}</b> | إيراد: ${d.slaughter.revenue}</div>${delBtn(d.id)}</div>`).join('') || '<div class="text-slate-400">لا توجد سجلات.</div>';
-      registryList.innerHTML = deptReports.filter(d => d.registry).map(d => `<div class="p-2.5 border rounded-xl flex items-center justify-between gap-2"><div><b>${escapeHTML(d.registry.from)}</b> ← <b>${escapeHTML(d.registry.to)}</b> | فردية: ${d.registry.ind.grant + d.registry.ind.renew} | شركات: ${d.registry.co.grant + d.registry.co.renew}</div>${delBtn(d.id)}</div>`).join('') || '<div class="text-slate-400">لا توجد سجلات.</div>';
-      legalList.innerHTML = deptReports.filter(d => d.legal).map(d => `<div class="p-2.5 border rounded-xl flex items-center justify-between gap-2"><div><b>${escapeHTML(d.legal.from)}</b> ← <b>${escapeHTML(d.legal.to)}</b> | عدلية: <b>${d.legal.judicialCount}</b> | عينات: <b>${d.legal.sampleCount}</b></div>${delBtn(d.id)}</div>`).join('') || '<div class="text-slate-400">لا توجد سجلات.</div>';
+      slaughterList.innerHTML = deptReports.filter(d => d.slaughter).map(d => `<div class="p-2 border rounded">${d.slaughter.from} ← ${d.slaughter.to} | مجموع: <b>${d.slaughter.total}</b></div>`).join('') || 'لا توجد سجلات.';
+      registryList.innerHTML = deptReports.filter(d => d.registry).map(d => `<div class="p-2 border rounded">${d.registry.from} ← ${d.registry.to}</div>`).join('') || 'لا توجد سجلات.';
+      legalList.innerHTML = deptReports.filter(d => d.legal).map(d => `<div class="p-2 border rounded">${d.legal.from} ← ${d.legal.to} | عدلية: <b>${d.legal.judicialCount}</b></div>`).join('') || 'لا توجد سجلات.';
     }
 
     function normalizeRoster(raw) {
@@ -1900,8 +2024,9 @@
       kpiSamples.textContent = `${reports.reduce((a, r) => a + (r.foodSamples?.total || 0), 0)} / ${reports.reduce((a, r) => a + (r.nonFoodSamples?.total || 0), 0)}`;
       const activeComplaints = complaints.filter(isValidComplaintRecord);
       kpiComplaints.textContent = activeComplaints.length;
+      const unprocessedCount = activeComplaints.filter(c => !isComplaintResolved(c)).length;
       const kpiUnprocessedEl = document.getElementById('kpiUnprocessed');
-      if (kpiUnprocessedEl) kpiUnprocessedEl.textContent = activeComplaints.filter(c => !isComplaintResolved(c)).length;
+      if (kpiUnprocessedEl) kpiUnprocessedEl.textContent = unprocessedCount;
     }
 
     /* === SECTION: SHEET_SYNC === */
@@ -1917,22 +2042,45 @@
     function showToast(msg, type = 'ok') {
       const el = document.getElementById('syncToast');
       if (!el) return;
-      el.className = 'rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm no-print ' + (type === 'warn' ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900');
-      el.textContent = msg; el.classList.remove('hidden');
-      clearTimeout(_toastTimer); _toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+      el.className = 'rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm no-print ' + (
+        type === 'warn' ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+      );
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
     }
 
     async function clearComplaintResolutionByNumber() {
       const input = document.getElementById('clearResolveCmpNum');
       const num = String(input?.value || '').trim();
       if (!num) { showToast('أدخل رقم الشكوى أولاً', 'warn'); return; }
-      const found = complaints.find(c => (c.sourceType || 'elec') === complaintMode && (String(c.number || c.id).trim() === num || normalizeCmpNum(c.number || c.id) === normalizeCmpNum(num)));
-      const ok = await askCmpConfirm('تأكيد مسح المعالجة', `هل تريد مسح معالجة الشكوى رقم (${num}) من التطبيق والشيت؟`);
+      const found = complaints.find(
+        c => (c.sourceType || 'elec') === complaintMode &&
+             (String(c.number || c.id).trim() === num || normalizeCmpNum(c.number || c.id) === normalizeCmpNum(num))
+      );
+      const ok = await askCmpConfirm(
+        'تأكيد مسح المعالجة',
+        `هل تريد مسح معالجة الشكوى رقم (${num}) من التطبيق والشيت؟`
+      );
       if (!ok) return;
-      if (found) { found.ticketNo = ''; found.ticketType = ''; found.action = ''; found.resolvedAt = ''; found.treatmentStatus = 'قيد المعالجة'; }
-      saveJSON(STORAGE_KEYS.complaints, complaints); renderComplaints(); renderKPIs();
-      await pushToSheet('clear_complaint_resolution', { sourceType: complaintMode, sheetName: complaintMode === 'qr' ? 'شكاوي QR' : 'ورقة1 (2)', number: num });
-      input.value = ''; showToast(`تم مسح معالجة الشكوى رقم ${num}`);
+      if (found) {
+        found.ticketNo = '';
+        found.ticketType = '';
+        found.action = '';
+        found.resolvedAt = '';
+        found.treatmentStatus = 'قيد المعالجة';
+      }
+      saveJSON(STORAGE_KEYS.complaints, complaints);
+      renderComplaints();
+      renderKPIs();
+      await pushToSheet('clear_complaint_resolution', {
+        sourceType: complaintMode,
+        sheetName: complaintMode === 'qr' ? 'شكاوي QR' : 'ورقة1 (2)',
+        number: num,
+      });
+      input.value = '';
+      showToast(`تم مسح معالجة الشكوى رقم ${num}`);
     }
 
     async function syncFromSheet(showAlert = false) {
@@ -1952,13 +2100,23 @@
             const norm = normalizeComplaintFromSheet(raw, prevMap);
             if (!isValidComplaintRecord(norm)) return;
             const key = `${norm.sourceType}::${normalizeCmpNum(norm.number || norm.id)}`;
-            if (!dedup.has(key)) dedup.set(key, norm);
-            else {
+            if (!dedup.has(key)) {
+              dedup.set(key, norm);
+            } else {
               const existing = dedup.get(key);
-              dedup.set(key, { ...existing, ...norm, branch: norm.branch || existing.branch, action: norm.action || existing.action, ticketNo: norm.ticketNo || existing.ticketNo, ticketType: norm.ticketType || existing.ticketType, treatmentStatus: isComplaintResolved(norm) ? norm.treatmentStatus : existing.treatmentStatus });
+              dedup.set(key, {
+                ...existing,
+                ...norm,
+                branch: norm.branch || existing.branch,
+                action: norm.action || existing.action,
+                ticketNo: norm.ticketNo || existing.ticketNo,
+                ticketType: norm.ticketType || existing.ticketType,
+                treatmentStatus: isComplaintResolved(norm) ? norm.treatmentStatus : existing.treatmentStatus,
+              });
             }
           });
-          complaints = Array.from(dedup.values()); saveJSON(STORAGE_KEYS.complaints, complaints);
+          complaints = Array.from(dedup.values());
+          saveJSON(STORAGE_KEYS.complaints, complaints);
         }
         if (Array.isArray(data?.deptReports)) { deptReports = data.deptReports; saveJSON(STORAGE_KEYS.deptReports, deptReports); }
         renderAll(); updateSyncUI('ok', 'متزامن مع Google Sheet');
