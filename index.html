@@ -1640,6 +1640,14 @@
       return { dayName, dateStr: `${d} / ${m} / ${y}` };
     }
 
+    function formatPatrolLine(loc, count) {
+      const n = Math.max(1, parseInt(count, 10) || 1);
+      if (n === 1) return `* دورية في ${loc}`;
+      if (n === 2) return `* دوريتين في ${loc}`;
+      if (n >= 3 && n <= 10) return `* ${n} دوريات في ${loc}`;
+      return `* ${n} دورية في ${loc}`;
+    }
+
     function generateTextReport() {
       const mode = document.getElementById('reportMode')?.value || 'daily_merged';
       const from = document.getElementById('filterFrom')?.value || '';
@@ -1686,23 +1694,47 @@
           lines.push('');
         }
 
-        if (incSlaughter) {
-          const sList = deptReports.filter(d => d.slaughter && (from ? d.slaughter.from >= from : true) && (to ? d.slaughter.to <= to : true));
-          const sum = (k) => sList.reduce((a, d) => a + (parseInt(d.slaughter[k], 10) || 0), 0);
-          lines.push('دائرة المسالخ:');
-          lines.push(`ـ المجموع الكلي / ${sum('total')} / | عواس ذكر / ${sum('awassMale')} / | عواس أنثى / ${sum('awassFemale')} / | ماعز / ${sum('goats')} / | أبقار وعجول / ${sum('cattle')} / | جمال / ${sum('camels')} / | خيول / ${sum('horses')} /`);
-          lines.push(`ـ الهزيل / ${sum('emaciated')} / | الإيرادات / ${sum('revenue')} / ل.س | الصرفيات التقريبية / ${sum('expenses')} / ل.س`);
-          lines.push('');
-        }
-
         if (incRegistry) {
           const rList = deptReports.filter(d => d.registry && (from ? d.registry.from >= from : true) && (to ? d.registry.to <= to : true));
           const sumReg = (grp, k) => rList.reduce((a, d) => a + (parseInt(d.registry?.[grp]?.[k], 10) || 0), 0);
           const regRev = rList.reduce((a, d) => a + (parseInt(d.registry?.revenue, 10) || 0), 0);
-          lines.push('دائرة الشركات (السجل التجاري):');
-          lines.push(`ـ أفراد: تسجيل / ${sumReg('ind','grant')} / | تجديد / ${sumReg('ind','renew')} / | تعديل / ${sumReg('ind','amend')} / | نسخ / ${sumReg('ind','copy')} /`);
-          lines.push(`ـ شركات: تسجيل / ${sumReg('co','grant')} / | تجديد / ${sumReg('co','renew')} / | تعديل / ${sumReg('co','amend')} / | نسخ / ${sumReg('co','copy')} /`);
-          lines.push(`ـ إيرادات السجل التجاري / ${regRev} / ل.س تقريباً`);
+          lines.push('*2- دائرة الشركات:*');
+          lines.push('');
+          lines.push('*مؤسسة فردية:');
+          lines.push(`- تسجيل ${sumReg('ind','grant')}`);
+          lines.push(`- تجديد ${sumReg('ind','renew')}`);
+          lines.push(`- تعديل ${sumReg('ind','amend')}`);
+          lines.push(`- نسخ ${sumReg('ind','copy')}`);
+          lines.push('');
+          lines.push('*شركات:');
+          lines.push(`- تسجيل ${sumReg('co','grant')}`);
+          lines.push(`- تجديد ${sumReg('co','renew')}`);
+          lines.push(`- تعديل ${sumReg('co','amend')}`);
+          lines.push(`- نسخ ${sumReg('co','copy')}`);
+          lines.push('');
+          lines.push(`- إيرادات السجل التجاري /${regRev}/ ل.س تقريباً`);
+          lines.push('');
+        }
+
+        if (incSlaughter) {
+          const sList = deptReports.filter(d => d.slaughter && (from ? d.slaughter.from >= from : true) && (to ? d.slaughter.to <= to : true));
+          const sum = (k) => sList.reduce((a, d) => a + (parseInt(d.slaughter[k], 10) || 0), 0);
+          lines.push('*3- دائرة المسالخ:*');
+          lines.push('');
+          lines.push('*عدد الذبائح:');
+          lines.push('');
+          lines.push(`- ذكر العواس: ${sum('awassMale')}`);
+          lines.push(`- أنثى العواس: ${sum('awassFemale')}`);
+          lines.push(`- ماعز: ${sum('goats')}`);
+          lines.push(`- أبقار وعجول: ${sum('cattle')}`);
+          lines.push(`- جمال: ${sum('camels')}`);
+          lines.push(`- خيول: ${sum('horses')}`);
+          lines.push(`- المجموع: ${sum('total')}`);
+          lines.push(`- عدد الهزيل من إجمالي الذبائح: ${sum('emaciated')}`);
+          lines.push('');
+          lines.push(`- الإيرادات: /${sum('revenue')}/ ل.س`);
+          lines.push('');
+          lines.push(`- الصرفيات التقريبية: /${sum('expenses')}/ ل.س`);
           lines.push('');
         }
 
@@ -1743,9 +1775,14 @@
       }));
       const violTotal = Array.from(violMap.values()).reduce((a, b) => a + b, 0);
 
-      const locations = Array.from(new Set(
-        selected.flatMap(r => [r.location, ...(Array.isArray(r.routes) ? r.routes : [])].map(x => String(x || '').trim()).filter(Boolean))
-      ));
+      const locPatrolMap = new Map();
+      selected.forEach(r => {
+        const loc = String(r.location || (Array.isArray(r.routes) && r.routes[0]) || '').trim();
+        if (!loc) return;
+        const cnt = Math.max(1, parseInt(r.patrols, 10) || 1);
+        locPatrolMap.set(loc, (locPatrolMap.get(loc) || 0) + cnt);
+      });
+      const patrolLines = Array.from(locPatrolMap.entries()).map(([loc, cnt]) => formatPatrolLine(loc, cnt));
 
       const sampleCountMap = new Map();
       selected.forEach(r => {
@@ -1766,7 +1803,7 @@
         `اليوم : ${dayName} ${dateStr}`,
         'دائرة حماية المستهلك:',
         `ـ  تم تسيير / ${totalPatrols} / دوريات`,
-        ...locations.map(loc => `* دورية في ${loc}`),
+        ...patrolLines,
         `الإداريين المكلفين بالرقابة عدد / ${adminCount} /`,
         `المراقبين الأساسيين عدد / ${basicCount} /`,
         `ـ المراقبين في دوريات اليوم عدد / ${totalFieldStaff} /`,
