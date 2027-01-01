@@ -1304,7 +1304,6 @@
             branch: cleanBranch,
             number: String(c.number || c.id || ''),
             date: displayDate,
-            colRef: srcType === 'qr' ? 'E (5)' : 'K (11)',
           });
         });
       });
@@ -1345,11 +1344,13 @@
       }
 
       const rows = buildUnprocessedComplaintsRows();
+      const elecCount = rows.filter(r => r.type === 'إلكترونية').length;
+      const qrCount = rows.filter(r => r.type === 'QR').length;
       const lines = [
         'مديرية التجارة الداخلية وحماية المستهلك في محافظة إدلب',
-        `الشكاوى غير المعالجة (إلكترونية + QR) — العدد: ${rows.length}`,
-        'التسلسل | النوع | الشعبة | رقم الشكوى | التاريخ | العمود',
-        ...rows.map(r => `${r.seq} | ${r.type} | ${r.branch} | ${r.number} | ${r.date} | ${r.colRef}`),
+        `الشكاوى غير المعالجة (إلكترونية + QR) — العدد: ${rows.length} (إلكترونية: ${elecCount} | QR: ${qrCount})`,
+        'التسلسل | النوع | الشعبة | رقم الشكوى | التاريخ',
+        ...rows.map(r => `${r.seq} | ${r.type} | ${r.branch} | ${r.number} | ${r.date}`),
       ];
       document.getElementById('complaintsReportOutput').value = lines.join('\n');
     }
@@ -1361,12 +1362,15 @@
         return;
       }
 
-      const colWidths = [90, 150, 210, 150, 175, 115];
+      const colWidths = [95, 160, 230, 165, 190];
       const width = colWidths.reduce((a, b) => a + b, 0) + 60;
       const headerH = 96;
       const tableHeadH = 48;
       const rowH = 42;
       const height = headerH + tableHeadH + rows.length * rowH + 40;
+
+      const elecCount = rows.filter(r => r.type === 'إلكترونية').length;
+      const qrCount = rows.filter(r => r.type === 'QR').length;
 
       const canvas = document.createElement('canvas');
       canvas.width = width;
@@ -1380,12 +1384,12 @@
       ctx.fillStyle = '#102a43';
       ctx.fillRect(30, 20, width - 60, 64);
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 22px Cairo, sans-serif';
+      ctx.font = 'bold 21px Cairo, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`الشكاوى غير المعالجة (إلكترونية و QR) — الإجمالي: ${rows.length}`, width / 2, 52);
+      ctx.fillText(`الشكاوى غير المعالجة — الإجمالي: ${rows.length} (إلكترونية: ${elecCount} | QR: ${qrCount})`, width / 2, 52);
 
-      const headers = ['تسلسل', 'نوع الشكوى', 'الشعبة', 'رقم الشكوى', 'التاريخ', 'العمود'];
+      const headers = ['تسلسل', 'نوع الشكوى', 'الشعبة', 'رقم الشكوى', 'التاريخ'];
       let x = width - 30;
       ctx.font = 'bold 16px Cairo, sans-serif';
       headers.forEach((h, i) => {
@@ -1403,7 +1407,7 @@
       ctx.font = '15px Cairo, sans-serif';
       rows.forEach((r, idx) => {
         const y = headerH + tableHeadH + idx * rowH;
-        const vals = [String(r.seq), r.type, r.branch, r.number, r.date, r.colRef];
+        const vals = [String(r.seq), r.type, r.branch, r.number, r.date];
         const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
         let rx = width - 30;
         vals.forEach((val, i) => {
