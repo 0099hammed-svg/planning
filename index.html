@@ -1217,14 +1217,32 @@
       return raw.slice(0, 10);
     }
 
+    function normalizeSheetName(name) {
+      return String(name || '').replace(/\s+/g, '').toLowerCase();
+    }
+
+    function detectComplaintSourceType(c) {
+      const sheetNorm = normalizeSheetName(c.sheetName || c.sheet || c.tabName || c.sourceSheet || '');
+      if (sheetNorm.includes('qr')) return 'qr';
+      if (sheetNorm.includes('ورقة1(2)') || sheetNorm.includes('ورقة1') || sheetNorm.includes('elec')) return 'elec';
+      const idStr = String(c.id || '').toUpperCase();
+      if (idStr.startsWith('QR')) return 'qr';
+      return (c.sourceType || 'elec') === 'qr' ? 'qr' : 'elec';
+    }
+
     function extractCmpDateISO(c) {
-      const srcType = (c.sourceType || 'elec') === 'qr' ? 'qr' : 'elec';
+      const srcType = detectComplaintSourceType(c);
       const cols = c.columns || c.rawCols || c.sheetCols || c.row || c.cells || {};
-      const byCol = srcType === 'qr'
-        ? (cols.E ?? cols.e ?? c.colE ?? c.dateE ?? c.E ?? '')
-        : (cols.K ?? cols.k ?? c.colK ?? c.dateK ?? c.K ?? '');
-      // لا نرجع إلى createdAt/date إذا كانت الأعمدة غير موجودة في بيانات الشيت، إلا إذا كان كائن الشكوى لا يحمل أي حقول أعمدة أصلاً
-      const hasColObj = !!(c.columns || c.rawCols || c.sheetCols || c.row || c.cells);
+      const arr = Array.isArray(c.row) ? c.row : (Array.isArray(c.cells) ? c.cells : (Array.isArray(c.values) ? c.values : null));
+
+      let byCol = '';
+      if (srcType === 'qr') {
+        byCol = cols.E ?? cols.e ?? c.colE ?? c.dateE ?? c.E ?? (arr ? arr[4] : '');
+      } else {
+        byCol = cols.K ?? cols.k ?? c.colK ?? c.dateK ?? c.K ?? (arr ? arr[10] : '');
+      }
+
+      const hasColObj = !!(c.columns || c.rawCols || c.sheetCols || c.row || c.cells || c.values);
       const raw = (byCol !== '' && byCol !== null && byCol !== undefined)
         ? byCol
         : (!hasColObj ? (c.createdAt || c.date || '') : '');
@@ -1280,7 +1298,7 @@
           }
           rows.push({
             seq: seq++,
-            type: (c.sourceType || 'elec') === 'qr' ? 'QR' : 'إلكترونية',
+            type: detectComplaintSourceType(c) === 'qr' ? 'QR' : 'إلكترونية',
             branch,
             number: String(c.number || c.id || ''),
             date: displayDate,
@@ -1930,7 +1948,10 @@
         if (data && data.ok === false) throw new Error(data.error || 'فشل المزامنة');
         if (data?.settings) { settings = { roster: normalizeRoster(data.settings.roster ?? DEFAULT_ROSTER), violationTypes: Array.isArray(data.settings.violationTypes) && data.settings.violationTypes.length ? data.settings.violationTypes : [...DEFAULT_VIOLATIONS] }; saveJSON(STORAGE_KEYS.settings, settings); applyStaffDefaults(); }
         if (Array.isArray(data?.reports)) { reports = data.reports; selectedReportIds = new Set(reports.map(r => r.id)); saveJSON(STORAGE_KEYS.reports, reports); }
-        if (Array.isArray(data?.complaints)) { complaints = data.complaints; saveJSON(STORAGE_KEYS.complaints, complaints); }
+        if (Array.isArray(data?.complaints)) {
+          complaints = data.complaints.map(c => ({ ...c, sourceType: detectComplaintSourceType(c) }));
+          saveJSON(STORAGE_KEYS.complaints, complaints);
+        }
         if (Array.isArray(data?.deptReports)) { deptReports = data.deptReports; saveJSON(STORAGE_KEYS.deptReports, deptReports); }
         renderAll(); updateSyncUI('ok', 'متزامن مع Google Sheet');
         if (showAlert) showToast('تمت المزامنة بنجاح');
