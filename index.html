@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>التخطيط والإحصاء — مديرية التجارة الداخلية وحماية المستهلك في إدلب</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -88,7 +89,6 @@
       </div>
     </div>
 
-
     <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
       <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
         <div class="text-xs text-slate-500">إجمالي المهام/التقارير</div>
@@ -120,7 +120,7 @@
       <button onclick="switchTab('departments')" data-tab="departments" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 transition">5. تقارير الدوائر</button>
     </nav>
 
-    <!-- التبويب 1: إدخال التقرير اليومي (الترتيب 1 ← 10) -->
+    <!-- التبويب 1: إدخال التقرير اليومي -->
     <section id="tab-reports" class="tab-panel space-y-5">
       <form id="reportForm" onsubmit="saveReport(event)" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
@@ -158,7 +158,6 @@
           <input type="text" id="repLocation" placeholder="مثال: مدينة إدلب والمنطقة / سرمدا والدانا" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
-        <!-- 4 - عدد المراقبين -->
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-brand-700">عدد المراقبين (3 فراغات اختيارية — المجموع غير قابل للتعديل)</h3>
@@ -174,7 +173,6 @@
           </div>
         </div>
 
-        <!-- 5 - عدد الفعاليات المزارة -->
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-brand-700">عدد الفعاليات المزارة (3 فراغات اختيارية — المجموع غير قابل للتعديل)</h3>
@@ -190,7 +188,6 @@
           </div>
         </div>
 
-        <!-- 6, 7, 8 - العينات -->
         <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-2">
             <h3 class="text-sm font-extrabold text-emerald-900">عدد العينات المسحوبة (مجموع العينات الغذائية وغير الغذائية غير قابل للتعديل)</h3>
@@ -214,7 +211,6 @@
           </div>
         </div>
 
-        <!-- 9 - نوع الضبط وعدد تحته -->
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-brand-700">نوع الضبط وعدد تحته (من القائمة المنسدلة المعتمدة)</h3>
@@ -286,7 +282,6 @@
           </div>
         </div>
 
-        <!-- تحديد التاريخ + نوع التقرير (خياران فقط) -->
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-bold mb-1">من تاريخ</label>
@@ -313,7 +308,6 @@
           </div>
         </div>
 
-        <!-- خيارات التقرير العام (تظهر عند اختيار تقرير عام) -->
         <div id="generalReportOptions" class="hidden rounded-xl border border-brand-200 bg-brand-50/60 p-4 space-y-2">
           <div class="text-xs font-extrabold text-brand-800">اختر الدوائر المطلوب تضمينها في التقرير العام:</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm font-bold">
@@ -336,7 +330,6 @@
           </div>
         </div>
 
-        <!-- جدول المهام اليومية للتحديد (للتقرير اليومي الدامج) -->
         <div id="dailySelectionBlock" class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-600">المهام ضمن التاريخ المحدد (يُدمج المحدد في تقرير واحد):</span>
@@ -368,7 +361,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
           <div id="exportSummaryBadge" class="text-xs font-bold text-slate-600">المحدد: 0 سجل</div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="downloadSelectedCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">تصدير إكسل (CSV)</button>
+            <button type="button" onclick="downloadSelectedExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">تصدير إكسل (XLSX)</button>
             <button type="button" onclick="generateTextReport()" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">توليد التقرير</button>
             <button type="button" onclick="copyTextReport()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold">نسخ النص</button>
             <button type="button" onclick="clearTextReport()" class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-sm font-bold">تصفير التقرير</button>
@@ -452,23 +445,19 @@
           </div>
         </div>
 
-        <!-- المربعات الثلاثة المطلوبة في البيانات الثابتة -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <!-- المربع 1: عدد الإداريين (تلقائي غير قابل للتعديل) -->
           <div class="rounded-xl border border-slate-300 bg-slate-100 p-4 space-y-1.5">
             <label class="block text-xs font-extrabold text-slate-700">1 - عدد الإداريين (تلقائي — غير قابل للتعديل)</label>
             <input type="number" id="cfgAdminStaff" readonly value="0" class="w-full rounded-xl border border-slate-300 bg-slate-200 px-3 py-2 text-lg font-extrabold text-brand-800 cursor-not-allowed" />
             <p class="text-[11px] text-slate-500">يُحسب تلقائياً من عدد أصحاب الصفة «إداري» في المربع 3.</p>
           </div>
 
-          <!-- المربع 2: عدد المراقبين الأساسيين (تلقائي غير قابل للتعديل) -->
           <div class="rounded-xl border border-slate-300 bg-slate-100 p-4 space-y-1.5">
             <label class="block text-xs font-extrabold text-slate-700">2 - عدد المراقبين الأساسيين (تلقائي — غير قابل للتعديل)</label>
             <input type="number" id="cfgBasicStaff" readonly value="0" class="w-full rounded-xl border border-slate-300 bg-slate-200 px-3 py-2 text-lg font-extrabold text-brand-800 cursor-not-allowed" />
             <p class="text-[11px] text-slate-500">يُحسب تلقائياً من عدد أصحاب الصفة «مراقب أساسي» في المربع 3.</p>
           </div>
 
-          <!-- ملخص إجمالي الكادر المثبت -->
           <div class="rounded-xl border border-brand-200 bg-brand-50 p-4 space-y-1.5 flex flex-col justify-center">
             <div class="text-xs font-extrabold text-brand-700">إجمالي الكادر المثبت في التقرير</div>
             <div id="cfgTotalStaffBadge" class="text-2xl font-extrabold text-brand-800">0</div>
@@ -476,7 +465,6 @@
           </div>
         </div>
 
-        <!-- المربع 3: أسماء المراقبين وصفتهم (إداري / مراقب أساسي) -->
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -513,7 +501,6 @@
           <p class="text-xs text-slate-500">عبّئ دائرة المسالخ أو السجل التجاري أو القانونية واحفظها بشكل مستقل دون الحاجة لتعبئة الباقي</p>
         </div>
 
-        <!-- 1. دائرة المسالخ (مستقلة) -->
         <form onsubmit="saveSlaughterReport(event)" class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2">
             <h3 class="text-sm font-extrabold text-amber-950">1. دائرة المسالخ</h3>
@@ -543,7 +530,6 @@
           </div>
         </form>
 
-        <!-- 2. السجل التجاري (مستقل) -->
         <form onsubmit="saveRegistryReport(event)" class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 pb-2">
             <h3 class="text-sm font-extrabold text-sky-950">2. السجل التجاري</h3>
@@ -579,7 +565,6 @@
           </div>
         </form>
 
-        <!-- 3. قانونية (مستقلة) -->
         <form onsubmit="saveLegalReport(event)" class="rounded-xl border border-purple-200 bg-purple-50/40 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 pb-2">
             <h3 class="text-sm font-extrabold text-purple-950">3. قانونية</h3>
@@ -602,7 +587,6 @@
         </form>
       </div>
 
-      <!-- جداول مستقلة لكل دائرة -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200 space-y-2">
           <h3 class="text-sm font-extrabold text-amber-900">سجلات المسالخ</h3>
@@ -618,7 +602,6 @@
         </div>
       </div>
     </section>
-
   </main>
 
   <script>
@@ -648,11 +631,7 @@
       ...Array.from({ length: 20 }, (_, i) => ({ name: `إداري ${i + 1}`, role: 'admin', branch: 'إدلب' })),
       ...Array.from({ length: 42 }, (_, i) => ({ name: `مراقب أساسي ${i + 1}`, role: 'basic', branch: 'إدلب' })),
     ];
-
-    const DEFAULT_SETTINGS = {
-      roster: DEFAULT_ROSTER,
-      violationTypes: [...DEFAULT_VIOLATIONS],
-    };
+    const DEFAULT_SETTINGS = { roster: DEFAULT_ROSTER, violationTypes: [...DEFAULT_VIOLATIONS] };
 
     let currentRole = localStorage.getItem(STORAGE_KEYS.role) || 'admin';
     let settings = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
@@ -714,10 +693,6 @@
       const opts = BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('');
       document.getElementById('repBranch').innerHTML = opts;
       document.getElementById('compBranch').innerHTML = opts;
-      const filterBranchEl = document.getElementById('filterBranch');
-      if (filterBranchEl) {
-        filterBranchEl.innerHTML = `<option value="ALL">كل الشعب</option>` + opts;
-      }
     }
 
     function getRosterCounts() {
@@ -730,9 +705,7 @@
     function applyStaffDefaults() {
       const { adminCount, basicCount, total } = getRosterCounts();
       const summary = document.getElementById('repFixedStaffSummary');
-      if (summary) {
-        summary.textContent = `إداريون: ${adminCount} | مراقبون أساسيون: ${basicCount} | المجموع: ${total}`;
-      }
+      if (summary) summary.textContent = `إداريون: ${adminCount} | مراقبون أساسيون: ${basicCount} | المجموع: ${total}`;
       const cfgAdmin = document.getElementById('cfgAdminStaff');
       const cfgBasic = document.getElementById('cfgBasicStaff');
       const cfgTotal = document.getElementById('cfgTotalStaffBadge');
@@ -1178,15 +1151,10 @@
       const sorted = [...list].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
       const lastDate = to || (sorted[sorted.length - 1]?.date) || from || '';
       const patrols = list.reduce((s, r) => s + (parseInt(r.patrols, 10) || 0), 0);
-      const patrolLines = list.map(r => {
-        const loc = (r.location || r.title || '').trim();
-        return `* دورية في ${loc || '-'}`;
-      });
-
+      const patrolLines = list.map(r => `* دورية في ${(r.location || r.title || '-').trim() || '-'}`);
       const { adminCount, basicCount } = getRosterCounts();
       const inspectors = list.reduce((s, r) => s + (parseInt(r.fieldStaff, 10) || 0), 0);
       const visited = list.reduce((s, r) => s + (parseInt(r.visited, 10) || 0), 0);
-
       const foodTotal = list.reduce((s, r) => s + (parseInt(r.foodSamples?.total, 10) || 0), 0);
       const nonFoodTotal = list.reduce((s, r) => s + (parseInt(r.nonFoodSamples?.total, 10) || 0), 0);
       const totalSamples = foodTotal + nonFoodTotal;
@@ -1198,16 +1166,12 @@
       });
       const sampleCountMap = new Map();
       sampleNames.forEach(n => sampleCountMap.set(n, (sampleCountMap.get(n) || 0) + 1));
-      const sampleLines = Array.from(sampleCountMap.entries()).map(([name, cnt]) =>
-        cnt > 1 ? `* ${name} عدد (${cnt})` : `* ${name}`
-      );
+      const sampleLines = Array.from(sampleCountMap.entries()).map(([name, cnt]) => cnt > 1 ? `* ${name} عدد (${cnt})` : `* ${name}`);
 
-      const closures = list.flatMap(r =>
-        normalizeClosures(r.closures).map(cl => {
-          const docPart = cl.legalDoc ? ` رقم الضبط /${cl.legalDoc}/` : '';
-          return `# تم إغلاق ${cl.entity} بناء على توجيهات الإدارة${docPart}`;
-        })
-      );
+      const closures = list.flatMap(r => normalizeClosures(r.closures).map(cl => {
+        const docPart = cl.legalDoc ? ` رقم الضبط /${cl.legalDoc}/` : '';
+        return `# تم إغلاق ${cl.entity} بناء على توجيهات الإدارة${docPart}`;
+      }));
 
       const violMap = new Map();
       list.forEach(r => (r.violations?.items || []).forEach(v => {
@@ -1244,7 +1208,6 @@
       const mode = document.getElementById('reportMode')?.value || 'daily_merged';
       const from = document.getElementById('filterFrom').value;
       const to = document.getElementById('filterTo').value;
-
       if (mode === 'daily_merged') {
         const selected = reports.filter(r => selectedReportIds.has(r.id));
         if (!selected.length) {
@@ -1255,19 +1218,15 @@
         document.getElementById('textReportOutput').value = buildConsumerMergedText(selected, from, to);
         return;
       }
-
-      // تقرير عام باختيار الدوائر
       const incConsumer = document.getElementById('genChkConsumer')?.checked;
       const incSlaughter = document.getElementById('genChkSlaughter')?.checked;
       const incRegistry = document.getElementById('genChkRegistry')?.checked;
       const incLegal = document.getElementById('genChkLegal')?.checked;
       const sections = [`تقرير عام — الفترة: ${from || 'البداية'} إلى ${to || 'النهاية'}`];
-
       if (incConsumer) {
         const cList = getFilteredReports();
         sections.push('=== حماية المستهلك ===\n' + (cList.length ? buildConsumerMergedText(cList, from, to) : 'لا توجد بيانات ضمن الفترة.'));
       }
-
       const inRange = (dFrom, dTo) => {
         if (!from && !to) return true;
         const a = dFrom || dTo || '';
@@ -1276,20 +1235,13 @@
         if (to && a && a > to) return false;
         return true;
       };
-
       if (incSlaughter) {
         const rows = deptReports.filter(d => d.slaughter && inRange(d.slaughter.from, d.slaughter.to));
         const s = rows.reduce((acc, d) => {
           const sl = d.slaughter;
-          acc.awassM += sl.awassMale || 0;
-          acc.awassF += sl.awassFemale || 0;
-          acc.goats += sl.goats || 0;
-          acc.cattle += sl.cattle || 0;
-          acc.camels += sl.camels || 0;
-          acc.horses += sl.horses || 0;
-          acc.rev += sl.revenue || 0;
-          acc.exp += sl.expenses || 0;
-          acc.em += sl.emaciated || 0;
+          acc.awassM += sl.awassMale || 0; acc.awassF += sl.awassFemale || 0; acc.goats += sl.goats || 0;
+          acc.cattle += sl.cattle || 0; acc.camels += sl.camels || 0; acc.horses += sl.horses || 0;
+          acc.rev += sl.revenue || 0; acc.exp += sl.expenses || 0; acc.em += sl.emaciated || 0;
           return acc;
         }, { awassM:0, awassF:0, goats:0, cattle:0, camels:0, horses:0, rev:0, exp:0, em:0 });
         const totalAll = s.awassM + s.awassF + s.goats + s.cattle + s.camels + s.horses;
@@ -1300,7 +1252,6 @@
           `عدد الهزيل: ${s.em} | الإيرادات (ل.س): ${s.rev} | الصرفيات (ل.س): ${s.exp}`,
         ].join('\n'));
       }
-
       if (incRegistry) {
         const rows = deptReports.filter(d => d.registry && inRange(d.registry.from, d.registry.to));
         const r = rows.reduce((acc, d) => {
@@ -1315,7 +1266,6 @@
           `شركات: منح ${r.cg} | تجديد ${r.cr} | تعديل ${r.ca} | نسخ ${r.cc}`,
         ].join('\n'));
       }
-
       if (incLegal) {
         const rows = deptReports.filter(d => d.legal && inRange(d.legal.from, d.legal.to));
         const l = rows.reduce((acc, d) => {
@@ -1330,7 +1280,6 @@
           `ضبوط العينات المصالح عليها: ${l.sc} | المبلغ (ل.س): ${l.sa}`,
         ].join('\n'));
       }
-
       document.getElementById('textReportOutput').value = sections.join('\n\n==============================\n\n');
     }
 
@@ -1341,21 +1290,109 @@
       alert('تم نسخ التقرير.');
     }
 
-    function downloadSelectedCSV() {
+    function downloadSelectedExcel() {
       const selected = reports.filter(r => selectedReportIds.has(r.id));
       if (!selected.length) { alert('يرجى اختيار سجل واحد على الأقل.'); return; }
-      const headers = ['المعرف','التاريخ','الدورية','عدد الدوريات','موقع الدورية','المراقبون','الفعاليات','العينات','غذائية','غير غذائية','الضبوط','الشعبة','الإغلاقات'];
-      const rows = selected.map(r => [
-        r.id, r.date, r.shift || '', r.patrols ?? 0, r.location || r.title || '', r.fieldStaff ?? 0,
-        r.visited ?? 0, r.totalSamples ?? 0, r.foodSamples?.total ?? 0, r.nonFoodSamples?.total ?? 0,
-        r.violations?.total ?? 0, r.branch,
-        normalizeClosures(r.closures).map(cl => `${cl.entity} [${cl.legalDoc || '-'}]`).join(' | ')
-      ]);
-      const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `تقرير_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
+
+      const sorted = [...selected].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      const from = document.getElementById('filterFrom')?.value || '';
+      const to = document.getElementById('filterTo')?.value || '';
+      const lastDate = to || (sorted[sorted.length - 1]?.date) || from || '';
+      const formattedDate = lastDate ? lastDate.replace(/-/g, '/') : '-';
+
+      const { total: totalRosterStaff } = getRosterCounts();
+      const totalPatrols = selected.reduce((s, r) => s + (parseInt(r.patrols, 10) || 0), 0);
+      const totalFieldStaff = selected.reduce((s, r) => s + (parseInt(r.fieldStaff, 10) || 0), 0);
+
+      const foodTotal = selected.reduce((s, r) => s + (parseInt(r.foodSamples?.total, 10) || 0), 0);
+      const nonFoodTotal = selected.reduce((s, r) => s + (parseInt(r.nonFoodSamples?.total, 10) || 0), 0);
+      const totalSamples = foodTotal + nonFoodTotal;
+
+      const violMap = new Map();
+      selected.forEach(r => (r.violations?.items || []).forEach(v => {
+        const c = parseInt(v.count, 10) || 0;
+        if (v.type && c > 0) violMap.set(v.type, (violMap.get(v.type) || 0) + c);
+      }));
+      const violTotal = Array.from(violMap.values()).reduce((a, b) => a + b, 0);
+      const totalAll = violTotal + totalSamples;
+
+      const violLines = Array.from(violMap.entries()).map(([t, c]) => `${t} عدد / ${c} /`);
+      const sampleClassLines = [
+        `غذائية عدد / ${foodTotal} /`,
+        `غير غذائية عدد / ${nonFoodTotal} /`,
+      ];
+
+      const sampleNames = [];
+      selected.forEach(r => {
+        (r.foodSamples?.items || []).forEach(x => { if (x?.name) sampleNames.push(String(x.name).trim()); });
+        (r.nonFoodSamples?.items || []).forEach(x => { if (x?.name) sampleNames.push(String(x.name).trim()); });
+      });
+      const sampleCountMap = new Map();
+      sampleNames.forEach(n => sampleCountMap.set(n, (sampleCountMap.get(n) || 0) + 1));
+      const sampleTypeLines = Array.from(sampleCountMap.entries()).map(([name, cnt]) =>
+        cnt > 1 ? `${name} عدد (${cnt})` : name
+      );
+
+      const titleRow = [
+        `التقرير اليومي لعمل مديرية التجارة الداخلية وحماية المستهلك في محافظة ادلب تاريخ ${formattedDate}`,
+        '', '', '', '', '', '', '', ''
+      ];
+      const headerRow = [
+        'المحافظة',
+        'عدد المراقبين الاجمالي',
+        'عدد الدوريات',
+        'عدد المراقبين المشاركين في الدوريات',
+        'عدد الضبوط الكلي',
+        'عدد الضبوط العدلية',
+        'نوع الضبوط',
+        'عدد ضبوط العينات',
+        'نوع العينات',
+      ];
+
+      const maxRows = Math.max(violLines.length, sampleClassLines.length, sampleTypeLines.length, 1);
+      const dataRows = [];
+      for (let i = 0; i < maxRows; i++) {
+        if (i === 0) {
+          dataRows.push([
+            'ادلب',
+            totalRosterStaff,
+            totalPatrols,
+            totalFieldStaff,
+            totalAll,
+            violTotal,
+            violLines[0] || '',
+            sampleClassLines[0] || '',
+            sampleTypeLines[0] || '',
+          ]);
+        } else {
+          dataRows.push([
+            '', '', '', '', '', '',
+            violLines[i] || '',
+            sampleClassLines[i] || '',
+            sampleTypeLines[i] || '',
+          ]);
+        }
+      }
+
+      const aoa = [titleRow, headerRow, ...dataRows];
+      const fileName = `تقرير يومي لعمل مديرية ادلب ${lastDate || new Date().toISOString().slice(0, 10)}.xlsx`;
+
+      if (typeof XLSX === 'undefined') {
+        alert('مكتبة تصدير الإكسل (XLSX) غير محملة حالياً. يرجى التأكد من الاتصال بالإنترنت لإعادة تحميل المكتبة.');
+        return;
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 8 } }];
+      ws['!cols'] = [
+        { wch: 16 }, { wch: 24 }, { wch: 16 }, { wch: 30 },
+        { wch: 18 }, { wch: 18 }, { wch: 42 }, { wch: 24 }, { wch: 28 },
+      ];
+
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      XLSX.utils.book_append_sheet(wb, ws, 'ورقة1');
+      XLSX.writeFile(wb, fileName);
     }
 
     function updateSlaughterTotals() {
@@ -1373,8 +1410,7 @@
       const record = {
         id: 'DEPT-' + Date.now(),
         slaughter: {
-          from: document.getElementById('slFrom').value,
-          to: document.getElementById('slTo').value,
+          from: document.getElementById('slFrom').value, to: document.getElementById('slTo').value,
           awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'),
           goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'),
           revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'),
@@ -1394,8 +1430,7 @@
       const record = {
         id: 'DEPT-' + Date.now(),
         registry: {
-          from: document.getElementById('regFrom').value,
-          to: document.getElementById('regTo').value,
+          from: document.getElementById('regFrom').value, to: document.getElementById('regTo').value,
           ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') },
           co:  { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') },
         },
@@ -1413,8 +1448,7 @@
       const record = {
         id: 'DEPT-' + Date.now(),
         legal: {
-          from: document.getElementById('legFrom').value,
-          to: document.getElementById('legTo').value,
+          from: document.getElementById('legFrom').value, to: document.getElementById('legTo').value,
           judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'),
           sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount'),
         },
@@ -1439,11 +1473,7 @@
       const rgEl = document.getElementById('registryList');
       const lgEl = document.getElementById('legalList');
       if (!slEl || !rgEl || !lgEl) return;
-
-      const delBtn = id => currentRole === 'admin'
-        ? `<button onclick="deleteDeptReport('${id}')" class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">حذف</button>`
-        : '';
-
+      const delBtn = id => currentRole === 'admin' ? `<button onclick="deleteDeptReport('${id}')" class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">حذف</button>` : '';
       const slRows = deptReports.filter(d => d.slaughter);
       slEl.innerHTML = slRows.length ? slRows.map(d => `
         <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-2.5 flex items-start justify-between gap-2">
@@ -1455,7 +1485,6 @@
           ${delBtn(d.id)}
         </div>
       `).join('') : `<div class="text-slate-400">لا توجد سجلات مسالخ.</div>`;
-
       const rgRows = deptReports.filter(d => d.registry);
       rgEl.innerHTML = rgRows.length ? rgRows.map(d => {
         const indSum = (d.registry.ind?.grant||0)+(d.registry.ind?.renew||0)+(d.registry.ind?.amend||0)+(d.registry.ind?.copy||0);
@@ -1470,7 +1499,6 @@
           </div>
         `;
       }).join('') : `<div class="text-slate-400">لا توجد سجلات سجل تجاري.</div>`;
-
       const lgRows = deptReports.filter(d => d.legal);
       lgEl.innerHTML = lgRows.length ? lgRows.map(d => `
         <div class="rounded-lg border border-purple-200 bg-purple-50/50 p-2.5 flex items-start justify-between gap-2">
@@ -1487,9 +1515,7 @@
     function normalizeRoster(rawRoster) {
       if (!Array.isArray(rawRoster)) return deepClone(DEFAULT_ROSTER);
       return rawRoster.map((item, idx) => {
-        if (typeof item === 'string') {
-          return { name: item.trim() || `مراقب ${idx + 1}`, role: 'basic', branch: 'إدلب' };
-        }
+        if (typeof item === 'string') return { name: item.trim() || `مراقب ${idx + 1}`, role: 'basic', branch: 'إدلب' };
         return {
           name: String(item?.name || '').trim() || `مراقب ${idx + 1}`,
           role: item?.role === 'admin' ? 'admin' : 'basic',
@@ -1525,8 +1551,7 @@
     }
 
     function collectRosterFromDOM() {
-      const rows = Array.from(document.querySelectorAll('#rosterList .roster-row'));
-      return rows.map((row, i) => ({
+      return Array.from(document.querySelectorAll('#rosterList .roster-row')).map((row, i) => ({
         name: row.querySelector('.roster-name').value.trim() || `عضو ${i + 1}`,
         role: row.querySelector('.roster-role').value === 'admin' ? 'admin' : 'basic',
         branch: row.querySelector('.roster-branch').value || 'إدلب',
@@ -1547,7 +1572,7 @@
     function applyBulkRoster() {
       const lines = document.getElementById('cfgRosterBulk').value.split('\n').map(s => s.trim()).filter(Boolean);
       if (!lines.length) { alert('يرجى لصق سطر واحد على الأقل.'); return; }
-      const parsed = lines.map((line, i) => {
+      settings.roster = lines.map((line, i) => {
         const parts = line.split('|').map(p => p.trim());
         const name = parts[0] || `عضو ${i + 1}`;
         const roleText = (parts[1] || '').toLowerCase();
@@ -1555,16 +1580,14 @@
         const branch = BRANCHES.includes(parts[2]) ? parts[2] : 'إدلب';
         return { name, role, branch };
       });
-      settings.roster = parsed;
       renderSettingsForm();
-      alert(`تم تحميل ${parsed.length} اسماً وتحديث الأعداد تلقائياً.`);
+      alert(`تم تحميل ${settings.roster.length} اسماً وتحديث الأعداد تلقائياً.`);
     }
 
     function saveSettings() {
       if (currentRole !== 'admin') return;
-      const roster = collectRosterFromDOM();
       settings = {
-        roster,
+        roster: collectRosterFromDOM(),
         violationTypes: document.getElementById('cfgViolations').value.split('\n').map(s => s.trim()).filter(Boolean),
       };
       saveJSON(STORAGE_KEYS.settings, settings);
@@ -1589,9 +1612,7 @@
           const imported = JSON.parse(reader.result);
           settings = {
             roster: normalizeRoster(imported.roster ?? imported.inspectors ?? DEFAULT_ROSTER),
-            violationTypes: Array.isArray(imported.violationTypes) && imported.violationTypes.length
-              ? imported.violationTypes
-              : [...DEFAULT_VIOLATIONS],
+            violationTypes: Array.isArray(imported.violationTypes) && imported.violationTypes.length ? imported.violationTypes : [...DEFAULT_VIOLATIONS],
           };
           saveJSON(STORAGE_KEYS.settings, settings);
           renderSettingsForm();
@@ -1632,34 +1653,20 @@
       document.getElementById('kpiArchived').textContent = archivedComplaints;
     }
 
-
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbz_QaGqZ3nnPzCXYf0kNFqJn5BONMTWwK9zPLDRkHsEWDrnSo289FU_Ph_DDnEfPr-x/exec';
     function getSheetConfig() {
       const raw = localStorage.getItem(STORAGE_KEYS.sheetCfg);
       const cfg = raw ? loadJSON(STORAGE_KEYS.sheetCfg, { url: DEFAULT_SHEET_URL, token: '', autoSync: true }) : { url: DEFAULT_SHEET_URL, token: '', autoSync: true };
-      const url = String(cfg?.url ?? DEFAULT_SHEET_URL).trim();
-      return {
-        url,
-        token: String(cfg?.token || '').trim(),
-        autoSync: cfg?.autoSync !== false,
-      };
+      return { url: String(cfg?.url ?? DEFAULT_SHEET_URL).trim(), token: String(cfg?.token || '').trim(), autoSync: cfg?.autoSync !== false };
     }
-
     function updateSyncUI(state, label) {
       const dot = document.getElementById('syncDot');
       const txt = document.getElementById('syncStatusText');
       if (!dot || !txt) return;
       txt.textContent = label;
-      const map = {
-        ok: 'bg-emerald-500',
-        sync: 'bg-blue-500 animate-pulse',
-        warn: 'bg-rose-500',
-        local: 'bg-slate-400',
-        idle: 'bg-amber-400',
-      };
+      const map = { ok: 'bg-emerald-500', sync: 'bg-blue-500 animate-pulse', warn: 'bg-rose-500', local: 'bg-slate-400', idle: 'bg-amber-400' };
       dot.className = `inline-block w-2.5 h-2.5 rounded-full ${map[state] || 'bg-amber-400'}`;
     }
-
     function openSheetModal() {
       const cfg = getSheetConfig();
       document.getElementById('cfgSheetUrl').value = cfg.url;
@@ -1667,24 +1674,16 @@
       document.getElementById('cfgAutoSync').checked = cfg.autoSync;
       document.getElementById('sheetConfigModal').classList.remove('hidden');
     }
-
-    function closeSheetModal() {
-      document.getElementById('sheetConfigModal').classList.add('hidden');
-    }
-
+    function closeSheetModal() { document.getElementById('sheetConfigModal').classList.add('hidden'); }
     function saveSheetConfigAndSync() {
       const url = document.getElementById('cfgSheetUrl').value.trim();
       const token = document.getElementById('cfgSheetToken').value.trim();
       const autoSync = document.getElementById('cfgAutoSync').checked;
       saveJSON(STORAGE_KEYS.sheetCfg, { url, token, autoSync });
       closeSheetModal();
-      if (!url) {
-        updateSyncUI('local', 'الوضع: محلي فقط (لم يُربط Google Sheet بعد)');
-        return;
-      }
+      if (!url) { updateSyncUI('local', 'الوضع: محلي فقط (لم يُربط Google Sheet بعد)'); return; }
       syncFromSheet(true);
     }
-
     function clearSheetConfig() {
       saveJSON(STORAGE_KEYS.sheetCfg, { url: '', token: '', autoSync: true });
       document.getElementById('cfgSheetUrl').value = '';
@@ -1692,13 +1691,9 @@
       closeSheetModal();
       updateSyncUI('local', 'الوضع: محلي فقط (تم إزالة ربط Google Sheet)');
     }
-
     async function syncFromSheet(showAlert = false) {
       const cfg = getSheetConfig();
-      if (!cfg.url) {
-        if (showAlert) openSheetModal();
-        return;
-      }
+      if (!cfg.url) { if (showAlert) openSheetModal(); return; }
       updateSyncUI('sync', 'جاري سحب البيانات من Google Sheet...');
       try {
         const sep = cfg.url.includes('?') ? '&' : '?';
@@ -1707,30 +1702,17 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (!data || data.ok === false) throw new Error(data?.error || 'استجابة غير صالحة');
-
         if (data.settings && (Array.isArray(data.settings.roster) || Array.isArray(data.settings.violationTypes))) {
           settings = {
             roster: normalizeRoster(data.settings.roster ?? DEFAULT_ROSTER),
-            violationTypes: Array.isArray(data.settings.violationTypes) && data.settings.violationTypes.length
-              ? data.settings.violationTypes
-              : [...DEFAULT_VIOLATIONS],
+            violationTypes: Array.isArray(data.settings.violationTypes) && data.settings.violationTypes.length ? data.settings.violationTypes : [...DEFAULT_VIOLATIONS],
           };
           saveJSON(STORAGE_KEYS.settings, settings);
           applyStaffDefaults();
         }
-        if (Array.isArray(data.reports)) {
-          reports = data.reports;
-          selectedReportIds = new Set(reports.map(r => r.id));
-          saveJSON(STORAGE_KEYS.reports, reports);
-        }
-        if (Array.isArray(data.complaints)) {
-          complaints = data.complaints;
-          saveJSON(STORAGE_KEYS.complaints, complaints);
-        }
-        if (Array.isArray(data.deptReports)) {
-          deptReports = data.deptReports;
-          saveJSON(STORAGE_KEYS.deptReports, deptReports);
-        }
+        if (Array.isArray(data.reports)) { reports = data.reports; selectedReportIds = new Set(reports.map(r => r.id)); saveJSON(STORAGE_KEYS.reports, reports); }
+        if (Array.isArray(data.complaints)) { complaints = data.complaints; saveJSON(STORAGE_KEYS.complaints, complaints); }
+        if (Array.isArray(data.deptReports)) { deptReports = data.deptReports; saveJSON(STORAGE_KEYS.deptReports, deptReports); }
         renderAll();
         const nowTime = new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
         updateSyncUI('ok', `متزامن مع Google Sheet (آخر تحديث: ${nowTime})`);
@@ -1741,13 +1723,11 @@
         if (showAlert) alert('تعذر الاتصال بـ Google Sheet: ' + err.message);
       }
     }
-
     async function pushToSheet(action, payload) {
       const cfg = getSheetConfig();
       if (!cfg.url) return;
       updateSyncUI('sync', 'جاري حفظ التعديل في Google Sheet...');
       try {
-        // text/plain avoids CORS preflight issues with Apps Script Web Apps
         const res = await fetch(cfg.url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1763,17 +1743,11 @@
         updateSyncUI('warn', 'محفوظ محلياً — فشل الإرسال إلى Google Sheet');
       }
     }
-
     function renderAll() {
-      renderKPIs();
-      renderReportsTable();
-      renderComplaints();
-      renderExportSelection();
-      renderDeptReportsTable();
+      renderKPIs(); renderReportsTable(); renderComplaints(); renderExportSelection(); renderDeptReportsTable();
     }
     function escapeHTML(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeAttr(str) { return escapeHTML(str); }
-
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => safeCall(init, 'تعذر تهيئة التطبيق'));
     } else {
