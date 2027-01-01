@@ -29,13 +29,14 @@
     };
   </script>
   <style>
-    /* === SECTION: STYLES === */
     body { font-family: 'Cairo', sans-serif; }
     .tab-btn.active { background-color: #102a43; color: #ffffff; border-color: #102a43; }
     @media print { .no-print { display: none !important; } body { background: #fff !important; } }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
+  <div id="toastContainer" class="fixed bottom-4 left-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
   <header class="bg-brand-700 text-white shadow-md sticky top-0 z-40 no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -62,7 +63,6 @@
       </div>
     </div>
 
-    <!-- نافذة إعداد ربط Google Sheets -->
     <div id="sheetConfigModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 no-print">
       <div class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-xl border border-slate-200">
         <div class="flex items-center justify-between border-b pb-2">
@@ -113,7 +113,6 @@
       </div>
     </section>
 
-    <!-- الواجهة الرئيسية: خيارات التبويبات كبطاقات -->
     <section id="homeMenu" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 no-print">
       <button type="button" onclick="openSection('reports')" class="text-right bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-500 rounded-2xl p-5 shadow-sm transition flex flex-col gap-2">
         <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center font-extrabold text-base">1</div>
@@ -146,7 +145,6 @@
       </button>
     </section>
 
-    <!-- شريط الرجوع للقائمة الرئيسية يظهر فقط داخل القسم -->
     <div id="backToHomeBar" class="hidden flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-sm no-print">
       <button type="button" onclick="goHome()" class="px-4 py-2 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 transition">
         <span>↩</span>
@@ -155,7 +153,6 @@
       <span id="currentSectionTitle" class="text-xs sm:text-sm font-extrabold text-slate-700"></span>
     </div>
 
-    <!-- التبويب 1: إدخال التقرير اليومي -->
     <section id="tab-reports" class="tab-panel hidden space-y-5">
       <form id="reportForm" onsubmit="saveReport(event)" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
@@ -302,7 +299,6 @@
       </div>
     </section>
 
-    <!-- التبويب 2: التقارير -->
     <section id="tab-export" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
@@ -410,7 +406,6 @@
       </div>
     </section>
 
-    <!-- التبويب 3: الشكاوى (موحدة: إلكترونية + QR) -->
     <section id="tab-complaints" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
@@ -424,7 +419,6 @@
           </div>
         </div>
 
-        <!-- ملخص سريع للشكاوى -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
             <div class="text-slate-500 font-bold">إجمالي السجلات</div>
@@ -444,9 +438,7 @@
           </div>
         </div>
 
-        <!-- 3 بطاقات رئيسية: 1 توجيه الشكوى | 2 معالجة الشكوى | 3 تقرير الشكاوى -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- 1. توجيه الشكوى -->
           <form onsubmit="routeComplaintByNumber(event)" class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-3">
             <h3 class="text-sm font-extrabold text-sky-900 border-b border-sky-200 pb-2">1. توجيه الشكوى لشعبة</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -464,12 +456,11 @@
             </div>
           </form>
 
-          <!-- 2. معالجة الشكوى -->
           <form onsubmit="resolveComplaintByNumber(event)" class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
-            <h3 class="text-sm font-extrabold text-emerald-900 border-b border-emerald-200 pb-2">2. معالجة الشكوى</h3>
+            <h3 class="text-sm font-extrabold text-emerald-900 border-b border-emerald-200 pb-2">2. معالجة الشكوى (رقم الشكوى إلزامي — الباقي حسب المتوفر)</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               <div>
-                <label class="block font-bold mb-1">رقم الشكوى</label>
+                <label class="block font-bold mb-1">رقم الشكوى <span class="text-rose-600">*</span></label>
                 <input type="text" id="resolveCmpNum" required placeholder="مثال: 1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
               </div>
               <div>
@@ -477,13 +468,13 @@
                 <input type="text" id="resolveTicketNo" placeholder="اختياري" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
               </div>
               <div>
-                <label class="block font-bold mb-1">نوع الضبط / المعالجة</label>
+                <label class="block font-bold mb-1">نوع الضبط / المعالجة (اختياري)</label>
                 <input type="text" id="resolveType" placeholder="مثال: تنظيم ضبط / إنذار" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
               </div>
             </div>
             <div class="text-xs">
-              <label class="block font-bold mb-1">تفاصيل المعالجة / الإجراءات المتخذة</label>
-              <textarea id="resolveActionText" rows="2" required placeholder="اكتب الإجراء المتخذ أو نتيجة معالجة الشكوى..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+              <label class="block font-bold mb-1">تفاصيل المعالجة / الإجراءات المتخذة (اختياري)</label>
+              <textarea id="resolveActionText" rows="2" placeholder="اكتب الإجراء المتخذ أو اتركه فارغاً إذا لم يتوفر..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
             </div>
             <div class="flex justify-end">
               <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">حفظ المعالجة</button>
@@ -491,7 +482,6 @@
           </form>
         </div>
 
-        <!-- 3. تقرير الشكاوى -->
         <div class="rounded-xl border border-brand-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <h3 class="text-sm font-extrabold text-brand-800">3. تقرير الشكاوى</h3>
@@ -512,7 +502,6 @@
         </div>
       </div>
 
-      <!-- جدول عرض السجلات -->
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 id="cmpTableTitle" class="text-base font-extrabold text-brand-700">سجل الشكاوى الإلكترونية</h3>
@@ -537,7 +526,6 @@
       </div>
     </section>
 
-    <!-- التبويب 4: البيانات الثابتة -->
     <section id="tab-settings" class="tab-panel hidden space-y-5">
       <div id="settingsLockedNotice" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 text-sm font-bold">
         تعديل البيانات الثابتة متاح لمدير النظام فقط. اضغط «تبديل الصلاحية» في الشريط العلوي للوصول.
@@ -593,7 +581,6 @@
       </div>
     </section>
 
-    <!-- التبويب 5: تقارير الدوائر -->
     <section id="tab-departments" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-6">
         <div class="border-b pb-3"><h2 class="text-base sm:text-lg font-extrabold text-brand-700">تقارير الدوائر</h2></div>
@@ -668,7 +655,6 @@
       </div>
     </section>
 
-    <!-- نافذة تأكيد التوجيه / المعالجة المسبقة -->
     <div id="cmpConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 no-print">
       <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl border border-slate-200">
         <div class="flex items-center justify-between border-b pb-2.5">
@@ -685,7 +671,6 @@
   </main>
 
   <script>
-    /* === SECTION: CONFIG & CONSTANTS === */
     const STORAGE_KEYS = {
       reports: 'idlib_planning_reports_v2',
       complaints: 'idlib_planning_complaints_v1',
@@ -721,6 +706,24 @@
     let deptReports = loadJSON(STORAGE_KEYS.deptReports, []);
     let selectedReportIds = new Set();
 
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-800 text-white border-emerald-600',
+        warn: 'bg-rose-800 text-white border-rose-600',
+        info: 'bg-slate-900 text-white border-slate-700',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold shadow-lg transition-opacity duration-300 ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
     function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
     function loadJSON(key, fallback) {
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : deepClone(fallback); } catch (e) { return deepClone(fallback); }
@@ -729,7 +732,6 @@
     function escapeHTML(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeAttr(str) { return escapeHTML(str); }
 
-    /* === SECTION: STATE & INIT === */
     function init() {
       settings.roster = normalizeRoster(settings.roster);
       populateBranches();
@@ -818,8 +820,6 @@
       document.getElementById('homeMenu')?.classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    function switchTab(tabName) { openSection(tabName); }
 
     function sumInputs(ids) {
       return ids.reduce((acc, id) => {
@@ -917,7 +917,7 @@
       }
     }
     function collectClosures() {
-      return Array.from(document.querySelectorAll('#closureBoxes .closure-row')).map((row, idx) => ({
+      return Array.from(document.querySelectorAll('#closureBoxes .closure-row')).map(row => ({
         entity: (row.querySelector('.closure-entity')?.value || '').trim(),
         legalDoc: (row.querySelector('.closure-doc')?.value || '').trim(),
       })).filter(x => x.entity || x.legalDoc);
@@ -954,7 +954,7 @@
       e.target.reset();
       document.getElementById('repDate').value = '2026-12-31';
       applyStaffDefaults(); resetFormLists();
-      alert('تم حفظ التقرير/المهمة بنجاح.');
+      showToast('تم حفظ التقرير/المهمة بنجاح.', 'success');
     }
     function deleteReport(id) {
       if (currentRole !== 'admin') return;
@@ -979,7 +979,7 @@
       updateAutoTotals();
     }
 
-    let complaintMode = 'elec'; // 'elec' | 'qr'
+    let complaintMode = 'elec';
 
     function setComplaintMode(mode) {
       complaintMode = mode === 'qr' ? 'qr' : 'elec';
@@ -1073,7 +1073,7 @@
       renderKPIs();
       pushToSheet('route_complaint', { sourceType: complaintMode, number: num, branch, routedAt: today });
       document.getElementById('routeCmpNum').value = '';
-      alert(`تم توجيه الشكوى رقم ${num} إلى شعبة ${branch}.`);
+      showToast(`تم توجيه الشكوى رقم ${num} إلى شعبة ${branch}.`, 'success');
     }
 
     async function resolveComplaintByNumber(e) {
@@ -1082,7 +1082,7 @@
       const ticketNo = String(document.getElementById('resolveTicketNo').value || '').trim();
       const ticketType = String(document.getElementById('resolveType').value || '').trim();
       const action = String(document.getElementById('resolveActionText').value || '').trim();
-      if (!num || !action) return;
+      if (!num) return;
 
       let found = complaints.find(
         c => (c.sourceType || 'elec') === complaintMode &&
@@ -1098,18 +1098,21 @@
         ].filter(Boolean);
         const ok = await askCmpConfirm(
           'توجد معالجة سابقة للشكوى',
-          `الشكوى رقم (${num}) لها معالجة مسجلة مسبقاً:\n${existingParts.join('\n')}\n\nهل تريد المتابعة واستبدالها أم إلغاء العملية؟`
+          `الشكوى رقم (${num}) لها معالجة مسجلة مسبقاً:\n${existingParts.join('\n')}\n\nهل تريد المتابعة وتحديث الحقول المتوفرة أم إلغاء العملية؟`
         );
         if (!ok) return;
       }
 
       const today = new Date().toISOString().slice(0, 10);
+      const hasAnyField = Boolean(ticketNo || ticketType || action);
+      const nextStatus = hasAnyField ? 'تم المعالجة' : (found?.treatmentStatus || 'قيد المعالجة');
+
       if (found) {
-        found.ticketNo = ticketNo || found.ticketNo || '';
-        found.ticketType = ticketType || found.ticketType || '';
-        found.action = action;
-        found.treatmentStatus = 'تم المعالجة';
-        found.resolvedAt = today;
+        if (ticketNo) found.ticketNo = ticketNo;
+        if (ticketType) found.ticketType = ticketType;
+        if (action) found.action = action;
+        found.treatmentStatus = nextStatus;
+        if (hasAnyField) found.resolvedAt = today;
       } else {
         found = {
           id: `${complaintMode === 'qr' ? 'QR' : 'EL'}-${num}`,
@@ -1121,26 +1124,37 @@
           complainant: '',
           address: '',
           desc: '',
-          treatmentStatus: 'تم المعالجة',
+          treatmentStatus: nextStatus,
           action,
           ticketNo,
           ticketType,
           routedAt: '',
-          resolvedAt: today,
+          resolvedAt: hasAnyField ? today : '',
           createdAt: today,
           status: 'active',
         };
         complaints.unshift(found);
       }
+
+      const sheetPayload = {
+        sourceType: complaintMode,
+        number: num,
+        treatmentStatus: nextStatus,
+      };
+      if (ticketNo) sheetPayload.ticketNo = ticketNo;
+      if (ticketType) sheetPayload.ticketType = ticketType;
+      if (action) sheetPayload.action = action;
+      if (hasAnyField) sheetPayload.resolvedAt = today;
+
       saveJSON(STORAGE_KEYS.complaints, complaints);
       renderComplaints();
       renderKPIs();
-      pushToSheet('resolve_complaint', { sourceType: complaintMode, number: num, ticketNo, ticketType, action, resolvedAt: today });
+      pushToSheet('resolve_complaint', sheetPayload);
       document.getElementById('resolveCmpNum').value = '';
       document.getElementById('resolveTicketNo').value = '';
       document.getElementById('resolveType').value = '';
       document.getElementById('resolveActionText').value = '';
-      alert(`تم حفظ معالجة الشكوى رقم ${num}.`);
+      showToast(`تم حفظ معالجة الشكوى رقم ${num}.`, 'success');
     }
 
     function generateComplaintsReportText() {
@@ -1176,7 +1190,7 @@
       const ta = document.getElementById('complaintsReportOutput');
       if (!ta.value.trim()) generateComplaintsReportText();
       navigator.clipboard?.writeText(ta.value);
-      alert('تم نسخ تقرير الشكاوى.');
+      showToast('تم نسخ تقرير الشكاوى.', 'info');
     }
 
     function renderComplaints() {
@@ -1268,9 +1282,8 @@
     function toggleReportSelect(id, c) { c ? selectedReportIds.add(id) : selectedReportIds.delete(id); renderExportSelection(); }
     function setSelectedAll(s) { getFilteredReports().forEach(r => s ? selectedReportIds.add(r.id) : selectedReportIds.delete(r.id)); renderExportSelection(); }
     function clearTextReport() { document.getElementById('textReportOutput').value = ''; }
-    function copyTextReport() { const ta = document.getElementById('textReportOutput'); if (!ta.value.trim()) generateTextReport(); navigator.clipboard?.writeText(ta.value); alert('تم نسخ التقرير.'); }
+    function copyTextReport() { const ta = document.getElementById('textReportOutput'); if (!ta.value.trim()) generateTextReport(); navigator.clipboard?.writeText(ta.value); showToast('تم نسخ التقرير.', 'info'); }
 
-    /* === SECTION: REPORT_BUILDER === */
     function formatArabicDayAndDate(isoDate) {
       if (!isoDate) return { dayName: 'الخميس', dateStr: '31 / 12 / 2026' };
       const parts = String(isoDate).split('-');
@@ -1364,7 +1377,7 @@
 
       const selected = reports.filter(r => selectedReportIds.has(r.id));
       if (!selected.length) {
-        alert('يرجى تحديد سجل واحد على الأقل لتوليد التقرير اليومي.');
+        showToast('يرجى تحديد سجل واحد على الأقل لتوليد التقرير اليومي.', 'warn');
         return;
       }
 
@@ -1434,12 +1447,10 @@
       document.getElementById('textReportOutput').value = lines.join('\n');
     }
 
-    /* === SECTION: EXCEL_EXPORT === */
-    // تصدير إكسل منسّق بالكامل عبر ExcelJS (الصف 1 و 2 فقط بولد + حدود واضحة للجدول)
     async function downloadSelectedExcel() {
       const selected = reports.filter(r => selectedReportIds.has(r.id));
-      if (!selected.length) { alert('يرجى اختيار سجل واحد على الأقل.'); return; }
-      if (typeof ExcelJS === 'undefined') { alert('مكتبة التنسيق ExcelJS غير محملة حالياً.'); return; }
+      if (!selected.length) { showToast('يرجى اختيار سجل واحد على الأقل.', 'warn'); return; }
+      if (typeof ExcelJS === 'undefined') { showToast('مكتبة التنسيق ExcelJS غير محملة حالياً.', 'warn'); return; }
 
       const sorted = [...selected].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
       const from = document.getElementById('filterFrom')?.value || '';
@@ -1549,7 +1560,6 @@
         });
       }
 
-      // احتواء تلقائي بالعرض لكل عمود بناءً على أطول نص (مع مراعاة العنوان المدمج)
       const minWidths = [16, 22, 15, 28, 18, 18, 30, 24, 24];
       const maxWidths = [28, 32, 22, 38, 26, 26, 65, 42, 48];
       for (let colIdx = 0; colIdx < 9; colIdx++) {
@@ -1574,9 +1584,9 @@
       const total = ['slAwassMale','slAwassFemale','slGoats','slCattle','slCamels','slHorses'].reduce((s, id) => s + (Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0)), 0);
       const el = document.getElementById('slTotalSlaughter'); if (el) el.value = total;
     }
-    function saveSlaughterReport(e) { e.preventDefault(); updateSlaughterTotals(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), slaughter: { from: slFrom.value, to: slTo.value, awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'), goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'), revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'), total: num('slTotalSlaughter') } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير المسالخ.'); }
-    function saveRegistryReport(e) { e.preventDefault(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), registry: { from: regFrom.value, to: regTo.value, revenue: num('regRevenue'), ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') }, co: { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') } } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير السجل التجاري.'); }
-    function saveLegalReport(e) { e.preventDefault(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), legal: { from: legFrom.value, to: legTo.value, judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'), sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount') } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير القانونية.'); }
+    function saveSlaughterReport(e) { e.preventDefault(); updateSlaughterTotals(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), slaughter: { from: slFrom.value, to: slTo.value, awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'), goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'), revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'), total: num('slTotalSlaughter') } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); showToast('تم حفظ تقرير المسالخ.', 'success'); }
+    function saveRegistryReport(e) { e.preventDefault(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), registry: { from: regFrom.value, to: regTo.value, revenue: num('regRevenue'), ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') }, co: { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') } } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); showToast('تم حفظ تقرير السجل التجاري.', 'success'); }
+    function saveLegalReport(e) { e.preventDefault(); const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0); const rec = { id: 'DEPT-' + Date.now(), legal: { from: legFrom.value, to: legTo.value, judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'), sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount') } }; deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); showToast('تم حفظ تقرير القانونية.', 'success'); }
     function renderDeptReportsTable() {
       slaughterList.innerHTML = deptReports.filter(d => d.slaughter).map(d => `<div class="p-2 border rounded">${d.slaughter.from} ← ${d.slaughter.to} | مجموع: <b>${d.slaughter.total}</b></div>`).join('') || 'لا توجد سجلات.';
       registryList.innerHTML = deptReports.filter(d => d.registry).map(d => `<div class="p-2 border rounded">${d.registry.from} ← ${d.registry.to}</div>`).join('') || 'لا توجد سجلات.';
@@ -1617,10 +1627,10 @@
     function saveSettings() {
       if (currentRole !== 'admin') return;
       settings = { roster: collectRosterFromDOM(), violationTypes: cfgViolations.value.split('\n').map(s => s.trim()).filter(Boolean) };
-      saveJSON(STORAGE_KEYS.settings, settings); applyStaffDefaults(); pushToSheet('save_settings', settings); alert('تم حفظ البيانات الثابتة.');
+      saveJSON(STORAGE_KEYS.settings, settings); applyStaffDefaults(); pushToSheet('save_settings', settings); showToast('تم حفظ البيانات الثابتة.', 'success');
     }
     function exportSettingsJSON() { const b = new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'idlib_planning_settings.json'; a.click(); URL.revokeObjectURL(u); }
-    function importSettingsJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const imp = JSON.parse(r.result); settings = { roster: normalizeRoster(imp.roster ?? DEFAULT_ROSTER), violationTypes: Array.isArray(imp.violationTypes) && imp.violationTypes.length ? imp.violationTypes : [...DEFAULT_VIOLATIONS] }; saveJSON(STORAGE_KEYS.settings, settings); renderSettingsForm(); applyStaffDefaults(); } catch { alert('ملف غير صالح.'); } }; r.readAsText(f); }
+    function importSettingsJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const imp = JSON.parse(r.result); settings = { roster: normalizeRoster(imp.roster ?? DEFAULT_ROSTER), violationTypes: Array.isArray(imp.violationTypes) && imp.violationTypes.length ? imp.violationTypes : [...DEFAULT_VIOLATIONS] }; saveJSON(STORAGE_KEYS.settings, settings); renderSettingsForm(); applyStaffDefaults(); } catch { showToast('ملف غير صالح.', 'warn'); } }; r.readAsText(f); }
 
     function renderReportsTable() {
       document.getElementById('reportsTableBody').innerHTML = reports.map(r => `<tr><td class="p-2.5">${escapeHTML(r.date)}</td><td class="p-2.5 font-bold">${escapeHTML(r.branch)}</td><td class="p-2.5">${escapeHTML(r.shift || '-')}</td><td class="p-2.5">${escapeHTML(r.location || '-')}</td><td class="p-2.5">${r.fieldStaff ?? 0}</td><td class="p-2.5">${r.visited ?? 0}</td><td class="p-2.5">${r.totalSamples ?? 0} (${r.foodSamples?.total ?? 0}/${r.nonFoodSamples?.total ?? 0})</td><td class="p-2.5">${r.violations?.total ?? 0}</td><td class="p-2.5">${currentRole === 'admin' ? `<button onclick="deleteReport('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>` : '-'}</td></tr>`).join('') || `<tr><td colspan="9" class="p-4 text-center text-slate-400">لا توجد تقارير.</td></tr>`;
@@ -1633,7 +1643,6 @@
       kpiArchived.textContent = complaints.filter(c => c.status === 'archived_deleted').length;
     }
 
-    /* === SECTION: SHEET_SYNC === */
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbz_QaGqZ3nnPzCXYf0kNFqJn5BONMTWwK9zPLDRkHsEWDrnSo289FU_Ph_DDnEfPr-x/exec';
     function getSheetConfig() { const raw = localStorage.getItem(STORAGE_KEYS.sheetCfg); const cfg = raw ? loadJSON(STORAGE_KEYS.sheetCfg, { url: DEFAULT_SHEET_URL, token: '', autoSync: true }) : { url: DEFAULT_SHEET_URL, token: '', autoSync: true }; return { url: String(cfg?.url ?? DEFAULT_SHEET_URL).trim(), token: String(cfg?.token || '').trim(), autoSync: cfg?.autoSync !== false }; }
     function updateSyncUI(state, label) { syncStatusText.textContent = label; const map = { ok: 'bg-emerald-500', sync: 'bg-blue-500 animate-pulse', warn: 'bg-rose-500', local: 'bg-slate-400', idle: 'bg-amber-400' }; syncDot.className = `inline-block w-2.5 h-2.5 rounded-full ${map[state] || 'bg-amber-400'}`; }
@@ -1641,25 +1650,43 @@
     function closeSheetModal() { sheetConfigModal.classList.add('hidden'); }
     function saveSheetConfigAndSync() { saveJSON(STORAGE_KEYS.sheetCfg, { url: cfgSheetUrl.value.trim(), token: cfgSheetToken.value.trim(), autoSync: cfgAutoSync.checked }); closeSheetModal(); syncFromSheet(true); }
     function clearSheetConfig() { saveJSON(STORAGE_KEYS.sheetCfg, { url: '', token: '', autoSync: true }); closeSheetModal(); updateSyncUI('local', 'الوضع: محلي فقط'); }
-    async function syncFromSheet(showAlert = false) {
-      const cfg = getSheetConfig(); if (!cfg.url) { if (showAlert) openSheetModal(); return; }
+
+    async function syncFromSheet(showToastNotice = false) {
+      const cfg = getSheetConfig(); if (!cfg.url) { if (showToastNotice) openSheetModal(); return; }
       updateSyncUI('sync', 'جاري المزامنة...');
       try {
         const sep = cfg.url.includes('?') ? '&' : '?';
         const res = await fetch(`${cfg.url}${sep}action=pull${cfg.token ? '&token=' + encodeURIComponent(cfg.token) : ''}`);
         const data = await res.json();
+        if (data && data.ok === false) throw new Error(data.error || 'فشل المزامنة');
         if (data?.settings) { settings = { roster: normalizeRoster(data.settings.roster ?? DEFAULT_ROSTER), violationTypes: Array.isArray(data.settings.violationTypes) && data.settings.violationTypes.length ? data.settings.violationTypes : [...DEFAULT_VIOLATIONS] }; saveJSON(STORAGE_KEYS.settings, settings); applyStaffDefaults(); }
         if (Array.isArray(data?.reports)) { reports = data.reports; selectedReportIds = new Set(reports.map(r => r.id)); saveJSON(STORAGE_KEYS.reports, reports); }
         if (Array.isArray(data?.complaints)) { complaints = data.complaints; saveJSON(STORAGE_KEYS.complaints, complaints); }
         if (Array.isArray(data?.deptReports)) { deptReports = data.deptReports; saveJSON(STORAGE_KEYS.deptReports, deptReports); }
         renderAll(); updateSyncUI('ok', 'متزامن مع Google Sheet');
-        if (showAlert) alert('تمت المزامنة بنجاح.');
-      } catch (e) { updateSyncUI('warn', 'تعذر المزامنة — عرض محلي'); if (showAlert) alert('خطأ: ' + e.message); }
+        if (showToastNotice) showToast('تمت المزامنة مع Google Sheet.', 'success');
+      } catch (e) {
+        updateSyncUI('warn', 'تعذر المزامنة — عرض محلي');
+        if (showToastNotice) showToast('تعذر المزامنة: ' + e.message, 'warn');
+      }
     }
+
     async function pushToSheet(action, payload) {
       const cfg = getSheetConfig(); if (!cfg.url) return;
-      try { await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: cfg.token, payload }) }); } catch (e) { console.error(e); }
+      try {
+        const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: cfg.token, payload }) });
+        const data = await res.json();
+        if (data && data.ok === false) {
+          showToast('تنبيه من الشيت: ' + (data.error || 'فشل الحفظ'), 'warn');
+        } else {
+          showToast('تمت المزامنة مع الشيت.', 'success');
+        }
+      } catch (e) {
+        console.error(e);
+        showToast('تعذر إرسال التعديل إلى الشيت.', 'warn');
+      }
     }
+
     function renderAll() { renderKPIs(); renderReportsTable(); renderComplaints(); renderExportSelection(); renderDeptReportsTable(); }
     window.addEventListener('error', (ev) => {
       const b = document.getElementById('runtimeErrorBanner');
