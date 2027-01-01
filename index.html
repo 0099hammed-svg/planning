@@ -500,7 +500,11 @@
         <div class="rounded-xl border border-brand-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <h3 class="text-sm font-extrabold text-brand-800">3. تقرير الشكاوى</h3>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="cmpReportType" onchange="toggleCmpReportTypeUI()" class="rounded-lg border border-brand-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-brand-800">
+                <option value="unprocessed_img">النوع 1: الشكاوى غير المعالجة (إلكترونية + QR — صورة مجمعة حسب الشعبة)</option>
+                <option value="summary_date">النوع 2: تقارير منوعة حسب التاريخ (أعداد نصية — إلكترونية و QR)</option>
+              </select>
               <select id="cmpReportBranchFilter" onchange="renderComplaints()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold">
                 <option value="ALL">كل الشعب</option>
               </select>
@@ -509,11 +513,20 @@
                 <option value="pending">قيد المعالجة</option>
                 <option value="resolved">تمت المعالجة</option>
               </select>
-              <button type="button" onclick="generateComplaintsReportText()" class="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-bold">توليد التقرير</button>
-              <button type="button" onclick="copyComplaintsReportText()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">نسخ النص</button>
             </div>
           </div>
-          <textarea id="complaintsReportOutput" rows="7" readonly placeholder="اضغط «توليد التقرير» لعرض ملخص الشكاوى جاهزاً للنسخ..." class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs leading-relaxed font-cairo"></textarea>
+          <div id="cmpDateRangeBar" class="hidden flex flex-wrap items-center gap-3 text-xs bg-white border border-slate-200 rounded-xl p-2.5">
+            <label class="font-bold">من تاريخ: <input type="date" id="cmpDateFrom" class="rounded-lg border border-slate-300 px-2 py-1 text-xs" /></label>
+            <label class="font-bold">إلى تاريخ: <input type="date" id="cmpDateTo" class="rounded-lg border border-slate-300 px-2 py-1 text-xs" /></label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="generateComplaintsReportText()" class="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-bold">توليد التقرير</button>
+              <button type="button" onclick="copyComplaintsReportText()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">نسخ النص</button>
+              <button type="button" id="cmpExportImgBtn" onclick="exportUnprocessedComplaintsImage()" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">تصدير صورة الشكاوى غير المعالجة</button>
+            </div>
+          </div>
+          <textarea id="complaintsReportOutput" rows="8" readonly placeholder="اختر نوع التقرير واضغط «توليد التقرير»..." class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs leading-relaxed font-cairo"></textarea>
         </div>
       </div>
 
@@ -1157,33 +1170,188 @@
       showToast(`تم حفظ معالجة الشكوى رقم ${num}`);
     }
 
-    function generateComplaintsReportText() {
-      const list = getComplaintTypeList();
+    function toggleCmpReportTypeUI() {
+      const t = document.getElementById('cmpReportType')?.value || 'unprocessed_img';
+      const dateBar = document.getElementById('cmpDateRangeBar');
+      const imgBtn = document.getElementById('cmpExportImgBtn');
+      if (dateBar) dateBar.classList.toggle('hidden', t !== 'summary_date');
+      if (imgBtn) imgBtn.classList.toggle('hidden', t !== 'unprocessed_img');
+    }
+
+    function extractCmpDateISO(c) {
+      const raw = String(c.createdAt || c.date || '').trim();
+      if (!raw) return '';
+      const isoMatch = raw.match(/(\d{4}-\d{2}-\d{2})/);
+      if (isoMatch) return isoMatch[1];
+      const d = new Date(raw);
+      if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      return raw.slice(0, 10);
+    }
+
+    function isComplaintResolved(c) {
+      return String(c.treatmentStatus || '').includes('تم');
+    }
+
+    function buildUnprocessedComplaintsRows() {
       const branchF = document.getElementById('cmpReportBranchFilter')?.value || 'ALL';
-      const statusF = document.getElementById('cmpReportStatusFilter')?.value || 'ALL';
-      const filtered = list.filter(c => {
-        const bOk = branchF === 'ALL' || c.branch === branchF;
-        const isRes = String(c.treatmentStatus || '').includes('تم');
-        const sOk = statusF === 'ALL' || (statusF === 'resolved' ? isRes : !isRes);
-        return bOk && sOk;
-      });
-      const total = filtered.length;
-      const resolved = filtered.filter(c => String(c.treatmentStatus || '').includes('تم')).length;
-      const pending = total - resolved;
-      const byBranch = {};
-      filtered.forEach(c => {
+      const pending = complaints.filter(c => {
+        if (c.status === 'archived_deleted') return false;
+        if (isComplaintResolved(c)) return false;
         const b = c.branch || 'غير موجّهة';
-        byBranch[b] = (byBranch[b] || 0) + 1;
+        if (branchF !== 'ALL' && b !== branchF) return false;
+        return true;
       });
-      const label = complaintMode === 'qr' ? 'شكاوي QR' : 'الشكاوى الإلكترونية';
+
+      const branchOrder = [...BRANCHES, 'غير موجّهة'];
+      const grouped = new Map();
+      pending.forEach(c => {
+        const b = c.branch || 'غير موجّهة';
+        if (!grouped.has(b)) grouped.set(b, []);
+        grouped.get(b).push(c);
+      });
+
+      const orderedBranches = Array.from(grouped.keys()).sort((a, b) => {
+        const ia = branchOrder.indexOf(a);
+        const ib = branchOrder.indexOf(b);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+
+      const rows = [];
+      let seq = 1;
+      orderedBranches.forEach(branch => {
+        const items = grouped.get(branch) || [];
+        items.sort((a, b) => {
+          const ta = (a.sourceType || 'elec') === 'elec' ? 0 : 1;
+          const tb = (b.sourceType || 'elec') === 'elec' ? 0 : 1;
+          if (ta !== tb) return ta - tb;
+          return String(a.number || a.id).localeCompare(String(b.number || b.id), 'ar', { numeric: true });
+        });
+        items.forEach(c => {
+          rows.push({
+            seq: seq++,
+            type: (c.sourceType || 'elec') === 'qr' ? 'QR' : 'إلكترونية',
+            branch,
+            number: String(c.number || c.id || ''),
+            date: extractCmpDateISO(c) || '-',
+          });
+        });
+      });
+      return rows;
+    }
+
+    function generateComplaintsReportText() {
+      const reportType = document.getElementById('cmpReportType')?.value || 'unprocessed_img';
+
+      if (reportType === 'summary_date') {
+        const from = document.getElementById('cmpDateFrom')?.value || '';
+        const to = document.getElementById('cmpDateTo')?.value || '';
+        const inRange = (c) => {
+          const d = extractCmpDateISO(c);
+          if (!from && !to) return true;
+          if (!d) return false;
+          if (from && d < from) return false;
+          if (to && d > to) return false;
+          return true;
+        };
+        const elecList = complaints.filter(c => (c.sourceType || 'elec') === 'elec' && c.status !== 'archived_deleted' && inRange(c));
+        const qrList = complaints.filter(c => (c.sourceType || 'elec') === 'qr' && c.status !== 'archived_deleted' && inRange(c));
+
+        const elecResolved = elecList.filter(isComplaintResolved).length;
+        const qrResolved = qrList.filter(isComplaintResolved).length;
+        const periodLabel = (from || to) ? `من ${from || '...'} إلى ${to || '...'}` : 'كافة التواريخ';
+
+        const lines = [
+          'مديرية التجارة الداخلية وحماية المستهلك في محافظة إدلب',
+          `تقرير الشكاوى (${periodLabel})`,
+          '— الشكاوى الإلكترونية —',
+          `عدد الشكاوى: ${elecList.length} | معالج منها: ${elecResolved} | غير معالج منها: ${elecList.length - elecResolved}`,
+          '— شكاوى QR —',
+          `عدد الشكاوى: ${qrList.length} | معالج منها: ${qrResolved} | غير معالج منها: ${qrList.length - qrResolved}`,
+        ];
+        document.getElementById('complaintsReportOutput').value = lines.join('\\n');
+        return;
+      }
+
+      const rows = buildUnprocessedComplaintsRows();
       const lines = [
         'مديرية التجارة الداخلية وحماية المستهلك في محافظة إدلب',
-        `تقرير ${label}`,
-        `الإجمالي: ${total} | تمت المعالجة: ${resolved} | قيد المعالجة: ${pending}`,
-        '— التوزيع حسب الشعبة —',
-        ...Object.entries(byBranch).map(([b, cnt]) => `* ${b}: ${cnt}`),
+        `الشكاوى غير المعالجة (إلكترونية + QR) — العدد: ${rows.length}`,
+        'التسلسل | النوع | الشعبة | رقم الشكوى | التاريخ',
+        ...rows.map(r => `${r.seq} | ${r.type} | ${r.branch} | ${r.number} | ${r.date}`),
       ];
-      document.getElementById('complaintsReportOutput').value = lines.join('\n');
+      document.getElementById('complaintsReportOutput').value = lines.join('\\n');
+    }
+
+    function exportUnprocessedComplaintsImage() {
+      const rows = buildUnprocessedComplaintsRows();
+      if (!rows.length) {
+        showToast('لا توجد شكاوى غير معالجة لتصديرها كصورة', 'warn');
+        return;
+      }
+
+      const colWidths = [90, 140, 190, 160, 170];
+      const width = colWidths.reduce((a, b) => a + b, 0) + 60;
+      const headerH = 96;
+      const tableHeadH = 48;
+      const rowH = 40;
+      const height = headerH + tableHeadH + rows.length * rowH + 40;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.direction = 'rtl';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = '#102a43';
+      ctx.fillRect(30, 20, width - 60, 64);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`الشكاوى غير المعالجة (إلكترونية و QR) — الإجمالي: ${rows.length}`, width / 2, 52);
+
+      const headers = ['تسلسل', 'نوع الشكوى', 'الشعبة', 'رقم الشكوى', 'التاريخ'];
+      let x = width - 30;
+      ctx.font = 'bold 16px Cairo, sans-serif';
+      headers.forEach((h, i) => {
+        const w = colWidths[i];
+        x -= w;
+        ctx.fillStyle = '#d9e2ec';
+        ctx.fillRect(x, headerH, w, tableHeadH);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x, headerH, w, tableHeadH);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(h, x + w / 2, headerH + tableHeadH / 2);
+      });
+
+      ctx.font = '15px Cairo, sans-serif';
+      rows.forEach((r, idx) => {
+        const y = headerH + tableHeadH + idx * rowH;
+        const vals = [String(r.seq), r.type, r.branch, r.number, r.date];
+        const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+        let rx = width - 30;
+        vals.forEach((val, i) => {
+          const w = colWidths[i];
+          rx -= w;
+          ctx.fillStyle = bg;
+          ctx.fillRect(rx, y, w, rowH);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(rx, y, w, rowH);
+          ctx.fillStyle = '#1e293b';
+          ctx.fillText(val, rx + w / 2, y + rowH / 2);
+        });
+      });
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `الشكاوى_غير_المعالجة_${new Date().toISOString().slice(0, 10)}.png`;
+      a.click();
+      showToast('تم تصدير صورة الشكاوى غير المعالجة');
     }
 
     function copyComplaintsReportText() {
