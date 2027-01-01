@@ -353,7 +353,7 @@
                   <th class="p-2.5">الحالة</th>
                   <th class="p-2.5">التاريخ</th>
                   <th class="p-2.5">الشعبة</th>
-                  <th class="p-2.5">الدورية / الموقع</th>
+                  <th class="p-2.5">عدد الدوريات</th>
                   <th class="p-2.5">إغلاقات</th>
                   <th class="p-2.5">عدلية</th>
                   <th class="p-2.5">غذائية</th>
@@ -371,6 +371,7 @@
             <button type="button" onclick="downloadSelectedCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">تصدير إكسل (CSV)</button>
             <button type="button" onclick="generateTextReport()" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">توليد التقرير</button>
             <button type="button" onclick="copyTextReport()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold">نسخ النص</button>
+            <button type="button" onclick="clearTextReport()" class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-sm font-bold">تصفير التقرير</button>
           </div>
         </div>
 
@@ -1137,7 +1138,7 @@
             <td class="p-2.5 whitespace-nowrap">${badge}</td>
             <td class="p-2.5">${escapeHTML(r.date)}</td>
             <td class="p-2.5">${escapeHTML(r.branch)}</td>
-            <td class="p-2.5 font-bold">${escapeHTML(r.title)}</td>
+            <td class="p-2.5 font-bold text-brand-800">${r.patrols ?? 0}</td>
             <td class="p-2.5 font-bold text-rose-700">${cCount}</td>
             <td class="p-2.5">${r.violations?.total ?? 0}</td>
             <td class="p-2.5 text-emerald-700 font-bold">${r.foodSamples?.total ?? 0}</td>
@@ -1155,39 +1156,88 @@
       if (el) el.textContent = `المحدد: ${reports.filter(r => selectedReportIds.has(r.id)).length} سجل`;
     }
 
+    function formatArabicDayDate(isoDate) {
+      if (!isoDate) return '-';
+      const parts = String(isoDate).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
+      const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const dayName = days[dt.getUTCDay()] || '';
+      const d = String(parts[2]).padStart(2, '0');
+      const m = String(parts[1]).padStart(2, '0');
+      const y = parts[0];
+      return `${dayName} ${d} / ${m} / ${y}`;
+    }
+
+    function clearTextReport() {
+      const ta = document.getElementById('textReportOutput');
+      if (ta) ta.value = '';
+    }
+
     function buildConsumerMergedText(list, from, to) {
-      const patrols = list.reduce((s, r) => s + (r.patrols || 0), 0);
-      const inspectors = list.reduce((s, r) => s + (r.fieldStaff || 0), 0);
-      const visited = list.reduce((s, r) => s + (r.visited || 0), 0);
-      const foodTotal = list.reduce((s, r) => s + (r.foodSamples?.total || 0), 0);
-      const nonFoodTotal = list.reduce((s, r) => s + (r.nonFoodSamples?.total || 0), 0);
+      const sorted = [...list].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      const lastDate = to || (sorted[sorted.length - 1]?.date) || from || '';
+      const patrols = list.reduce((s, r) => s + (parseInt(r.patrols, 10) || 0), 0);
+      const patrolLines = list.map(r => {
+        const loc = (r.location || r.title || '').trim();
+        return `* دورية في ${loc || '-'}`;
+      });
+
+      const { adminCount, basicCount } = getRosterCounts();
+      const inspectors = list.reduce((s, r) => s + (parseInt(r.fieldStaff, 10) || 0), 0);
+      const visited = list.reduce((s, r) => s + (parseInt(r.visited, 10) || 0), 0);
+
+      const foodTotal = list.reduce((s, r) => s + (parseInt(r.foodSamples?.total, 10) || 0), 0);
+      const nonFoodTotal = list.reduce((s, r) => s + (parseInt(r.nonFoodSamples?.total, 10) || 0), 0);
       const totalSamples = foodTotal + nonFoodTotal;
-      const foodItems = list.flatMap(r => (r.foodSamples?.items || []).map(x => `* ${x.name} (${r.branch})`));
-      const nonFoodItems = list.flatMap(r => (r.nonFoodSamples?.items || []).map(x => `* ${x.name} (${r.branch})`));
+
+      const sampleNames = [];
+      list.forEach(r => {
+        (r.foodSamples?.items || []).forEach(x => { if (x?.name) sampleNames.push(String(x.name).trim()); });
+        (r.nonFoodSamples?.items || []).forEach(x => { if (x?.name) sampleNames.push(String(x.name).trim()); });
+      });
+      const sampleCountMap = new Map();
+      sampleNames.forEach(n => sampleCountMap.set(n, (sampleCountMap.get(n) || 0) + 1));
+      const sampleLines = Array.from(sampleCountMap.entries()).map(([name, cnt]) =>
+        cnt > 1 ? `* ${name} عدد (${cnt})` : `* ${name}`
+      );
+
+      const closures = list.flatMap(r =>
+        normalizeClosures(r.closures).map(cl => {
+          const docPart = cl.legalDoc ? ` رقم الضبط /${cl.legalDoc}/` : '';
+          return `# تم إغلاق ${cl.entity} بناء على توجيهات الإدارة${docPart}`;
+        })
+      );
+
       const violMap = new Map();
-      list.forEach(r => (r.violations?.items || []).forEach(v => violMap.set(v.type, (violMap.get(v.type) || 0) + (v.count || 0))));
+      list.forEach(r => (r.violations?.items || []).forEach(v => {
+        const c = parseInt(v.count, 10) || 0;
+        if (v.type && c > 0) violMap.set(v.type, (violMap.get(v.type) || 0) + c);
+      }));
       const violTotal = Array.from(violMap.values()).reduce((a, b) => a + b, 0);
       const violLines = Array.from(violMap.entries()).map(([t, c]) => `* ${t} عدد / ${c} /`);
-      const closures = list.flatMap(r => normalizeClosures(r.closures).map(cl => `# ${cl.entity} (${r.branch})${cl.legalDoc ? ' — المستند القانوني: ' + cl.legalDoc : ''}`));
-      const branches = Array.from(new Set(list.map(r => r.branch))).join('، ');
-      const locations = Array.from(new Set(list.map(r => r.location || r.title).filter(Boolean))).join(' / ');
 
       return [
-        `مديرية التجارة الداخلية وحماية المستهلك في محافظة إدلب`,
-        `الفترة: ${from || '-'} إلى ${to || '-'} | الشعب: ${branches || '-'}`,
-        `المواقع: ${locations || '-'}`,
-        `ـ عدد الدوريات / ${patrols} /`,
-        `ـ عدد المراقبين / ${inspectors} /`,
-        `ـ عدد الفعاليات المزارة / ${visited} /`,
-        `ـ عدد العينات المسحوبة / ${totalSamples} /`,
-        `  - عينات غذائية عدد / ${foodTotal} /`,
-        foodItems.length ? foodItems.join('\n') : '* لا يوجد',
-        `  - عينات غير غذائية عدد / ${nonFoodTotal} /`,
-        nonFoodItems.length ? nonFoodItems.join('\n') : '* لا يوجد',
-        closures.length ? `ـ الإغلاقات / ${closures.length} /\n` + closures.join('\n') : '',
-        `ـ الضبوط العدلية / ${violTotal} /`,
-        violLines.length ? violLines.join('\n') : '* لا يوجد',
-      ].filter(Boolean).join('\n');
+        `مديرية التجارة الداخلية وحماية المستهلك في محافظة ادلب`,
+        `اليوم : ${formatArabicDayDate(lastDate)}`,
+        `دائرة حماية المستهلك:`,
+        `ـ  تم تسيير / ${patrols} / دوريات`,
+        ...patrolLines,
+        `الإداريين المكلفين بالرقابة عدد / ${adminCount} /`,
+        `المراقبين الأساسيين عدد / ${basicCount} /`,
+        `ـ المراقبين في دوريات اليوم عدد / ${inspectors} /`,
+        `ـ عدد الفعاليات التي تم زيارتها / ${visited} /`,
+        `ـ تم تنظيم / ${totalSamples} / ضبط عينة`,
+        `ـ نوع العينة:`,
+        `* غذائية عدد / ${foodTotal} /`,
+        `* غير غذائية عدد / ${nonFoodTotal} /`,
+        `والعينات هي:`,
+        ...(sampleLines.length ? sampleLines : ['* لا يوجد']),
+        ...closures,
+        `ـ تم تنظيم / ${violTotal} / ضبط عدلي`,
+        `ـ نوع الضبط:`,
+        ...(violLines.length ? violLines : ['* لا يوجد']),
+      ].join('\n');
     }
 
     function generateTextReport() {
