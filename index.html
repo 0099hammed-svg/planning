@@ -1017,7 +1017,7 @@
     }
 
     function getComplaintTypeList() {
-      return complaints.filter(c => (c.sourceType || 'elec') === complaintMode);
+      return complaints.filter(c => isValidComplaintRecord(c) && (c.sourceType || 'elec') === complaintMode);
     }
 
     let _cmpConfirmResolver = null;
@@ -1259,19 +1259,91 @@
       }
     }
 
+    function isValidComplaintRecord(c) {
+      if (!c || c.status === 'archived_deleted') return false;
+      const numStr = String(c.number ?? '').trim();
+      const idStr = String(c.id ?? '').trim();
+      const effectiveNum = numStr || idStr;
+      if (!effectiveNum) return false;
+
+      const headerTokens = ['الرقم', 'رقم الشكوى', 'تاريخ الشكوى', 'المشتكي', 'الشعبة', 'الحالة'];
+      if (headerTokens.includes(numStr) || headerTokens.includes(idStr)) return false;
+
+      const branchRaw = String(c.branch || '').trim();
+      if (branchRaw === 'تاريخ الشكوى' || branchRaw.includes('GMT')) return false;
+
+      // استبعاد الصفوف الفارغة تماماً التي لا تحتوي على أي بيانات فعلية
+      const hasAnyContent = [
+        c.complainant, c.phone, c.entity, c.address, c.desc,
+        c.action, c.ticketNo, c.ticketType, c.branch, c.treatmentStatus
+      ].some(v => String(v || '').trim() !== '');
+      return hasAnyContent;
+    }
+
+    function normalizeComplaintBranch(c) {
+      const raw = String(c?.branch || '').trim();
+      if (!raw || raw === 'غير موجّهة' || raw === 'غير موجهة' || raw === 'تاريخ الشكوى' || raw.includes('GMT')) {
+        return '';
+      }
+      // مطابقة دقيقة أو قريبة مع الشعب المعتمدة فقط (لتجنب اعتبار نص تاريخ أو عمود مزاح كشعبة)
+      if (BRANCHES.includes(raw)) return raw;
+      const matched = BRANCHES.find(b => raw.includes(b) || b.includes(raw));
+      return matched || '';
+    }
+
+    function normalizeComplaintFromSheet(c, prevMap = null) {
+      const detected = detectComplaintSourceType(c);
+      const hasSheetInfo = Boolean(c.sheetName || c.sheet || c.tabName || c.sourceSheet);
+      const prevType = prevMap ? prevMap.get(String(c.id || '')) : undefined;
+      const finalType = (!hasSheetInfo && !c.sourceType && prevType) ? prevType : detected;
+
+      const cols = c.columns || c.rawCols || c.sheetCols || {};
+      const arr = Array.isArray(c.row) ? c.row : (Array.isArray(c.cells) ? c.cells : (Array.isArray(c.values) ? c.values : null));
+
+      // قراءة آمنة للحقول مع دعم إزاحة الأعمدة المحتملة في الشيت
+      let number = String(c.number ?? '').trim();
+      let branch = normalizeComplaintBranch(c);
+      let treatmentStatus = String(c.treatmentStatus ?? '').trim();
+      let action = String(c.action ?? '').trim();
+      let ticketNo = String(c.ticketNo ?? '').trim();
+      let ticketType = String(c.ticketType ?? '').trim();
+
+      // إذا كان حقل الشعبة يحتوي على نص معالجة أو حالة بدلاً من اسم الشعبة
+      if (!branch && arr) {
+        const candidateBranch = arr.map(v => String(v || '').trim()).find(v => BRANCHES.includes(v));
+        if (candidateBranch) branch = candidateBranch;
+      }
+
+      // توحيد حالة المعالجة
+      if (!treatmentStatus) {
+        treatmentStatus = (action || ticketNo || ticketType) ? 'تم المعالجة' : 'قيد المعالجة';
+      }
+
+      return {
+        ...c,
+        number: number || String(c.id || '').replace(/^(QR|EL)[-_]/i, ''),
+        sourceType: finalType,
+        branch,
+        treatmentStatus,
+        action,
+        ticketNo,
+        ticketType,
+        columns: cols,
+      };
+    }
+
     function isComplaintResolved(c) {
-      return String(c.treatmentStatus || '').includes('تم');
+      const st = String(c?.treatmentStatus || '').trim();
+      if (st.includes('غير') || st.includes('قيد')) return false;
+      return st.includes('تم') || Boolean(String(c?.action || '').trim()) || Boolean(String(c?.ticketNo || '').trim());
     }
 
     function buildUnprocessedComplaintsRows() {
       const branchF = document.getElementById('cmpReportBranchFilter')?.value || 'ALL';
       const pending = complaints.filter(c => {
-        if (c.status === 'archived_deleted') return false;
+        if (!isValidComplaintRecord(c)) return false;
         if (isComplaintResolved(c)) return false;
-        const numStr = String(c.number || c.id || '').trim();
-        const bRaw = String(c.branch || '').trim();
-        if (!numStr || numStr === 'الرقم' || bRaw === 'تاريخ الشكوى' || bRaw.includes('GMT')) return false;
-        const b = bRaw || 'غير موجّهة';
+        const b = normalizeComplaintBranch(c) || 'غير موجّهة';
         if (branchF !== 'ALL' && b !== branchF) return false;
         const t = detectComplaintSourceType(c);
         return t === 'elec' || t === 'qr';
@@ -1464,9 +1536,9 @@
       const statusF = document.getElementById('cmpReportStatusFilter')?.value || 'ALL';
 
       const total = list.length;
-      const resolved = list.filter(c => String(c.treatmentStatus || '').includes('تم')).length;
-      const assigned = list.filter(c => Boolean(c.branch)).length;
-      const pending = total - resolved;
+      const resolved = list.filter(isComplaintResolved).length;
+      const assigned = list.filter(c => Boolean(normalizeComplaintBranch(c))).length;
+      const pending = list.filter(c => !isComplaintResolved(c)).length;
 
       const sTot = document.getElementById('cmpStatTotal');
       const sPen = document.getElementById('cmpStatPending');
@@ -1478,8 +1550,8 @@
       if (sRes) sRes.textContent = resolved;
 
       const filtered = list.filter(c => {
-        const bOk = branchF === 'ALL' || c.branch === branchF;
-        const isRes = String(c.treatmentStatus || '').includes('تم');
+        const bOk = branchF === 'ALL' || normalizeComplaintBranch(c) === branchF;
+        const isRes = isComplaintResolved(c);
         const sOk = statusF === 'ALL' || (statusF === 'resolved' ? isRes : !isRes);
         const hay = `${c.number || c.id} ${c.complainant || ''} ${c.phone || ''} ${c.entity || ''} ${c.address || ''} ${c.desc || ''} ${c.branch || ''}`.toLowerCase();
         const qOk = !search || hay.includes(search);
@@ -1907,14 +1979,9 @@
       kpiReports.textContent = reports.length;
       kpiJudicial.textContent = reports.reduce((a, r) => a + (r.violations?.total || 0), 0);
       kpiSamples.textContent = `${reports.reduce((a, r) => a + (r.foodSamples?.total || 0), 0)} / ${reports.reduce((a, r) => a + (r.nonFoodSamples?.total || 0), 0)}`;
-      const activeComplaints = complaints.filter(c => c.status !== 'archived_deleted');
+      const activeComplaints = complaints.filter(isValidComplaintRecord);
       kpiComplaints.textContent = activeComplaints.length;
-      const unprocessedCount = activeComplaints.filter(c => {
-        const numStr = String(c.number || c.id || '').trim();
-        const bRaw = String(c.branch || '').trim();
-        if (!numStr || numStr === 'الرقم' || bRaw === 'تاريخ الشكوى' || bRaw.includes('GMT')) return false;
-        return !isComplaintResolved(c);
-      }).length;
+      const unprocessedCount = activeComplaints.filter(c => !isComplaintResolved(c)).length;
       const kpiUnprocessedEl = document.getElementById('kpiUnprocessed');
       if (kpiUnprocessedEl) kpiUnprocessedEl.textContent = unprocessedCount;
     }
@@ -1985,13 +2052,27 @@
         if (Array.isArray(data?.reports)) { reports = data.reports; selectedReportIds = new Set(reports.map(r => r.id)); saveJSON(STORAGE_KEYS.reports, reports); }
         if (Array.isArray(data?.complaints)) {
           const prevMap = new Map(complaints.map(c => [String(c.id || ''), c.sourceType]));
-          complaints = data.complaints.map(c => {
-            const detected = detectComplaintSourceType(c);
-            const hasSheetInfo = Boolean(c.sheetName || c.sheet || c.tabName || c.sourceSheet);
-            const prevType = prevMap.get(String(c.id || ''));
-            const finalType = (!hasSheetInfo && !c.sourceType && prevType) ? prevType : detected;
-            return { ...c, sourceType: finalType };
+          const dedup = new Map();
+          data.complaints.forEach(raw => {
+            const norm = normalizeComplaintFromSheet(raw, prevMap);
+            if (!isValidComplaintRecord(norm)) return;
+            const key = `${norm.sourceType}::${normalizeCmpNum(norm.number || norm.id)}`;
+            if (!dedup.has(key)) {
+              dedup.set(key, norm);
+            } else {
+              const existing = dedup.get(key);
+              dedup.set(key, {
+                ...existing,
+                ...norm,
+                branch: norm.branch || existing.branch,
+                action: norm.action || existing.action,
+                ticketNo: norm.ticketNo || existing.ticketNo,
+                ticketType: norm.ticketType || existing.ticketType,
+                treatmentStatus: isComplaintResolved(norm) ? norm.treatmentStatus : existing.treatmentStatus,
+              });
+            }
           });
+          complaints = Array.from(dedup.values());
           saveJSON(STORAGE_KEYS.complaints, complaints);
         }
         if (Array.isArray(data?.deptReports)) { deptReports = data.deptReports; saveJSON(STORAGE_KEYS.deptReports, deptReports); }
