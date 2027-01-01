@@ -109,8 +109,8 @@
         <div id="kpiComplaints" class="text-2xl font-extrabold text-blue-700 mt-1">0</div>
       </div>
       <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 col-span-2 lg:col-span-1">
-        <div class="text-xs text-slate-500">الشكاوى المؤرشفة</div>
-        <div id="kpiArchived" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
+        <div class="text-xs text-slate-500">الشكاوى غير المعالجة</div>
+        <div id="kpiUnprocessed" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
       </div>
     </section>
 
@@ -1222,12 +1222,25 @@
     }
 
     function detectComplaintSourceType(c) {
+      // الأولوية لـ sourceType المخزّن أو القادم من pull عند عدم وجود اسم ورقة يفرض العكس
+      const rawType = String(c.sourceType || '').toLowerCase().trim();
+      const idStr = String(c.id || '').toUpperCase().trim();
       const sheetNorm = normalizeSheetName(c.sheetName || c.sheet || c.tabName || c.sourceSheet || '');
-      if (sheetNorm.includes('qr')) return 'qr';
-      if (sheetNorm.includes('ورقة1(2)') || sheetNorm.includes('ورقة1') || sheetNorm.includes('elec')) return 'elec';
-      const idStr = String(c.id || '').toUpperCase();
-      if (idStr.startsWith('QR')) return 'qr';
-      return (c.sourceType || 'elec') === 'qr' ? 'qr' : 'elec';
+
+      if (idStr.startsWith('QR-') || idStr.startsWith('QR_')) return 'qr';
+      if (idStr.startsWith('EL-') || idStr.startsWith('EL_')) return 'elec';
+
+      if (sheetNorm) {
+        if (sheetNorm.includes('qr')) return 'qr';
+        if (sheetNorm.includes('ورقة1') || sheetNorm.includes('elec') || sheetNorm.includes('الكترون')) return 'elec';
+      }
+
+      if (rawType === 'qr') return 'qr';
+      if (rawType === 'elec' || rawType === 'electronic' || rawType === 'إلكترونية' || rawType === 'الكترونية') return 'elec';
+
+      // احتياط: إذا كان للشكوى حقول المعالجة الخاصة بالورقة الإلكترونية أو رقم يبدأ بـ EL
+      if (c.ticketNo || c.ticketType || c.complainant || c.phone) return 'elec';
+      return 'elec';
     }
 
     function extractCmpDateISO(c) {
@@ -1260,7 +1273,8 @@
         if (!numStr || numStr === 'الرقم' || bRaw === 'تاريخ الشكوى' || bRaw.includes('GMT')) return false;
         const b = bRaw || 'غير موجّهة';
         if (branchF !== 'ALL' && b !== branchF) return false;
-        return true;
+        const t = detectComplaintSourceType(c);
+        return t === 'elec' || t === 'qr';
       });
 
       const branchOrder = [...BRANCHES, 'غير موجّهة'];
@@ -1282,8 +1296,8 @@
       orderedBranches.forEach(branch => {
         const items = grouped.get(branch) || [];
         items.sort((a, b) => {
-          const ta = (a.sourceType || 'elec') === 'elec' ? 0 : 1;
-          const tb = (b.sourceType || 'elec') === 'elec' ? 0 : 1;
+          const ta = detectComplaintSourceType(a) === 'elec' ? 0 : 1;
+          const tb = detectComplaintSourceType(b) === 'elec' ? 0 : 1;
           if (ta !== tb) return ta - tb;
           return String(a.number || a.id).localeCompare(String(b.number || b.id), 'ar', { numeric: true });
         });
@@ -1893,8 +1907,16 @@
       kpiReports.textContent = reports.length;
       kpiJudicial.textContent = reports.reduce((a, r) => a + (r.violations?.total || 0), 0);
       kpiSamples.textContent = `${reports.reduce((a, r) => a + (r.foodSamples?.total || 0), 0)} / ${reports.reduce((a, r) => a + (r.nonFoodSamples?.total || 0), 0)}`;
-      kpiComplaints.textContent = complaints.filter(c => c.status !== 'archived_deleted').length;
-      kpiArchived.textContent = complaints.filter(c => c.status === 'archived_deleted').length;
+      const activeComplaints = complaints.filter(c => c.status !== 'archived_deleted');
+      kpiComplaints.textContent = activeComplaints.length;
+      const unprocessedCount = activeComplaints.filter(c => {
+        const numStr = String(c.number || c.id || '').trim();
+        const bRaw = String(c.branch || '').trim();
+        if (!numStr || numStr === 'الرقم' || bRaw === 'تاريخ الشكوى' || bRaw.includes('GMT')) return false;
+        return !isComplaintResolved(c);
+      }).length;
+      const kpiUnprocessedEl = document.getElementById('kpiUnprocessed');
+      if (kpiUnprocessedEl) kpiUnprocessedEl.textContent = unprocessedCount;
     }
 
     /* === SECTION: SHEET_SYNC === */
@@ -1962,7 +1984,14 @@
         if (data?.settings) { settings = { roster: normalizeRoster(data.settings.roster ?? DEFAULT_ROSTER), violationTypes: Array.isArray(data.settings.violationTypes) && data.settings.violationTypes.length ? data.settings.violationTypes : [...DEFAULT_VIOLATIONS] }; saveJSON(STORAGE_KEYS.settings, settings); applyStaffDefaults(); }
         if (Array.isArray(data?.reports)) { reports = data.reports; selectedReportIds = new Set(reports.map(r => r.id)); saveJSON(STORAGE_KEYS.reports, reports); }
         if (Array.isArray(data?.complaints)) {
-          complaints = data.complaints.map(c => ({ ...c, sourceType: detectComplaintSourceType(c) }));
+          const prevMap = new Map(complaints.map(c => [String(c.id || ''), c.sourceType]));
+          complaints = data.complaints.map(c => {
+            const detected = detectComplaintSourceType(c);
+            const hasSheetInfo = Boolean(c.sheetName || c.sheet || c.tabName || c.sourceSheet);
+            const prevType = prevMap.get(String(c.id || ''));
+            const finalType = (!hasSheetInfo && !c.sourceType && prevType) ? prevType : detected;
+            return { ...c, sourceType: finalType };
+          });
           saveJSON(STORAGE_KEYS.complaints, complaints);
         }
         if (Array.isArray(data?.deptReports)) { deptReports = data.deptReports; saveJSON(STORAGE_KEYS.deptReports, deptReports); }
