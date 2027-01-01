@@ -411,7 +411,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-brand-700">إدارة الشكاوى (الإلكترونية و QR)</h2>
-            <p class="text-xs text-slate-500">مرتبطة مباشرة بـ Google Sheets (ورقة1 (2) وورقة شكاوي QR)</p>
+            <p class="text-xs text-slate-500">مرتبطة مباشرة بـ Google Sheets (ورقة1 (2) وورقة شكاوي QR — معالجة QR على الأعمدة K / L / M)</p>
           </div>
           <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
             <button type="button" id="cmpModeElec" onclick="setComplaintMode('elec')" class="px-4 py-1.5 rounded-lg text-xs font-extrabold bg-brand-700 text-white transition">الشكاوى الإلكترونية</button>
@@ -464,16 +464,16 @@
                 <input type="text" id="resolveCmpNum" required placeholder="مثال: 1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
               </div>
               <div>
-                <label class="block font-bold mb-1">رقم الضبط (اختياري)</label>
+                <label class="block font-bold mb-1">رقم الضبط (اختياري — K في QR)</label>
                 <input type="text" id="resolveTicketNo" placeholder="اختياري" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
               </div>
               <div>
-                <label class="block font-bold mb-1">نوع الضبط / المعالجة (اختياري)</label>
+                <label class="block font-bold mb-1">نوع الضبط (اختياري — L في QR)</label>
                 <input type="text" id="resolveType" placeholder="مثال: تنظيم ضبط / إنذار" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
               </div>
             </div>
             <div class="text-xs">
-              <label class="block font-bold mb-1">تفاصيل المعالجة / الإجراءات المتخذة (اختياري)</label>
+              <label class="block font-bold mb-1">الإجراءات المتخذة (اختياري — M في QR)</label>
               <textarea id="resolveActionText" rows="2" placeholder="اكتب الإجراء المتخذ أو اتركه فارغاً إذا لم يتوفر..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
             </div>
             <div class="flex justify-end">
@@ -1141,6 +1141,18 @@
         number: num,
         treatmentStatus: nextStatus,
       };
+      if (complaintMode === 'qr') {
+        sheetPayload.sheetName = 'شكاوي QR';
+        sheetPayload.columnMap = {
+          ticketNo: 'K',
+          ticketType: 'L',
+          action: 'M',
+        };
+        sheetPayload.columns = {};
+        if (ticketNo) sheetPayload.columns.K = ticketNo;
+        if (ticketType) sheetPayload.columns.L = ticketType;
+        if (action) sheetPayload.columns.M = action;
+      }
       if (ticketNo) sheetPayload.ticketNo = ticketNo;
       if (ticketType) sheetPayload.ticketType = ticketType;
       if (action) sheetPayload.action = action;
@@ -1684,15 +1696,4 @@
       } catch (e) {
         console.error(e);
         showToast('تعذر إرسال التعديل إلى الشيت.', 'warn');
-      }
-    }
-
-    function renderAll() { renderKPIs(); renderReportsTable(); renderComplaints(); renderExportSelection(); renderDeptReportsTable(); }
-    window.addEventListener('error', (ev) => {
-      const b = document.getElementById('runtimeErrorBanner');
-      if (b) { b.textContent = 'خطأ برمجي: ' + (ev.message || ''); b.classList.remove('hidden'); }
-    });
-    document.addEventListener('DOMContentLoaded', init);
-  </script>
-</body>
-</html>
+ 
