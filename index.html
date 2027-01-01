@@ -1696,4 +1696,15 @@
       } catch (e) {
         console.error(e);
         showToast('تعذر إرسال التعديل إلى الشيت.', 'warn');
- 
+      }
+    }
+
+    function renderAll() { renderKPIs(); renderReportsTable(); renderComplaints(); renderExportSelection(); renderDeptReportsTable(); }
+    window.addEventListener('error', (ev) => {
+      const b = document.getElementById('runtimeErrorBanner');
+      if (b) { b.textContent = 'خطأ برمجي: ' + (ev.message || ''); b.classList.remove('hidden'); }
+    });
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
