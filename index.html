@@ -114,7 +114,7 @@
       </div>
     </div>
 
-    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+    <section id="generalKpiSection" class="grid grid-cols-2 lg:grid-cols-5 gap-3">
       <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
         <div class="text-xs text-slate-500">إجمالي المهام/التقارير</div>
         <div id="kpiReports" class="text-2xl font-extrabold text-brand-700 mt-1">0</div>
@@ -134,6 +134,33 @@
       <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 col-span-2 lg:col-span-1">
         <div class="text-xs text-slate-500">الشكاوى غير المعالجة</div>
         <div id="kpiUnprocessed" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
+      </div>
+    </section>
+
+    <section id="complaintsOnlyKpiSection" class="hidden grid grid-cols-2 lg:grid-cols-6 gap-3">
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-blue-200">
+        <div class="text-xs font-bold text-blue-700">الإلكترونية — الإجمالي</div>
+        <div id="kpiElecTotal" class="text-2xl font-extrabold text-blue-900 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-emerald-200">
+        <div class="text-xs font-bold text-emerald-700">الإلكترونية — المعالجة</div>
+        <div id="kpiElecResolved" class="text-2xl font-extrabold text-emerald-800 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-amber-200">
+        <div class="text-xs font-bold text-amber-700">الإلكترونية — غير المعالجة</div>
+        <div id="kpiElecPending" class="text-2xl font-extrabold text-amber-800 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-purple-200">
+        <div class="text-xs font-bold text-purple-700">QR — الإجمالي</div>
+        <div id="kpiQrTotal" class="text-2xl font-extrabold text-purple-900 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-emerald-200">
+        <div class="text-xs font-bold text-emerald-700">QR — المعالجة</div>
+        <div id="kpiQrResolved" class="text-2xl font-extrabold text-emerald-800 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-amber-200">
+        <div class="text-xs font-bold text-amber-700">QR — غير المعالجة</div>
+        <div id="kpiQrPending" class="text-2xl font-extrabold text-amber-800 mt-1">0</div>
       </div>
     </section>
 
@@ -1009,6 +1036,17 @@
       const panel = document.getElementById('settingsPanel');
       const sheetBtn = document.getElementById('openSheetModalBtn');
       const exportWrite = document.getElementById('exportWriteActions');
+      const generalKpi = document.getElementById('generalKpiSection');
+      const cmpKpi = document.getElementById('complaintsOnlyKpiSection');
+      if (generalKpi && cmpKpi) {
+        if (currentRole === 'complaints') {
+          generalKpi.classList.add('hidden');
+          cmpKpi.classList.remove('hidden');
+        } else {
+          generalKpi.classList.remove('hidden');
+          cmpKpi.classList.add('hidden');
+        }
+      }
 
       const cardIds = ['reports', 'export', 'complaints', 'settings', 'departments'];
       cardIds.forEach(k => {
@@ -1812,6 +1850,19 @@
       kpiComplaints.textContent = activeComplaints.length;
       const el = document.getElementById('kpiUnprocessed');
       if (el) el.textContent = activeComplaints.filter(c => !isComplaintResolved(c)).length;
+
+      const elecAll = activeComplaints.filter(c => (c.sourceType || 'elec') === 'elec');
+      const elecRes = elecAll.filter(isComplaintResolved).length;
+      const qrAll = activeComplaints.filter(c => (c.sourceType || 'elec') === 'qr');
+      const qrRes = qrAll.filter(isComplaintResolved).length;
+
+      const setTxt = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+      setTxt('kpiElecTotal', elecAll.length);
+      setTxt('kpiElecResolved', elecRes);
+      setTxt('kpiElecPending', elecAll.length - elecRes);
+      setTxt('kpiQrTotal', qrAll.length);
+      setTxt('kpiQrResolved', qrRes);
+      setTxt('kpiQrPending', qrAll.length - qrRes);
     }
 
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbz_QaGqZ3nnPzCXYf0kNFqJn5BONMTWwK9zPLDRkHsEWDrnSo289FU_Ph_DDnEfPr-x/exec';
