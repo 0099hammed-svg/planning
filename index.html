@@ -114,7 +114,7 @@
       </div>
     </div>
 
-    <section id="generalKpiSection" class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+    <section id="generalKpiSection" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
       <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
         <div class="text-xs text-slate-500">إجمالي المهام/التقارير</div>
         <div id="kpiReports" class="text-2xl font-extrabold text-brand-700 mt-1">0</div>
@@ -122,6 +122,10 @@
       <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
         <div class="text-xs text-slate-500">الضبوط العدلية</div>
         <div id="kpiJudicial" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-rose-200">
+        <div class="text-xs text-rose-700 font-bold">عدد الإغلاقات</div>
+        <div id="kpiClosures" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
       </div>
       <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
         <div class="text-xs text-slate-500">العينات (غذائية / غير)</div>
@@ -131,7 +135,7 @@
         <div class="text-xs text-slate-500">الشكاوى النشطة</div>
         <div id="kpiComplaints" class="text-2xl font-extrabold text-blue-700 mt-1">0</div>
       </div>
-      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 col-span-2 lg:col-span-1">
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
         <div class="text-xs text-slate-500">الشكاوى غير المعالجة</div>
         <div id="kpiUnprocessed" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
       </div>
@@ -2044,6 +2048,8 @@
     function renderKPIs() {
       kpiReports.textContent = reports.length;
       kpiJudicial.textContent = reports.reduce((a, r) => a + (r.violations?.total || 0), 0);
+      const closuresEl = document.getElementById('kpiClosures');
+      if (closuresEl) closuresEl.textContent = reports.reduce((a, r) => a + normalizeClosures(r.closures).length, 0);
       kpiSamples.textContent = `${reports.reduce((a, r) => a + (r.foodSamples?.total || 0), 0)} / ${reports.reduce((a, r) => a + (r.nonFoodSamples?.total || 0), 0)}`;
       const activeComplaints = complaints.filter(isValidComplaintRecord);
       kpiComplaints.textContent = activeComplaints.length;
