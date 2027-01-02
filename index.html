@@ -764,7 +764,10 @@
             <div><label class="block font-bold mb-1">الهزيل</label><input type="number" id="slEmaciated" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
             <div><label class="block font-bold mb-1">المجموع (تلقائي)</label><input type="number" id="slTotalSlaughter" readonly value="0" class="w-full rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1.5 font-extrabold text-amber-950" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-extrabold">حفظ تقرير المسالخ</button></div>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" id="slCancelEditBtn" onclick="cancelEditDept('slaughter')" class="hidden px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">إلغاء التعديل</button>
+            <button type="submit" id="slSubmitBtn" class="px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-extrabold">حفظ تقرير المسالخ</button>
+          </div>
         </form>
 
         <form onsubmit="saveRegistryReport(event)" class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-4">
@@ -807,7 +810,10 @@
             <label class="block font-bold mb-1">إيرادات السجل التجاري (ل.س تقريباً)</label>
             <input type="number" id="regRevenue" min="0" placeholder="0" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-1.5" />
           </div>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold">حفظ تقرير السجل التجاري</button></div>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" id="regCancelEditBtn" onclick="cancelEditDept('registry')" class="hidden px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">إلغاء التعديل</button>
+            <button type="submit" id="regSubmitBtn" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold">حفظ تقرير السجل التجاري</button>
+          </div>
         </form>
 
         <form onsubmit="saveLegalReport(event)" class="rounded-xl border border-purple-200 bg-purple-50/40 p-4 space-y-4">
@@ -832,7 +838,10 @@
             <div><label class="block font-bold mb-1">عدد العينات</label><input type="number" id="legSampleCount" min="0" placeholder="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
             <div><label class="block font-bold mb-1">قيمة العينات</label><input type="number" id="legSampleAmount" min="0" placeholder="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold">حفظ تقرير القانونية</button></div>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" id="legCancelEditBtn" onclick="cancelEditDept('legal')" class="hidden px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">إلغاء التعديل</button>
+            <button type="submit" id="legSubmitBtn" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold">حفظ تقرير القانونية</button>
+          </div>
         </form>
       </div>
 
@@ -1908,23 +1917,151 @@
       const cls = pKey === 'weekly_sat_fri' ? 'bg-purple-100 text-purple-800' : (pKey === 'monthly' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
       return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${cls} ml-1">${escapeHTML(label)}</span>`;
     }
+    let editingDeptIds = { slaughter: null, registry: null, legal: null };
+
+    function editDeptEntry(id, kind) {
+      if (currentRole !== 'admin') return;
+      const d = deptReports.find(x => x.id === id);
+      if (!d || !d[kind]) return;
+      editingDeptIds[kind] = id;
+      const pType = d.periodType || d[kind].periodType || 'slot_1_7';
+
+      if (kind === 'slaughter') {
+        const s = d.slaughter;
+        document.getElementById('slPeriodType').value = pType;
+        document.getElementById('slFrom').value = s.from || '';
+        document.getElementById('slTo').value = s.to || '';
+        document.getElementById('slAwassMale').value = s.awassMale ?? '';
+        document.getElementById('slAwassFemale').value = s.awassFemale ?? '';
+        document.getElementById('slGoats').value = s.goats ?? '';
+        document.getElementById('slCattle').value = s.cattle ?? '';
+        document.getElementById('slCamels').value = s.camels ?? '';
+        document.getElementById('slHorses').value = s.horses ?? '';
+        document.getElementById('slRevenue').value = s.revenue ?? '';
+        document.getElementById('slExpenses').value = s.expenses ?? '';
+        document.getElementById('slEmaciated').value = s.emaciated ?? '';
+        updateSlaughterTotals();
+        document.getElementById('slSubmitBtn').textContent = 'تحديث تقرير المسالخ';
+        document.getElementById('slCancelEditBtn').classList.remove('hidden');
+        document.getElementById('slFrom').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (kind === 'registry') {
+        const r = d.registry;
+        document.getElementById('regPeriodType').value = pType;
+        document.getElementById('regFrom').value = r.from || '';
+        document.getElementById('regTo').value = r.to || '';
+        document.getElementById('regIndGrant').value = r.ind?.grant ?? '';
+        document.getElementById('regIndRenew').value = r.ind?.renew ?? '';
+        document.getElementById('regIndAmend').value = r.ind?.amend ?? '';
+        document.getElementById('regIndCopy').value = r.ind?.copy ?? '';
+        document.getElementById('regCoGrant').value = r.co?.grant ?? '';
+        document.getElementById('regCoRenew').value = r.co?.renew ?? '';
+        document.getElementById('regCoAmend').value = r.co?.amend ?? '';
+        document.getElementById('regCoCopy').value = r.co?.copy ?? '';
+        document.getElementById('regRevenue').value = r.revenue ?? '';
+        document.getElementById('regSubmitBtn').textContent = 'تحديث تقرير السجل التجاري';
+        document.getElementById('regCancelEditBtn').classList.remove('hidden');
+        document.getElementById('regFrom').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (kind === 'legal') {
+        const l = d.legal;
+        document.getElementById('legPeriodType').value = pType;
+        document.getElementById('legFrom').value = l.from || '';
+        document.getElementById('legTo').value = l.to || '';
+        document.getElementById('legJudicialCount').value = l.judicialCount ?? '';
+        document.getElementById('legJudicialAmount').value = l.judicialAmount ?? '';
+        document.getElementById('legSampleCount').value = l.sampleCount ?? '';
+        document.getElementById('legSampleAmount').value = l.sampleAmount ?? '';
+        document.getElementById('legSubmitBtn').textContent = 'تحديث تقرير القانونية';
+        document.getElementById('legCancelEditBtn').classList.remove('hidden');
+        document.getElementById('legFrom').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function cancelEditDept(kind) {
+      editingDeptIds[kind] = null;
+      if (kind === 'slaughter') {
+        document.getElementById('slFrom').closest('form').reset();
+        updateSlaughterTotals();
+        document.getElementById('slSubmitBtn').textContent = 'حفظ تقرير المسالخ';
+        document.getElementById('slCancelEditBtn').classList.add('hidden');
+      } else if (kind === 'registry') {
+        document.getElementById('regFrom').closest('form').reset();
+        document.getElementById('regSubmitBtn').textContent = 'حفظ تقرير السجل التجاري';
+        document.getElementById('regCancelEditBtn').classList.add('hidden');
+      } else if (kind === 'legal') {
+        document.getElementById('legFrom').closest('form').reset();
+        document.getElementById('legSubmitBtn').textContent = 'حفظ تقرير القانونية';
+        document.getElementById('legCancelEditBtn').classList.add('hidden');
+      }
+    }
+
     function saveSlaughterReport(e) {
       e.preventDefault(); if (currentRole !== 'admin') return; updateSlaughterTotals();
       const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
-      const rec = { id: 'DEPT-' + Date.now(), periodType: document.getElementById('slPeriodType')?.value || 'slot_1_7', slaughter: { from: slFrom.value, to: slTo.value, awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'), goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'), revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'), total: num('slTotalSlaughter') } };
-      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); e.target.reset(); updateSlaughterTotals(); alert('تم حفظ تقرير المسالخ.');
+      const editId = editingDeptIds.slaughter;
+      const payload = { from: slFrom.value, to: slTo.value, awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'), goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'), revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'), total: num('slTotalSlaughter') };
+      const pType = document.getElementById('slPeriodType')?.value || 'slot_1_7';
+      let rec;
+      if (editId) {
+        deptReports = deptReports.map(d => {
+          if (d.id !== editId) return d;
+          rec = { ...d, periodType: pType, slaughter: payload };
+          return rec;
+        });
+      } else {
+        rec = { id: 'DEPT-' + Date.now(), periodType: pType, slaughter: payload };
+        deptReports.unshift(rec);
+      }
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+      pushToSheet('upsert_dept_report', rec);
+      cancelEditDept('slaughter');
+      showToast(editId ? 'تم تحديث تقرير المسالخ بنجاح.' : 'تم حفظ تقرير المسالخ بنجاح.');
     }
     function saveRegistryReport(e) {
       e.preventDefault(); if (currentRole !== 'admin') return;
       const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
-      const rec = { id: 'DEPT-' + Date.now(), periodType: document.getElementById('regPeriodType')?.value || 'slot_1_7', registry: { from: regFrom.value, to: regTo.value, revenue: num('regRevenue'), ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') }, co: { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') } } };
-      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); e.target.reset(); alert('تم حفظ تقرير السجل التجاري.');
+      const editId = editingDeptIds.registry;
+      const payload = { from: regFrom.value, to: regTo.value, revenue: num('regRevenue'), ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') }, co: { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') } };
+      const pType = document.getElementById('regPeriodType')?.value || 'slot_1_7';
+      let rec;
+      if (editId) {
+        deptReports = deptReports.map(d => {
+          if (d.id !== editId) return d;
+          rec = { ...d, periodType: pType, registry: payload };
+          return rec;
+        });
+      } else {
+        rec = { id: 'DEPT-' + Date.now(), periodType: pType, registry: payload };
+        deptReports.unshift(rec);
+      }
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+      pushToSheet('upsert_dept_report', rec);
+      cancelEditDept('registry');
+      showToast(editId ? 'تم تحديث تقرير السجل التجاري بنجاح.' : 'تم حفظ تقرير السجل التجاري بنجاح.');
     }
     function saveLegalReport(e) {
       e.preventDefault(); if (currentRole !== 'admin') return;
       const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
-      const rec = { id: 'DEPT-' + Date.now(), periodType: document.getElementById('legPeriodType')?.value || 'slot_1_7', legal: { from: legFrom.value, to: legTo.value, judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'), sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount') } };
-      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); e.target.reset(); alert('تم حفظ تقرير القانونية.');
+      const editId = editingDeptIds.legal;
+      const payload = { from: legFrom.value, to: legTo.value, judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'), sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount') };
+      const pType = document.getElementById('legPeriodType')?.value || 'slot_1_7';
+      let rec;
+      if (editId) {
+        deptReports = deptReports.map(d => {
+          if (d.id !== editId) return d;
+          rec = { ...d, periodType: pType, legal: payload };
+          return rec;
+        });
+      } else {
+        rec = { id: 'DEPT-' + Date.now(), periodType: pType, legal: payload };
+        deptReports.unshift(rec);
+      }
+      saveJSON(STORAGE_KEYS.deptReports, deptReports);
+      renderDeptReportsTable();
+      pushToSheet('upsert_dept_report', rec);
+      cancelEditDept('legal');
+      showToast(editId ? 'تم تحديث تقرير القانونية بنجاح.' : 'تم حفظ تقرير القانونية بنجاح.');
     }
     function deleteDeptEntry(id, kind) {
       if (currentRole !== 'admin') return;
@@ -1957,9 +2094,9 @@
       }
       const inDate = (entry) => entry && rangesOverlap(fDate, fDate, entry.from || '', entry.to || '');
       const fmt = n => Number(n || 0).toLocaleString('en-US');
-      slaughterList.innerHTML = deptReports.filter(d => inDate(d.slaughter)).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.slaughter.periodType)}<b>${escapeHTML(d.slaughter.from)} ← ${escapeHTML(d.slaughter.to)}</b><div class="text-slate-600 mt-0.5">مجموع: <b>${fmt(d.slaughter.total)}</b> | إيراد: <b>${fmt(d.slaughter.revenue)}</b></div></div>${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','slaughter')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات لهذا التاريخ.</div>';
-      registryList.innerHTML = deptReports.filter(d => inDate(d.registry)).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.registry.periodType)}<b>${escapeHTML(d.registry.from)} ← ${escapeHTML(d.registry.to)}</b><div class="text-slate-600 mt-0.5">إيراد: <b>${fmt(d.registry.revenue)}</b></div></div>${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','registry')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات لهذا التاريخ.</div>';
-      legalList.innerHTML = deptReports.filter(d => inDate(d.legal)).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.legal.periodType)}<b>${escapeHTML(d.legal.from)} ← ${escapeHTML(d.legal.to)}</b><div class="text-slate-600 mt-0.5">عدلية: <b>${fmt(d.legal.judicialCount)}</b> | عينات: <b>${fmt(d.legal.sampleCount)}</b></div></div>${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','legal')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات لهذا التاريخ.</div>';
+      slaughterList.innerHTML = deptReports.filter(d => inDate(d.slaughter)).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.slaughter.periodType)}<b>${escapeHTML(d.slaughter.from)} ← ${escapeHTML(d.slaughter.to)}</b><div class="text-slate-600 mt-0.5">مجموع: <b>${fmt(d.slaughter.total)}</b> | إيراد: <b>${fmt(d.slaughter.revenue)}</b></div></div>${currentRole === 'admin' ? `<div class="flex items-center gap-1 shrink-0"><button type="button" onclick="editDeptEntry('${d.id}','slaughter')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">تعديل</button><button type="button" onclick="deleteDeptEntry('${d.id}','slaughter')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button></div>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات لهذا التاريخ.</div>';
+      registryList.innerHTML = deptReports.filter(d => inDate(d.registry)).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.registry.periodType)}<b>${escapeHTML(d.registry.from)} ← ${escapeHTML(d.registry.to)}</b><div class="text-slate-600 mt-0.5">إيراد: <b>${fmt(d.registry.revenue)}</b></div></div>${currentRole === 'admin' ? `<div class="flex items-center gap-1 shrink-0"><button type="button" onclick="editDeptEntry('${d.id}','registry')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">تعديل</button><button type="button" onclick="deleteDeptEntry('${d.id}','registry')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button></div>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات لهذا التاريخ.</div>';
+      legalList.innerHTML = deptReports.filter(d => inDate(d.legal)).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.legal.periodType)}<b>${escapeHTML(d.legal.from)} ← ${escapeHTML(d.legal.to)}</b><div class="text-slate-600 mt-0.5">عدلية: <b>${fmt(d.legal.judicialCount)}</b> | عينات: <b>${fmt(d.legal.sampleCount)}</b></div></div>${currentRole === 'admin' ? `<div class="flex items-center gap-1 shrink-0"><button type="button" onclick="editDeptEntry('${d.id}','legal')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">تعديل</button><button type="button" onclick="deleteDeptEntry('${d.id}','legal')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button></div>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات لهذا التاريخ.</div>';
     }
 
     function normalizeRoster(raw) {
