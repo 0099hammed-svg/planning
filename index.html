@@ -638,51 +638,78 @@
           </div>
         </div>
 
-        <!-- إدارة الحسابات وكلمات المرور -->
-        <div class="rounded-xl border border-brand-200 bg-brand-50/50 p-4 space-y-3">
-          <div>
-            <h3 class="text-sm font-extrabold text-brand-800">حسابات الدخول وكلمات المرور</h3>
+        <!-- إدارة الحسابات وكلمات المرور (قابل للطي) -->
+        <details class="group rounded-xl border border-brand-200 bg-brand-50/50 overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 p-4 cursor-pointer select-none list-none hover:bg-brand-50 transition">
+            <div class="flex items-center gap-2">
+              <span class="inline-block text-brand-700 transition-transform duration-200 group-open:rotate-180">▼</span>
+              <h3 class="text-sm font-extrabold text-brand-800">حسابات الدخول وكلمات المرور</h3>
+            </div>
+            <span class="text-xs font-bold text-brand-700 bg-white border border-brand-200 px-2.5 py-0.5 rounded-full">اضغط للفتح / الطي</span>
+          </summary>
+          <div class="px-4 pb-4 space-y-3 border-t border-brand-200/70 pt-3">
             <p class="text-xs text-slate-600">تظهر هذه الحسابات في القائمة المنسدلة عند تسجيل الدخول للتطبيق. حدّد كلمة المرور لكل حساب ثم اضغط «حفظ البيانات الثابتة».</p>
+            <div id="accountsSettingsList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
           </div>
-          <div id="accountsSettingsList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-        </div>
+        </details>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="rounded-xl border border-slate-300 bg-slate-100 p-4 space-y-1.5">
-            <label class="block text-xs font-extrabold text-slate-700">1 - عدد الإداريين (تلقائي)</label>
-            <input type="number" id="cfgAdminStaff" readonly value="0" class="w-full rounded-xl border border-slate-300 bg-slate-200 px-3 py-2 text-lg font-extrabold text-brand-800 cursor-not-allowed" />
-          </div>
-          <div class="rounded-xl border border-slate-300 bg-slate-100 p-4 space-y-1.5">
-            <label class="block text-xs font-extrabold text-slate-700">2 - عدد المراقبين الأساسيين (تلقائي)</label>
-            <input type="number" id="cfgBasicStaff" readonly value="0" class="w-full rounded-xl border border-slate-300 bg-slate-200 px-3 py-2 text-lg font-extrabold text-brand-800 cursor-not-allowed" />
-          </div>
-          <div class="rounded-xl border border-brand-200 bg-brand-50 p-4 space-y-1.5 flex flex-col justify-center">
-            <div class="text-xs font-extrabold text-brand-700">إجمالي الكادر المثبت في التقرير</div>
-            <div id="cfgTotalStaffBadge" class="text-2xl font-extrabold text-brand-800">0</div>
-            <div id="cfgRosterBreakdown" class="text-[11px] text-slate-600">0 إداري + 0 مراقب أساسي</div>
-          </div>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-brand-700">3 - أسماء المراقبين وصفتهم</h3>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="exportRosterExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">تصدير إكسل (XLSX)</button>
-              <button type="button" onclick="addRosterRow()" class="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">+ إضافة اسم</button>
+        <!-- المراقبين والإداريين (قابل للطي) -->
+        <details class="group rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 p-4 cursor-pointer select-none list-none hover:bg-slate-100 transition">
+            <div class="flex items-center gap-2">
+              <span class="inline-block text-brand-700 transition-transform duration-200 group-open:rotate-180">▼</span>
+              <h3 class="text-sm font-extrabold text-brand-700">أسماء المراقبين والإداريين وصفتهم</h3>
             </div>
-          </div>
-          <div id="rosterList" class="space-y-2"></div>
-          <details class="rounded-xl border border-slate-200 bg-white p-3">
-            <summary class="text-xs font-bold text-slate-700 cursor-pointer">لصق جماعي سريع</summary>
-            <div class="mt-2 space-y-2">
-              <textarea id="cfgRosterBulk" rows="4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"></textarea>
-              <button type="button" onclick="applyBulkRoster()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">تطبيق القائمة الملصقة</button>
+            <span id="cfgRosterSummaryPill" class="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">0 إداري + 0 مراقب</span>
+          </summary>
+          <div class="px-4 pb-4 space-y-4 border-t border-slate-200 pt-3">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="rounded-xl border border-slate-300 bg-slate-100 p-4 space-y-1.5">
+                <label class="block text-xs font-extrabold text-slate-700">1 - عدد الإداريين (تلقائي)</label>
+                <input type="number" id="cfgAdminStaff" readonly value="0" class="w-full rounded-xl border border-slate-300 bg-slate-200 px-3 py-2 text-lg font-extrabold text-brand-800 cursor-not-allowed" />
+              </div>
+              <div class="rounded-xl border border-slate-300 bg-slate-100 p-4 space-y-1.5">
+                <label class="block text-xs font-extrabold text-slate-700">2 - عدد المراقبين الأساسيين (تلقائي)</label>
+                <input type="number" id="cfgBasicStaff" readonly value="0" class="w-full rounded-xl border border-slate-300 bg-slate-200 px-3 py-2 text-lg font-extrabold text-brand-800 cursor-not-allowed" />
+              </div>
+              <div class="rounded-xl border border-brand-200 bg-brand-50 p-4 space-y-1.5 flex flex-col justify-center">
+                <div class="text-xs font-extrabold text-brand-700">إجمالي الكادر المثبت في التقرير</div>
+                <div id="cfgTotalStaffBadge" class="text-2xl font-extrabold text-brand-800">0</div>
+                <div id="cfgRosterBreakdown" class="text-[11px] text-slate-600">0 إداري + 0 مراقب أساسي</div>
+              </div>
             </div>
-          </details>
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">قائمة أنواع الضبوط المنسدلة</label>
-          <textarea id="cfgViolations" rows="10" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
-        </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-600">قائمة الأسماء:</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportRosterExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">تصدير إكسل (XLSX)</button>
+                <button type="button" onclick="addRosterRow()" class="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">+ إضافة اسم</button>
+              </div>
+            </div>
+            <div id="rosterList" class="space-y-2"></div>
+            <details class="rounded-xl border border-slate-200 bg-white p-3">
+              <summary class="text-xs font-bold text-slate-700 cursor-pointer">لصق جماعي سريع</summary>
+              <div class="mt-2 space-y-2">
+                <textarea id="cfgRosterBulk" rows="4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"></textarea>
+                <button type="button" onclick="applyBulkRoster()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">تطبيق القائمة الملصقة</button>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- أنواع الضبوط (قابل للطي) -->
+        <details class="group rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 p-4 cursor-pointer select-none list-none hover:bg-slate-100 transition">
+            <div class="flex items-center gap-2">
+              <span class="inline-block text-brand-700 transition-transform duration-200 group-open:rotate-180">▼</span>
+              <h3 class="text-sm font-extrabold text-brand-700">قائمة أنواع الضبوط المنسدلة</h3>
+            </div>
+            <span id="cfgViolationsCountPill" class="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">0 نوع</span>
+          </summary>
+          <div class="px-4 pb-4 space-y-2 border-t border-slate-200 pt-3">
+            <p class="text-xs text-slate-600">اكتب كل نوع ضبط في سطر مستقل، ثم اضغط «حفظ البيانات الثابتة».</p>
+            <textarea id="cfgViolations" rows="10" oninput="updateViolationsCountPill()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+          </div>
+        </details>
         <button onclick="saveSettings()" class="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold">حفظ البيانات الثابتة</button>
       </div>
     </section>
@@ -712,17 +739,17 @@
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-3 text-xs">
-            <div><label class="block font-bold mb-1">ذكر العواس</label><input type="number" id="slAwassMale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">أنثى العواس</label><input type="number" id="slAwassFemale" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">ماعز</label><input type="number" id="slGoats" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">أبقار وعجول</label><input type="number" id="slCattle" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">جمال</label><input type="number" id="slCamels" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">خيول</label><input type="number" id="slHorses" min="0" value="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">ذكر العواس</label><input type="number" id="slAwassMale" min="0" placeholder="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">أنثى العواس</label><input type="number" id="slAwassFemale" min="0" placeholder="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">ماعز</label><input type="number" id="slGoats" min="0" placeholder="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">أبقار وعجول</label><input type="number" id="slCattle" min="0" placeholder="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">جمال</label><input type="number" id="slCamels" min="0" placeholder="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">خيول</label><input type="number" id="slHorses" min="0" placeholder="0" oninput="updateSlaughterTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <div><label class="block font-bold mb-1">الإيرادات</label><input type="number" id="slRevenue" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">الصرفيات</label><input type="number" id="slExpenses" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">الهزيل</label><input type="number" id="slEmaciated" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">الإيرادات</label><input type="number" id="slRevenue" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">الصرفيات</label><input type="number" id="slExpenses" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">الهزيل</label><input type="number" id="slEmaciated" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" /></div>
             <div><label class="block font-bold mb-1">المجموع (تلقائي)</label><input type="number" id="slTotalSlaughter" readonly value="0" class="w-full rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1.5 font-extrabold text-amber-950" /></div>
           </div>
           <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-extrabold">حفظ تقرير المسالخ</button></div>
@@ -748,25 +775,25 @@
             <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
               <div class="font-bold text-sky-900">مؤسسة فردية (تسجيل / تجديد / تعديل / نسخ)</div>
               <div class="grid grid-cols-4 gap-2">
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تسجيل</label><input type="number" id="regIndGrant" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تجديد</label><input type="number" id="regIndRenew" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تعديل</label><input type="number" id="regIndAmend" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">نسخ</label><input type="number" id="regIndCopy" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تسجيل</label><input type="number" id="regIndGrant" min="0" placeholder="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تجديد</label><input type="number" id="regIndRenew" min="0" placeholder="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تعديل</label><input type="number" id="regIndAmend" min="0" placeholder="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">نسخ</label><input type="number" id="regIndCopy" min="0" placeholder="0" class="w-full border rounded px-2 py-1" /></div>
               </div>
             </div>
             <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
               <div class="font-bold text-sky-900">شركات (تسجيل / تجديد / تعديل / نسخ)</div>
               <div class="grid grid-cols-4 gap-2">
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تسجيل</label><input type="number" id="regCoGrant" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تجديد</label><input type="number" id="regCoRenew" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">تعديل</label><input type="number" id="regCoAmend" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
-                <div><label class="block text-[11px] text-slate-500 mb-0.5">نسخ</label><input type="number" id="regCoCopy" min="0" value="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تسجيل</label><input type="number" id="regCoGrant" min="0" placeholder="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تجديد</label><input type="number" id="regCoRenew" min="0" placeholder="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">تعديل</label><input type="number" id="regCoAmend" min="0" placeholder="0" class="w-full border rounded px-2 py-1" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-0.5">نسخ</label><input type="number" id="regCoCopy" min="0" placeholder="0" class="w-full border rounded px-2 py-1" /></div>
               </div>
             </div>
           </div>
           <div class="max-w-xs text-xs">
             <label class="block font-bold mb-1">إيرادات السجل التجاري (ل.س تقريباً)</label>
-            <input type="number" id="regRevenue" min="0" value="0" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-1.5" />
+            <input type="number" id="regRevenue" min="0" placeholder="0" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-1.5" />
           </div>
           <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold">حفظ تقرير السجل التجاري</button></div>
         </form>
@@ -788,10 +815,10 @@
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <div><label class="block font-bold mb-1">عدد الضبوط العدلية</label><input type="number" id="legJudicialCount" min="0" value="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">قيمة الضبوط العدلية</label><input type="number" id="legJudicialAmount" min="0" value="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">عدد العينات</label><input type="number" id="legSampleCount" min="0" value="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
-            <div><label class="block font-bold mb-1">قيمة العينات</label><input type="number" id="legSampleAmount" min="0" value="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">عدد الضبوط العدلية</label><input type="number" id="legJudicialCount" min="0" placeholder="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">قيمة الضبوط العدلية</label><input type="number" id="legJudicialAmount" min="0" placeholder="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">عدد العينات</label><input type="number" id="legSampleCount" min="0" placeholder="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-bold mb-1">قيمة العينات</label><input type="number" id="legSampleAmount" min="0" placeholder="0" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" /></div>
           </div>
           <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold">حفظ تقرير القانونية</button></div>
         </form>
@@ -1859,19 +1886,19 @@
       e.preventDefault(); if (currentRole !== 'admin') return; updateSlaughterTotals();
       const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
       const rec = { id: 'DEPT-' + Date.now(), periodType: document.getElementById('slPeriodType')?.value || 'slot_1_7', slaughter: { from: slFrom.value, to: slTo.value, awassMale: num('slAwassMale'), awassFemale: num('slAwassFemale'), goats: num('slGoats'), cattle: num('slCattle'), camels: num('slCamels'), horses: num('slHorses'), revenue: num('slRevenue'), expenses: num('slExpenses'), emaciated: num('slEmaciated'), total: num('slTotalSlaughter') } };
-      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير المسالخ.');
+      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); e.target.reset(); updateSlaughterTotals(); alert('تم حفظ تقرير المسالخ.');
     }
     function saveRegistryReport(e) {
       e.preventDefault(); if (currentRole !== 'admin') return;
       const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
       const rec = { id: 'DEPT-' + Date.now(), periodType: document.getElementById('regPeriodType')?.value || 'slot_1_7', registry: { from: regFrom.value, to: regTo.value, revenue: num('regRevenue'), ind: { grant: num('regIndGrant'), renew: num('regIndRenew'), amend: num('regIndAmend'), copy: num('regIndCopy') }, co: { grant: num('regCoGrant'), renew: num('regCoRenew'), amend: num('regCoAmend'), copy: num('regCoCopy') } } };
-      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير السجل التجاري.');
+      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); e.target.reset(); alert('تم حفظ تقرير السجل التجاري.');
     }
     function saveLegalReport(e) {
       e.preventDefault(); if (currentRole !== 'admin') return;
       const num = id => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
       const rec = { id: 'DEPT-' + Date.now(), periodType: document.getElementById('legPeriodType')?.value || 'slot_1_7', legal: { from: legFrom.value, to: legTo.value, judicialCount: num('legJudicialCount'), judicialAmount: num('legJudicialAmount'), sampleCount: num('legSampleCount'), sampleAmount: num('legSampleAmount') } };
-      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); alert('تم حفظ تقرير القانونية.');
+      deptReports.unshift(rec); saveJSON(STORAGE_KEYS.deptReports, deptReports); renderDeptReportsTable(); pushToSheet('upsert_dept_report', rec); e.target.reset(); alert('تم حفظ تقرير القانونية.');
     }
     function deleteDeptEntry(id, kind) {
       if (currentRole !== 'admin') return;
@@ -1911,6 +1938,7 @@
       settings.roster.forEach(p => addRosterRow(p.name, p.role, p.branch));
       updateRosterCountsFromDOM();
       document.getElementById('cfgViolations').value = (settings.violationTypes || DEFAULT_VIOLATIONS).join('\n');
+      updateViolationsCountPill();
     }
     function addRosterRow(name = '', role = 'basic', branch = 'إدلب') {
       const opts = BRANCHES.map(b => `<option value="${b}" ${b === branch ? 'selected' : ''}>${b}</option>`).join('');
@@ -1925,6 +1953,15 @@
     function updateRosterCountsFromDOM() {
       const r = collectRosterFromDOM(); const a = r.filter(x => x.role === 'admin').length; const b = r.length - a;
       cfgAdminStaff.value = a; cfgBasicStaff.value = b; cfgTotalStaffBadge.textContent = r.length; cfgRosterBreakdown.textContent = `${a} إداري + ${b} مراقب أساسي`;
+      const pill = document.getElementById('cfgRosterSummaryPill');
+      if (pill) pill.textContent = `${a} إداري + ${b} مراقب`;
+    }
+    function updateViolationsCountPill() {
+      const el = document.getElementById('cfgViolationsCountPill');
+      const ta = document.getElementById('cfgViolations');
+      if (!el || !ta) return;
+      const cnt = ta.value.split('\n').map(s => s.trim()).filter(Boolean).length;
+      el.textContent = `${cnt} نوع`;
     }
     function applyBulkRoster() {
       const lines = cfgRosterBulk.value.split('\n').map(s => s.trim()).filter(Boolean); if (!lines.length) return;
