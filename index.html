@@ -567,6 +567,26 @@
           </form>
         </div>
 
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-indigo-950 border-b border-indigo-200 pb-2">استعلام سريع عن معالجة الشكوى (برقم الشكوى ونوعها)</h3>
+          <form onsubmit="lookupComplaintResolution(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-end">
+            <div>
+              <label class="block font-bold mb-1">رقم الشكوى</label>
+              <input type="text" id="lookupCmpNum" required placeholder="مثال: 25" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">نوع الشكوى</label>
+              <select id="lookupCmpType" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold">
+                <option value="elec">الشكاوى الإلكترونية</option>
+                <option value="qr">شكاوي QR</option>
+              </select>
+            </div>
+            <div>
+              <button type="submit" class="w-full px-5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold">عرض المعالجة برسالة</button>
+            </div>
+          </form>
+        </div>
+
         <div class="rounded-xl border border-brand-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <h3 class="text-sm font-extrabold text-brand-800">3. تقرير الشكاوى</h3>
@@ -1524,7 +1544,7 @@
       }
       saveJSON(STORAGE_KEYS.complaints, complaints);
       renderComplaints(); renderKPIs();
-      await pushToSheet('resolve_complaint', { sourceType: complaintMode, sheetName: complaintMode === 'qr' ? 'شكاوي QR' : 'ورقة1 (2)', number: num, ticketNo, ticketType, action, columns: { K: ticketNo, L: ticketType, M: action }, resolvedAt: today });
+      await pushToSheet('resolve_complaint', { sourceType: complaintMode, sheetName: complaintMode === 'qr' ? 'شكاوي QR' : 'ورقة1 (2)', number: num, ticketNo, ticketType, action, columns: { I: found?.branch || '', L: ticketNo, M: ticketType, N: action }, resolvedAt: today });
       document.getElementById('resolveCmpNum').value = ''; document.getElementById('resolveTicketNo').value = ''; document.getElementById('resolveType').value = ''; document.getElementById('resolveActionText').value = '';
       showToast(`تم حفظ معالجة الشكوى رقم ${num}`);
     }
@@ -2380,6 +2400,34 @@
         if (data && data.ok === false) showToast('خطأ حفظ في الشيت: ' + data.error, 'warn');
       } catch (e) { console.error(e); showToast('تعذر الإرسال للشيت', 'warn'); }
     }
+
+    function lookupComplaintResolution(e) {
+      e.preventDefault();
+      const num = String(document.getElementById('lookupCmpNum')?.value || '').trim();
+      const srcType = document.getElementById('lookupCmpType')?.value || complaintMode;
+      if (!num) return;
+      const found = complaints.find(c =>
+        isValidComplaintRecord(c) &&
+        (c.sourceType || 'elec') === srcType &&
+        (String(c.number || c.id).trim() === num || normalizeCmpNum(c.number || c.id) === normalizeCmpNum(num))
+      );
+      if (!found) {
+        alert(`لم يتم العثور على شكوى برقم (${num}) ضمن ${srcType === 'qr' ? 'شكاوي QR' : 'الشكاوى الإلكترونية'}.`);
+        return;
+      }
+      const typeLabel = srcType === 'qr' ? 'شكاوي QR' : 'الشكاوى الإلكترونية';
+      const msg = [
+        `رقم الشكوى: ${found.number || found.id}`,
+        `النوع: ${typeLabel}`,
+        `الشعبة / التوجيه: ${found.branch || 'غير موجّهة'}`,
+        `الحالة: ${found.treatmentStatus || (isComplaintResolved(found) ? 'تم المعالجة' : 'قيد المعالجة')}`,
+        `رقم الضبط (L): ${found.ticketNo || '-'}`,
+        `نوع الضبط (M): ${found.ticketType || '-'}`,
+        `الإجراء / المعالجة (N): ${found.action || '-'}`,
+      ].join('\n');
+      alert(msg);
+    }
+
     function renderAll() { renderKPIs(); renderReportsTable(); renderComplaints(); renderExportSelection(); renderDeptReportsTable(); }
     window.addEventListener('error', (ev) => { const b = document.getElementById('runtimeErrorBanner'); if (b) { b.textContent = 'خطأ برمجي: ' + (ev.message || ''); b.classList.remove('hidden'); } });
     document.addEventListener('DOMContentLoaded', init);
