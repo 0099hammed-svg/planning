@@ -660,7 +660,10 @@
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-brand-700">3 - أسماء المراقبين وصفتهم</h3>
-            <button type="button" onclick="addRosterRow()" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-bold">+ إضافة اسم</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportRosterExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">تصدير إكسل (XLSX)</button>
+              <button type="button" onclick="addRosterRow()" class="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">+ إضافة اسم</button>
+            </div>
           </div>
           <div id="rosterList" class="space-y-2"></div>
           <details class="rounded-xl border border-slate-200 bg-white p-3">
@@ -1835,6 +1838,82 @@
       applyStaffDefaults();
       pushToSheet('save_settings', settings);
       alert('تم حفظ البيانات الثابتة وكلمات المرور.');
+    }
+    async function exportRosterExcel() {
+      if (typeof ExcelJS === 'undefined') {
+        alert('مكتبة ExcelJS غير محملة حالياً.');
+        return;
+      }
+      const roster = document.querySelectorAll('#rosterList .roster-row').length
+        ? collectRosterFromDOM()
+        : normalizeRoster(settings.roster);
+      if (!roster.length) {
+        alert('لا توجد أسماء مراقبين لتصديرها.');
+        return;
+      }
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('المراقبين', { views: [{ rightToLeft: true, showGridLines: true }] });
+      const thinBorder = {
+        top: { style: 'thin', color: { argb: 'FF475569' } },
+        left: { style: 'thin', color: { argb: 'FF475569' } },
+        bottom: { style: 'thin', color: { argb: 'FF475569' } },
+        right: { style: 'thin', color: { argb: 'FF475569' } }
+      };
+      ws.mergeCells('A1:D1');
+      const titleCell = ws.getCell('A1');
+      titleCell.value = 'قائمة المراقبين والإداريين — مديرية التجارة الداخلية وحماية المستهلك في إدلب';
+      titleCell.font = { name: 'Cairo', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF102A43' } };
+      titleCell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      ws.getRow(1).height = 36;
+
+      const headerRow = ws.getRow(2);
+      headerRow.values = ['م', 'اسم المراقب', 'صفته', 'الشعبة'];
+      headerRow.height = 28;
+      headerRow.eachCell((cell) => {
+        cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF0F172A' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9E2EC' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = thinBorder;
+      });
+
+      roster.forEach((person, index) => {
+        const row = ws.getRow(3 + index);
+        const roleLabel = person.role === 'admin' ? 'إداري' : 'مراقب أساسي';
+        row.values = [index + 1, person.name, roleLabel, person.branch];
+        row.height = 24;
+        row.eachCell((cell, colNumber) => {
+          cell.font = { name: 'Cairo', size: 10.5, color: { argb: 'FF1E293B' } };
+          if (index % 2 === 1) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+          cell.alignment = { horizontal: colNumber === 2 ? 'right' : 'center', vertical: 'middle', wrapText: true };
+          cell.border = thinBorder;
+        });
+      });
+
+      const totalRowIdx = 3 + roster.length;
+      const adminCount = roster.filter(p => p.role === 'admin').length;
+      const basicCount = roster.length - adminCount;
+      ws.mergeCells(`A${totalRowIdx}:D${totalRowIdx}`);
+      const summaryCell = ws.getCell(`A${totalRowIdx}`);
+      summaryCell.value = `الإجمالي: ${roster.length} (إداري: ${adminCount} | مراقب أساسي: ${basicCount})`;
+      summaryCell.font = { name: 'Cairo', size: 10.5, bold: true, color: { argb: 'FF102A43' } };
+      summaryCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+      summaryCell.alignment = { horizontal: 'center', vertical: 'middle' };
+      summaryCell.border = thinBorder;
+      ws.getRow(totalRowIdx).height = 26;
+
+      ws.getColumn(1).width = 8;
+      ws.getColumn(2).width = 34;
+      ws.getColumn(3).width = 18;
+      ws.getColumn(4).width = 18;
+
+      const buf = await wb.xlsx.writeBuffer();
+      const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `قائمة_المراقبين_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
     function exportSettingsJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' })); a.download = 'idlib_planning_settings.json'; a.click(); }
     function importSettingsJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const imp = JSON.parse(r.result); settings = { accounts: normalizeAccounts(imp.accounts), roster: normalizeRoster(imp.roster ?? DEFAULT_ROSTER), violationTypes: Array.isArray(imp.violationTypes) && imp.violationTypes.length ? imp.violationTypes : [...DEFAULT_VIOLATIONS] }; saveJSON(STORAGE_KEYS.settings, settings); populateLoginDropdown(); renderSettingsForm(); applyStaffDefaults(); } catch { alert('ملف غير صالح.'); } }; r.readAsText(f); }
