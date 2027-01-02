@@ -335,7 +335,14 @@
       </form>
 
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-3">
-        <h3 class="text-base font-extrabold text-brand-700">السجلات المحفوظة</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-brand-700">السجلات المحفوظة</h3>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label for="reportsFilterDate" class="font-bold text-slate-600">اختر التاريخ:</label>
+            <input type="date" id="reportsFilterDate" onchange="renderReportsTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold" />
+            <button type="button" onclick="document.getElementById('reportsFilterDate').value=''; renderReportsTable();" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold">مسح</button>
+          </div>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-right border-collapse">
             <thead>
@@ -597,7 +604,12 @@
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 id="cmpTableTitle" class="text-base font-extrabold text-brand-700">سجل الشكاوى الإلكترونية</h3>
-          <input type="text" id="cmpSearchInput" oninput="renderComplaints()" placeholder="بحث برقم الشكوى أو الاسم أو الفعالية..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs w-64" />
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label for="cmpFilterDate" class="font-bold text-slate-600">التاريخ:</label>
+            <input type="date" id="cmpFilterDate" onchange="renderComplaints()" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
+            <button type="button" onclick="document.getElementById('cmpFilterDate').value=''; renderComplaints();" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold">مسح</button>
+            <input type="text" id="cmpSearchInput" oninput="renderComplaints()" placeholder="بحث برقم الشكوى أو الاسم أو الفعالية..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs w-64" />
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-right">
@@ -824,6 +836,14 @@
         </form>
       </div>
 
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-extrabold text-brand-700">عرض سجلات الدوائر المحفوظة (حدد التاريخ لإظهار السجلات):</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="deptFilterDate" class="font-bold text-slate-600">التاريخ:</label>
+          <input type="date" id="deptFilterDate" onchange="renderDeptReportsTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold" />
+          <button type="button" onclick="document.getElementById('deptFilterDate').value=''; renderDeptReportsTable();" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold">مسح</button>
+        </div>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-amber-200 space-y-2">
           <h4 class="text-sm font-extrabold text-amber-900 border-b border-amber-100 pb-1.5">سجلات المسالخ</h4>
@@ -1644,14 +1664,20 @@
       if (document.getElementById('cmpStatPending')) document.getElementById('cmpStatPending').textContent = pending;
       if (document.getElementById('cmpStatAssigned')) document.getElementById('cmpStatAssigned').textContent = assigned;
       if (document.getElementById('cmpStatResolved')) document.getElementById('cmpStatResolved').textContent = resolved;
+      const fDate = document.getElementById('cmpFilterDate')?.value || '';
+      const body = document.getElementById('activeComplaintsBody'); if (!body) return;
+      if (!fDate && !search) {
+        body.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500 font-bold">يرجى تحديد التاريخ لعرض الشكاوى، أو اكتب في مربع البحث للبحث في كافة الشكاوى.</td></tr>`;
+        return;
+      }
       const filtered = list.filter(c => {
+        const dOk = !fDate || extractCmpDateISO(c) === fDate;
         const bOk = branchF === 'ALL' || normalizeComplaintBranch(c) === branchF;
         const isRes = isComplaintResolved(c);
         const sOk = statusF === 'ALL' || (statusF === 'resolved' ? isRes : !isRes);
         const hay = `${c.number || c.id} ${c.complainant || ''} ${c.phone || ''} ${c.entity || ''} ${c.address || ''} ${c.desc || ''} ${c.branch || ''}`.toLowerCase();
-        return bOk && sOk && (!search || hay.includes(search));
+        return dOk && bOk && sOk && (!search || hay.includes(search));
       });
-      const body = document.getElementById('activeComplaintsBody'); if (!body) return;
       body.innerHTML = filtered.slice(0, 100).map(c => {
         const isRes = String(c.treatmentStatus || '').includes('تم');
         const badge = isRes ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">تم المعالجة</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">قيد المعالجة</span>';
@@ -1921,10 +1947,19 @@
       else if (updatedRec) pushToSheet('upsert_dept_report', updatedRec);
     }
     function renderDeptReportsTable() {
+      const fDate = document.getElementById('deptFilterDate')?.value || '';
+      if (!fDate) {
+        const msg = '<div class="text-slate-500 font-bold text-center py-3">حدد التاريخ بالأعلى لعرض السجلات.</div>';
+        slaughterList.innerHTML = msg;
+        registryList.innerHTML = msg;
+        legalList.innerHTML = msg;
+        return;
+      }
+      const inDate = (entry) => entry && rangesOverlap(fDate, fDate, entry.from || '', entry.to || '');
       const fmt = n => Number(n || 0).toLocaleString('en-US');
-      slaughterList.innerHTML = deptReports.filter(d => d.slaughter).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.slaughter.periodType)}<b>${escapeHTML(d.slaughter.from)} ← ${escapeHTML(d.slaughter.to)}</b><div class="text-slate-600 mt-0.5">مجموع: <b>${fmt(d.slaughter.total)}</b> | إيراد: <b>${fmt(d.slaughter.revenue)}</b></div></div>${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','slaughter')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات.</div>';
-      registryList.innerHTML = deptReports.filter(d => d.registry).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.registry.periodType)}<b>${escapeHTML(d.registry.from)} ← ${escapeHTML(d.registry.to)}</b><div class="text-slate-600 mt-0.5">إيراد: <b>${fmt(d.registry.revenue)}</b></div></div>${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','registry')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات.</div>';
-      legalList.innerHTML = deptReports.filter(d => d.legal).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.legal.periodType)}<b>${escapeHTML(d.legal.from)} ← ${escapeHTML(d.legal.to)}</b><div class="text-slate-600 mt-0.5">عدلية: <b>${fmt(d.legal.judicialCount)}</b> | عينات: <b>${fmt(d.legal.sampleCount)}</b></div></div>${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','legal')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات.</div>';
+      slaughterList.innerHTML = deptReports.filter(d => inDate(d.slaughter)).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.slaughter.periodType)}<b>${escapeHTML(d.slaughter.from)} ← ${escapeHTML(d.slaughter.to)}</b><div class="text-slate-600 mt-0.5">مجموع: <b>${fmt(d.slaughter.total)}</b> | إيراد: <b>${fmt(d.slaughter.revenue)}</b></div></div>${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','slaughter')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات لهذا التاريخ.</div>';
+      registryList.innerHTML = deptReports.filter(d => inDate(d.registry)).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.registry.periodType)}<b>${escapeHTML(d.registry.from)} ← ${escapeHTML(d.registry.to)}</b><div class="text-slate-600 mt-0.5">إيراد: <b>${fmt(d.registry.revenue)}</b></div></div>${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','registry')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات لهذا التاريخ.</div>';
+      legalList.innerHTML = deptReports.filter(d => inDate(d.legal)).map(d => `<div class="p-2.5 border border-slate-200 rounded-xl bg-slate-50/70 flex items-center justify-between gap-2"><div>${periodBadge(d.periodType || d.legal.periodType)}<b>${escapeHTML(d.legal.from)} ← ${escapeHTML(d.legal.to)}</b><div class="text-slate-600 mt-0.5">عدلية: <b>${fmt(d.legal.judicialCount)}</b> | عينات: <b>${fmt(d.legal.sampleCount)}</b></div></div>${currentRole === 'admin' ? `<button type="button" onclick="deleteDeptEntry('${d.id}','legal')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">حذف</button>` : ''}</div>`).join('') || '<div class="text-slate-400 text-center py-3">لا توجد سجلات لهذا التاريخ.</div>';
     }
 
     function normalizeRoster(raw) {
@@ -2061,7 +2096,14 @@
     function importSettingsJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const imp = JSON.parse(r.result); settings = { accounts: normalizeAccounts(imp.accounts), roster: normalizeRoster(imp.roster ?? DEFAULT_ROSTER), violationTypes: Array.isArray(imp.violationTypes) && imp.violationTypes.length ? imp.violationTypes : [...DEFAULT_VIOLATIONS] }; saveJSON(STORAGE_KEYS.settings, settings); populateLoginDropdown(); renderSettingsForm(); applyStaffDefaults(); } catch { alert('ملف غير صالح.'); } }; r.readAsText(f); }
 
     function renderReportsTable() {
-      document.getElementById('reportsTableBody').innerHTML = reports.map(r => `
+      const fDate = document.getElementById('reportsFilterDate')?.value || '';
+      const tbody = document.getElementById('reportsTableBody');
+      if (!fDate) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-slate-500 font-bold">يرجى تحديد التاريخ لعرض السجلات المحفوظة للتعديل أو الحذف.</td></tr>`;
+        return;
+      }
+      const filteredReports = reports.filter(r => r.date === fDate);
+      tbody.innerHTML = filteredReports.map(r => `
         <tr>
           <td class="p-2.5">${escapeHTML(r.date)}</td>
           <td class="p-2.5 font-bold">${escapeHTML(r.branch)}</td>
